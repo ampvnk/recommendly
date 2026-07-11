@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { CircleCheck, TriangleAlert } from 'lucide-react'
+import { CircleCheck, TriangleAlert, Rocket } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import BetaBadge from '@/components/ui/BetaBadge'
 import AdminTabs, { type AdminStats, type FeedbackRow } from './AdminTabs'
@@ -29,7 +29,7 @@ export default async function AdminPage() {
     .select('value')
     .eq('key', 'maintenance')
     .maybeSingle()
-  const mnt = (setting?.value ?? {}) as { enabled?: boolean; message?: string | null }
+  const mnt = (setting?.value ?? {}) as { enabled?: boolean; mode?: 'maintenance' | 'coming_soon'; message?: string | null }
 
   // Aggregates via security-definer RPC (RLS would hide other users' data)
   const { data: statsData } = await supabase.rpc('admin_stats')
@@ -69,10 +69,16 @@ export default async function AdminPage() {
             <h1 className="text-2xl font-black tracking-tight text-white">Admin</h1>
             <p className="text-slate-500 text-sm mt-0.5">Operations panel — visible only to admins.</p>
           </div>
-          <span className={mnt.enabled
-            ? 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-amber-500/10 border-amber-500/30 text-amber-400 flex-shrink-0'
-            : 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-green-500/10 border-green-500/30 text-green-400 flex-shrink-0'}>
-            {mnt.enabled ? <><TriangleAlert className="w-3 h-3" /> Maintenance</> : <><CircleCheck className="w-3 h-3" /> Live</>}
+          <span className={!mnt.enabled
+            ? 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-green-500/10 border-green-500/30 text-green-400 flex-shrink-0'
+            : mnt.mode === 'coming_soon'
+              ? 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-violet-500/10 border-violet-500/30 text-violet-400 flex-shrink-0'
+              : 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-amber-500/10 border-amber-500/30 text-amber-400 flex-shrink-0'}>
+            {!mnt.enabled
+              ? <><CircleCheck className="w-3 h-3" /> Live</>
+              : mnt.mode === 'coming_soon'
+                ? <><Rocket className="w-3 h-3" /> Coming soon</>
+                : <><TriangleAlert className="w-3 h-3" /> Maintenance</>}
           </span>
         </div>
 
@@ -81,6 +87,7 @@ export default async function AdminPage() {
           feedback={(feedbackRows ?? []) as FeedbackRow[]}
           feedbackAvailable={!feedbackError}
           maintenanceEnabled={!!mnt.enabled}
+          maintenanceMode={mnt.mode === 'coming_soon' ? 'coming_soon' : 'maintenance'}
           maintenanceMessage={mnt.message ?? ''}
         />
       </main>

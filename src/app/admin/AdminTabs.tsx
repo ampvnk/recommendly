@@ -44,11 +44,12 @@ function fmtDate(iso: string) {
 
 type Tab = 'overview' | 'feedback' | 'maintenance'
 
-export default function AdminTabs({ stats, feedback, feedbackAvailable, maintenanceEnabled, maintenanceMessage }: {
+export default function AdminTabs({ stats, feedback, feedbackAvailable, maintenanceEnabled, maintenanceMode, maintenanceMessage }: {
   stats: AdminStats | null
   feedback: FeedbackRow[]
   feedbackAvailable: boolean
   maintenanceEnabled: boolean
+  maintenanceMode: 'maintenance' | 'coming_soon'
   maintenanceMessage: string
 }) {
   const [tab, setTab] = useState<Tab>('overview')
@@ -224,7 +225,7 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, maintena
 
       {/* ══ Maintenance ══ */}
       {tab === 'maintenance' && (
-        <AdminPanel initialEnabled={maintenanceEnabled} initialMessage={maintenanceMessage} />
+        <AdminPanel initialEnabled={maintenanceEnabled} initialMode={maintenanceMode} initialMessage={maintenanceMessage} />
       )}
     </div>
   )

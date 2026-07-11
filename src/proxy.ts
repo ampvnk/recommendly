@@ -8,6 +8,7 @@ import { updateSession } from '@/lib/supabase/proxy-session'
 
 interface MaintenanceValue {
   enabled?: boolean
+  mode?: 'maintenance' | 'coming_soon'
   message?: string | null
   bypass_hash?: string | null
 }
@@ -43,9 +44,9 @@ async function sha256Hex(input: string): Promise<string> {
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('')
 }
 
-// Paths that must keep working during maintenance:
-// the page itself, the admin panel, and auth (so the admin can sign in).
-const MAINTENANCE_EXEMPT = ['/maintenance', '/admin', '/auth']
+// Paths that must keep working during maintenance / coming-soon:
+// the curtain pages themselves, the admin panel, and auth (so the admin can sign in).
+const MAINTENANCE_EXEMPT = ['/maintenance', '/coming-soon', '/admin', '/auth']
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -56,12 +57,18 @@ export async function proxy(request: NextRequest) {
       const cookie = request.cookies.get('mnt_bypass')?.value
       const bypassed = !!cookie && !!mnt.bypass_hash && (await sha256Hex(cookie)) === mnt.bypass_hash
       if (!bypassed) {
+        const comingSoon = mnt.mode === 'coming_soon'
         if (pathname.startsWith('/api')) {
-          return NextResponse.json({ error: 'Service temporarily unavailable — maintenance in progress.' }, { status: 503 })
+          return NextResponse.json(
+            { error: comingSoon ? 'Recommendly hasn’t launched yet.' : 'Service temporarily unavailable — maintenance in progress.' },
+            { status: 503 }
+          )
         }
         const url = request.nextUrl.clone()
-        url.pathname = '/maintenance'
-        return NextResponse.rewrite(url, { status: 503 })
+        url.pathname = comingSoon ? '/coming-soon' : '/maintenance'
+        // Maintenance signals a temporary outage (503 → crawlers back off);
+        // coming-soon renders as the site's face (200, noindex on the page).
+        return NextResponse.rewrite(url, comingSoon ? undefined : { status: 503 })
       }
     }
   }

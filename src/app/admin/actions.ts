@@ -17,7 +17,9 @@ async function requireAdmin() {
   return data ? supabase : null
 }
 
-export async function setMaintenance(enabled: boolean, message: string): Promise<{ ok?: true; error?: string }> {
+export type CurtainMode = 'maintenance' | 'coming_soon'
+
+export async function setMaintenance(enabled: boolean, message: string, mode: CurtainMode = 'maintenance'): Promise<{ ok?: true; error?: string }> {
   const supabase = await requireAdmin()
   if (!supabase) return { error: 'Unauthorized' }
 
@@ -27,7 +29,7 @@ export async function setMaintenance(enabled: boolean, message: string): Promise
 
   const { error } = await supabase.from('app_settings').upsert({
     key: 'maintenance',
-    value: { enabled, message: message.trim() || null, bypass_hash },
+    value: { enabled, mode, message: message.trim() || null, bypass_hash },
     updated_at: new Date().toISOString(),
   })
   if (error) return { error: 'Failed to save — did you run the admin migration?' }
