@@ -14,9 +14,19 @@ import Faq from '@/components/landing/Faq'
 import MouseGlow from '@/components/landing/MouseGlow'
 import StoryShowcase from '@/components/landing/StoryShowcase'
 import HeroShelf from '@/components/landing/HeroShelf'
+import { NetflixLogo, MaxLogo, AppleTvLogo, YoutubeLogo, SpotifyLogo, SteamLogo } from '@/components/landing/BrandLogos'
 import type { Category } from '@/types'
 
 const CATS: Category[] = ['movies', 'series', 'books', 'music', 'games', 'podcasts', 'places']
+
+const PLATFORMS = [
+  { name: 'Netflix', Logo: NetflixLogo },
+  { name: 'Max', Logo: MaxLogo },
+  { name: 'Apple TV', Logo: AppleTvLogo },
+  { name: 'YouTube', Logo: YoutubeLogo },
+  { name: 'Spotify', Logo: SpotifyLogo },
+  { name: 'Steam', Logo: SteamLogo },
+]
 
 const STEPS = [
   { n: '1', Icon: Link2, title: 'Create a list',    desc: 'Each list gets its own short link.',             accent: '#60a5fa' },
@@ -227,10 +237,11 @@ export default function LandingPage() {
                   <h3 className="text-sm font-black text-white">Where to watch, instantly</h3>
                 </div>
                 <p className="text-xs text-slate-500 mb-3">Every rec shows where it streams in your country.</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {['Netflix', 'Max', 'Disney+', 'Spotify', 'Steam'].map(p => (
-                    <span key={p} className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-300 border border-white/10 bg-white/[0.04]">
-                      {p}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {PLATFORMS.map(({ name, Logo }) => (
+                    <span key={name} title={name}
+                      className="w-9 h-9 rounded-lg border border-white/10 bg-white/[0.04] flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors">
+                      <Logo className="w-[18px] h-[18px]" />
                     </span>
                   ))}
                 </div>
