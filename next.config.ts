@@ -43,6 +43,18 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'media.rawg.io',  // RAWG game covers
       },
+      {
+        protocol: 'https',
+        hostname: '**.dzcdn.net',  // Deezer album covers
+      },
+      {
+        protocol: 'https',
+        hostname: 'coverartarchive.org',  // MusicBrainz Cover Art Archive
+      },
+      {
+        protocol: 'https',
+        hostname: '**.archive.org',  // CAA redirects to archive.org mirrors
+      },
     ],
   },
 

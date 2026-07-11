@@ -82,11 +82,17 @@ async function searchBooks(query: string): Promise<SearchResult[]> {
   }
 }
 
-async function searchMusic(query: string): Promise<SearchResult[]> {
-  // Search songs + albums in parallel via iTunes API
+const JUNK = /instrumental|karaoke|tribute|cover version|piano dreamers|originally performed/i
+const isJunk = (title: string, artist: string) => JUNK.test(title) || JUNK.test(artist)
+const musicKey = (artist: string, title: string) =>
+  `${artist}::${title}`.toLowerCase().replace(/[^a-zа-я0-9:]/g, '')
+
+async function searchITunesMusic(query: string, country: string): Promise<SearchResult[]> {
+  // Songs + albums in parallel. `country` picks the storefront — regional
+  // artists rank properly and links open the right store.
   const [songRes, albumRes] = await Promise.all([
-    fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=6&lang=en_us`, { next: { revalidate: 3600 } }),
-    fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=album&limit=4&lang=en_us`, { next: { revalidate: 3600 } }),
+    fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=6&lang=en_us&country=${country}`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000) }),
+    fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=album&limit=4&lang=en_us&country=${country}`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000) }),
   ])
 
   const [songData, albumData] = await Promise.all([
@@ -94,24 +100,16 @@ async function searchMusic(query: string): Promise<SearchResult[]> {
     albumRes.ok ? albumRes.json() : { results: [] },
   ])
 
+  const artwork = (url: string | undefined) => url?.replace('100x100bb', '300x300bb')
   const seen = new Set<string>()
   const results: SearchResult[] = []
-  const JUNK = /instrumental|karaoke|tribute|cover version|piano dreamers|originally performed/i
-
-  function artwork(url: string | undefined) {
-    return url?.replace('100x100bb', '300x300bb')
-  }
-
-  function isJunk(title: string, artist: string) {
-    return JUNK.test(title) || JUNK.test(artist)
-  }
 
   // Albums first — better for "recommend me music" use case
   for (const item of (albumData.results ?? []) as Record<string, unknown>[]) {
     const artist = item.artistName as string
     const title = item.collectionName as string
     if (isJunk(title, artist)) continue
-    const key = `album::${artist}::${title}`
+    const key = musicKey(artist, title)
     if (seen.has(key)) continue
     seen.add(key)
     results.push({
@@ -131,7 +129,7 @@ async function searchMusic(query: string): Promise<SearchResult[]> {
     const artist = item.artistName as string
     const track = item.trackName as string
     if (isJunk(track, artist)) continue
-    const key = `song::${artist}::${track}`
+    const key = musicKey(artist, track)
     if (seen.has(key)) continue
     seen.add(key)
     results.push({
@@ -148,6 +146,111 @@ async function searchMusic(query: string): Promise<SearchResult[]> {
   }
 
   return results
+}
+
+async function searchDeezer(query: string): Promise<SearchResult[]> {
+  // Keyless, strong European catalogue — complements the iTunes storefront.
+  try {
+    const [albumRes, trackRes] = await Promise.all([
+      fetch(`https://api.deezer.com/search/album?q=${encodeURIComponent(query)}&limit=4`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000) }),
+      fetch(`https://api.deezer.com/search?q=${encodeURIComponent(query)}&limit=6`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000) }),
+    ])
+    const [albumData, trackData] = await Promise.all([
+      albumRes.ok ? albumRes.json() : { data: [] },
+      trackRes.ok ? trackRes.json() : { data: [] },
+    ])
+
+    const results: SearchResult[] = []
+    type DzAlbum = { title: string; artist?: { name?: string }; cover_medium?: string; link?: string }
+    type DzTrack = { title: string; artist?: { name?: string }; album?: { title?: string; cover_medium?: string }; link?: string }
+
+    for (const a of ((albumData.data ?? []) as DzAlbum[]).slice(0, 3)) {
+      const artist = a.artist?.name ?? ''
+      if (isJunk(a.title, artist)) continue
+      results.push({
+        title: a.title,
+        metadata: { artist: artist || undefined, poster_url: a.cover_medium, providers_link: a.link },
+      })
+    }
+    for (const t of ((trackData.data ?? []) as DzTrack[]).slice(0, 4)) {
+      const artist = t.artist?.name ?? ''
+      if (isJunk(t.title, artist)) continue
+      results.push({
+        title: t.title,
+        metadata: {
+          artist: artist || undefined,
+          poster_url: t.album?.cover_medium,
+          description: t.album?.title,
+          providers_link: t.link,
+        },
+      })
+    }
+    return results
+  } catch {
+    return []
+  }
+}
+
+async function searchMusicBrainz(query: string): Promise<SearchResult[]> {
+  // Last-resort fallback — MusicBrainz knows releases the stores don't carry.
+  // Covers come from the Cover Art Archive; a quick HEAD filters out the many
+  // release groups that have none (a 404 poster would render broken).
+  try {
+    const res = await fetch(
+      `https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(query)}&fmt=json&limit=5`,
+      {
+        next: { revalidate: 3600 },
+        signal: AbortSignal.timeout(4000),
+        headers: { 'User-Agent': 'Recommendly/1.0 (https://rcmndly.com)' },
+      }
+    )
+    if (!res.ok) return []
+    const data = await res.json()
+    type MbRg = { id: string; title: string; 'artist-credit'?: { name: string }[]; 'first-release-date'?: string }
+    const groups = ((data['release-groups'] ?? []) as MbRg[]).slice(0, 5)
+
+    return await Promise.all(groups.map(async rg => {
+      const coverUrl = `https://coverartarchive.org/release-group/${rg.id}/front-250`
+      let hasCover = false
+      try {
+        const head = await fetch(coverUrl, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(2500) })
+        hasCover = head.status === 200 || (head.status >= 300 && head.status < 400)
+      } catch { /* no cover */ }
+      return {
+        title: rg.title,
+        metadata: {
+          artist: rg['artist-credit']?.[0]?.name,
+          year: rg['first-release-date']?.slice(0, 4),
+          poster_url: hasCover ? coverUrl : undefined,
+          external_url: `https://musicbrainz.org/release-group/${rg.id}`,
+        },
+      }
+    }))
+  } catch {
+    return []
+  }
+}
+
+async function searchMusic(query: string, country: string): Promise<SearchResult[]> {
+  // iTunes (store links, storefront-aware) + Deezer (keyless, strong EU
+  // catalogue) in parallel; Deezer fills what the iTunes storefront misses.
+  const [itunes, deezer] = await Promise.all([
+    searchITunesMusic(query, country).catch(() => [] as SearchResult[]),
+    searchDeezer(query),
+  ])
+
+  const results: SearchResult[] = [...itunes]
+  const seen = new Set(itunes.map(r => musicKey(r.metadata.artist ?? '', r.title)))
+  for (const d of deezer) {
+    const key = musicKey(d.metadata.artist ?? '', d.title)
+    if (seen.has(key)) continue
+    seen.add(key)
+    results.push(d)
+    if (results.length >= 8) break
+  }
+
+  if (results.length > 0) return results
+  return searchMusicBrainz(query)
 }
 
 const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]/g, '')
@@ -279,10 +382,10 @@ async function searchGames(query: string): Promise<SearchResult[]> {
   return results.slice(0, 6)
 }
 
-async function searchPodcasts(query: string): Promise<SearchResult[]> {
+async function searchPodcasts(query: string, country: string): Promise<SearchResult[]> {
   try {
     const res = await fetch(
-      `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=podcast&entity=podcast&limit=5&lang=en_us`,
+      `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=podcast&entity=podcast&limit=5&lang=en_us&country=${country}`,
       { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000) }
     )
     if (!res.ok) return []
@@ -406,9 +509,9 @@ export async function GET(request: NextRequest) {
     case 'movies': results = await searchTMDB(q, 'movie', country.tmdbRegion, country.tmdbLang); break
     case 'series': results = await searchTMDB(q, 'tv', country.tmdbRegion, country.tmdbLang); break
     case 'books': results = await searchBooks(q); break
-    case 'music': results = await searchMusic(q); break
+    case 'music': results = await searchMusic(q, country.code); break
     case 'games': results = await searchGames(q); break
-    case 'podcasts': results = await searchPodcasts(q); break
+    case 'podcasts': results = await searchPodcasts(q, country.code); break
     case 'places': results = await searchPlaces(q, countryCode); break
   }
 
