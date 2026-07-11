@@ -1047,7 +1047,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
           { target: 'tabs', title: 'Your shelves', desc: 'Switch between your lists here, and open your Library — things you’ve already watched, read or played.' },
           { target: 'share', title: 'Share & control', desc: 'Copy the list link for friends (they don’t need an account), share it as an Instagram story, or make the recs public on your profile.' },
           { target: 'stats', title: 'Stats on demand', desc: 'Totals, ratings and a 14-day activity chart for this list. Toggle it off if you like it minimal.' },
-          { target: 'badges', title: 'Earn badges', desc: '38 badges for collecting, rating and finishing recommendations. This counter keeps score.' },
+          { target: 'badges', title: 'Earn badges', desc: 'Over 100 badges for collecting, rating and finishing recommendations. This counter keeps score.' },
           { target: 'account', title: 'Your account', desc: 'Your public profile, settings and sign-out live under your avatar.' },
           { title: 'That’s it — you’re ready', desc: 'Create a list, share the link, and watch the recommendations roll in.' },
         ]

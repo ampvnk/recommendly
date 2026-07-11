@@ -255,13 +255,13 @@ export default function LandingPage() {
                   <BookMarked className="w-4 h-4 text-green-400" />
                   <h3 className="text-sm font-black text-white">Rate it, keep it</h3>
                 </div>
-                <p className="text-xs text-slate-500 mb-3">Watched it? Five hearts, into your library. 38 badges to earn along the way.</p>
+                <p className="text-xs text-slate-500 mb-3">Watched it? Five hearts, into your library. Over 100 badges to earn along the way.</p>
                 <div className="flex items-center gap-2">
                   <span className="flex gap-px">
                     {[1, 2, 3, 4, 5].map(h => <Heart key={h} className="w-3.5 h-3.5" style={{ color: '#fb7185', fill: '#fb7185' }} />)}
                   </span>
                   <Trophy className="w-4 h-4 text-amber-400 ml-1" />
-                  <span className="text-[10px] font-bold text-slate-500">12/38</span>
+                  <span className="text-[10px] font-bold text-slate-500">37/108</span>
                 </div>
               </Cell>
             </ScrollReveal>
