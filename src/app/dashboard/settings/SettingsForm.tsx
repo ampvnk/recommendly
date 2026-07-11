@@ -1,0 +1,669 @@
+'use client'
+
+import { useState, useRef } from 'react'
+import { useRouter } from 'next/navigation'
+import {
+  User, Mail, Lock, Image as ImageIcon, Link as LinkIcon,
+  AtSign, Globe, GitFork, Check, AlertCircle, Camera, Loader2, Trash2, ShieldAlert, Sparkles
+} from 'lucide-react'
+import { createClient } from '@/lib/supabase/client'
+import type { Profile, SocialLinks, Favorites } from '@/types'
+import { COUNTRIES } from '@/lib/countries'
+import { GENRES, CATEGORY_META } from '@/lib/categories'
+import { isAtLeastMinAge, maxBirthDate } from '@/lib/utils'
+import { usernameHasProfanity, containsProfanity, PROFANITY_MESSAGE } from '@/lib/profanity'
+import Input from '@/components/ui/Input'
+import Avatar from '@/components/ui/Avatar'
+import XIcon from '@/components/ui/XIcon'
+import Button from '@/components/ui/Button'
+import { cn, safeHttpUrl } from '@/lib/utils'
+
+// SocialLinks is imported from @/types, no need to redefine
+
+type Toast = { type: 'success' | 'error'; message: string }
+
+type TabKey = 'profile' | 'photo' | 'taste' | 'social' | 'email' | 'password' | 'danger'
+
+const TABS: { key: TabKey; label: string; icon: React.ElementType; accent: string; desc: string }[] = [
+  { key: 'profile',  label: 'Personal info',   icon: User,      accent: '#818cf8', desc: 'Name, username, country, bio' },
+  { key: 'photo',    label: 'Profile photo',   icon: Camera,    accent: '#60a5fa', desc: 'Upload or remove your photo' },
+  { key: 'taste',    label: 'Taste',           icon: Sparkles,  accent: '#22c55e', desc: 'Genres & favorites on your profile' },
+  { key: 'social',   label: 'Social links',    icon: LinkIcon,  accent: '#a78bfa', desc: 'X, Instagram, GitHub, website' },
+  { key: 'email',    label: 'Email',           icon: Mail,      accent: '#f59e0b', desc: 'Change your email address' },
+  { key: 'password', label: 'Password',        icon: Lock,      accent: '#f87171', desc: 'Change your password' },
+  { key: 'danger',   label: 'Delete account',  icon: ShieldAlert, accent: '#ef4444', desc: 'Permanently remove everything' },
+]
+
+const GENRE_GROUPS = [
+  { key: 'movie_genres'  as const, label: 'Movie genres',  accent: CATEGORY_META.movies.accent, options: GENRES.movies },
+  { key: 'series_genres' as const, label: 'Series genres', accent: CATEGORY_META.series.accent, options: GENRES.series },
+  { key: 'music_genres'  as const, label: 'Music genres',  accent: CATEGORY_META.music.accent,  options: GENRES.music  },
+  { key: 'book_genres'   as const, label: 'Book genres',   accent: CATEGORY_META.books.accent,  options: GENRES.books  },
+]
+
+function Section({ title, icon: Icon, accent = '#60a5fa', className = '', children }: {
+  title: string; icon: React.ElementType; accent?: string; className?: string; children: React.ReactNode
+}) {
+  return (
+    <div className={`frost-strong rounded-3xl overflow-hidden shadow-xl shadow-black/30 ${className}`}>
+      <div className="flex items-center gap-3 px-4 sm:px-6 py-4 border-b border-white/8">
+        <div className="w-8 h-8 rounded-xl flex items-center justify-center border"
+          style={{ background: `${accent}14`, borderColor: `${accent}30` }}>
+          <Icon className="w-4 h-4" style={{ color: accent }} />
+        </div>
+        <h2 className="text-sm font-bold text-white">{title}</h2>
+      </div>
+      <div className="px-4 py-4 sm:px-6 sm:py-5">{children}</div>
+    </div>
+  )
+}
+
+function ToastMsg({ toast }: { toast: Toast }) {
+  return (
+    <div className={cn(
+      'flex items-center gap-2 text-sm px-4 py-2.5 rounded-xl border',
+      toast.type === 'success'
+        ? 'bg-green-500/10 border-green-500/20 text-green-400'
+        : 'bg-red-500/10 border-red-500/20 text-red-400'
+    )}>
+      {toast.type === 'success' ? <Check className="w-4 h-4 flex-shrink-0" /> : <AlertCircle className="w-4 h-4 flex-shrink-0" />}
+      {toast.message}
+    </div>
+  )
+}
+
+export default function SettingsForm({ profile, email }: { profile: Profile; email: string }) {
+  const router = useRouter()
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  // Active settings section
+  const [activeTab, setActiveTab] = useState<TabKey>('profile')
+
+  // Profile fields
+  const [displayName, setDisplayName] = useState(profile.display_name ?? '')
+  const [username, setUsername] = useState(profile.username)
+  const [bio, setBio] = useState(profile.bio ?? '')
+  const [country, setCountry] = useState(profile.country ?? 'US')
+  const [birthDate, setBirthDate] = useState(profile.birth_date ?? '')
+  const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url ?? '')
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(profile.avatar_url ?? null)
+
+  // Social links
+  const [social, setSocial] = useState<SocialLinks>({
+    twitter: profile.social_links?.twitter ?? '',
+    instagram: profile.social_links?.instagram ?? '',
+    github: profile.social_links?.github ?? '',
+    website: profile.social_links?.website ?? '',
+  })
+
+  // Email & password
+  const [newEmail, setNewEmail] = useState(email)
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+
+  // Loading & toast states
+  const [profileLoading, setProfileLoading] = useState(false)
+  const [avatarLoading, setAvatarLoading] = useState(false)
+  const [emailLoading, setEmailLoading] = useState(false)
+  const [passwordLoading, setPasswordLoading] = useState(false)
+
+  const [profileToast, setProfileToast] = useState<Toast | null>(null)
+  const [avatarToast, setAvatarToast] = useState<Toast | null>(null)
+  const [emailToast, setEmailToast] = useState<Toast | null>(null)
+  const [passwordToast, setPasswordToast] = useState<Toast | null>(null)
+
+  function showToast(set: (t: Toast | null) => void, toast: Toast) {
+    set(toast)
+    setTimeout(() => set(null), 4000)
+  }
+
+  // ── Avatar upload ──────────────────────────────────────────────
+  async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (file.size > 2 * 1024 * 1024) {
+      showToast(setAvatarToast, { type: 'error', message: 'Photo must be smaller than 2 MB.' })
+      return
+    }
+    // Only real image types — the extension is derived from the MIME, never
+    // from the attacker-controlled filename, so nobody can host .html/.svg here.
+    const ALLOWED: Record<string, string> = {
+      'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif',
+    }
+    const ext = ALLOWED[file.type]
+    if (!ext) {
+      showToast(setAvatarToast, { type: 'error', message: 'Please choose a JPG, PNG, WebP or GIF image.' })
+      return
+    }
+
+    setAvatarLoading(true)
+    const preview = URL.createObjectURL(file)
+    setAvatarPreview(preview)
+
+    const supabase = createClient()
+    // Path: {userId}/avatar.{ext} — user ID as folder so RLS policy works
+    const path = `${profile.id}/avatar.${ext}`
+
+    const { error: uploadError } = await supabase.storage
+      .from('avatars')
+      .upload(path, file, { upsert: true, contentType: file.type })
+
+    if (uploadError) {
+      showToast(setAvatarToast, { type: 'error', message: 'Upload failed. Check your Supabase Storage bucket.' })
+      setAvatarLoading(false)
+      return
+    }
+
+    const { data } = supabase.storage.from('avatars').getPublicUrl(path)
+    // Cache bust so the new image shows immediately
+    const url = `${data.publicUrl}?t=${Date.now()}`
+    setAvatarUrl(url)
+    setAvatarPreview(url)
+
+    await supabase.from('profiles').update({ avatar_url: url }).eq('id', profile.id)
+    showToast(setAvatarToast, { type: 'success', message: 'Profile photo updated!' })
+    setAvatarLoading(false)
+    router.refresh()
+  }
+
+  // ── Avatar remove ──────────────────────────────────────────────
+  async function handleAvatarRemove() {
+    setAvatarLoading(true)
+    const supabase = createClient()
+
+    // Remove all files in the user's avatar folder
+    const { data: files } = await supabase.storage.from('avatars').list(profile.id)
+    if (files && files.length > 0) {
+      await supabase.storage.from('avatars').remove(files.map(f => `${profile.id}/${f.name}`))
+    }
+
+    const { error } = await supabase.from('profiles').update({ avatar_url: null }).eq('id', profile.id)
+    if (error) {
+      showToast(setAvatarToast, { type: 'error', message: error.message })
+    } else {
+      setAvatarUrl('')
+      setAvatarPreview(null)
+      if (fileRef.current) fileRef.current.value = ''
+      showToast(setAvatarToast, { type: 'success', message: 'Photo removed — using your generated avatar.' })
+      router.refresh()
+    }
+    setAvatarLoading(false)
+  }
+
+  // ── Account deletion ───────────────────────────────────────────
+  const [deleteConfirm, setDeleteConfirm] = useState('')
+  const [deleteLoading, setDeleteLoading] = useState(false)
+  const [deleteToast, setDeleteToast] = useState<Toast | null>(null)
+
+  async function handleDeleteAccount(e: React.FormEvent) {
+    e.preventDefault()
+    if (deleteConfirm !== profile.username) {
+      return showToast(setDeleteToast, { type: 'error', message: 'Type your username exactly to confirm.' })
+    }
+    setDeleteLoading(true)
+    const supabase = createClient()
+
+    // Clean up uploaded avatar files first
+    const { data: files } = await supabase.storage.from('avatars').list(profile.id)
+    if (files && files.length > 0) {
+      await supabase.storage.from('avatars').remove(files.map(f => `${profile.id}/${f.name}`))
+    }
+
+    const { error } = await supabase.rpc('delete_user')
+    if (error) {
+      showToast(setDeleteToast, { type: 'error', message: error.message })
+      setDeleteLoading(false)
+      return
+    }
+    await supabase.auth.signOut()
+    router.push('/')
+    router.refresh()
+  }
+
+  // ── Taste / favorites ──────────────────────────────────────────
+  const [favorites, setFavorites] = useState<Favorites>(profile.favorites ?? {})
+  const [tasteLoading, setTasteLoading] = useState(false)
+  const [tasteToast, setTasteToast] = useState<Toast | null>(null)
+
+  function toggleGenre(group: keyof Favorites, genre: string) {
+    setFavorites(prev => {
+      const list = (prev[group] as string[] | undefined) ?? []
+      const next = list.includes(genre) ? list.filter(g => g !== genre) : [...list, genre]
+      return { ...prev, [group]: next }
+    })
+  }
+
+  async function handleTasteSave(e: React.FormEvent) {
+    e.preventDefault()
+    setTasteLoading(true)
+    const supabase = createClient()
+    const { error } = await supabase.from('profiles').update({ favorites }).eq('id', profile.id)
+    if (error) {
+      showToast(setTasteToast, { type: 'error', message: error.message })
+    } else {
+      showToast(setTasteToast, { type: 'success', message: 'Taste saved — visible on your public profile!' })
+      router.refresh()
+    }
+    setTasteLoading(false)
+  }
+
+  // ── Profile save ───────────────────────────────────────────────
+  async function handleProfileSave(e: React.FormEvent) {
+    e.preventDefault()
+    if (username.length < 3) return showToast(setProfileToast, { type: 'error', message: 'Username must be at least 3 characters.' })
+    if (!/^[a-z0-9_]+$/.test(username)) return showToast(setProfileToast, { type: 'error', message: 'Username: only lowercase letters, numbers and _' })
+    if (usernameHasProfanity(username)) return showToast(setProfileToast, { type: 'error', message: 'This username isn’t allowed — pick something else.' })
+    if (containsProfanity(displayName) || containsProfanity(bio)) return showToast(setProfileToast, { type: 'error', message: PROFANITY_MESSAGE })
+    // Age gate: the consent model (and our Terms) require 16+ — no clearing, no underage dates.
+    if (!birthDate) return showToast(setProfileToast, { type: 'error', message: 'Enter your birth date — Recommendly is for ages 16 and up.' })
+    if (!isAtLeastMinAge(birthDate)) return showToast(setProfileToast, { type: 'error', message: 'You must be at least 16 years old to use Recommendly.' })
+
+    setProfileLoading(true)
+    const supabase = createClient()
+
+    if (username !== profile.username) {
+      const { data: existing } = await supabase
+        .from('public_profiles').select('id').eq('username', username).maybeSingle()
+      if (existing) {
+        showToast(setProfileToast, { type: 'error', message: 'This username is already taken.' })
+        setProfileLoading(false)
+        return
+      }
+    }
+
+    // Try full update first (all columns)
+    let { error } = await supabase
+      .from('profiles')
+      .update({
+        display_name: displayName || null,
+        username,
+        bio: bio || null,
+        social_links: { ...social, website: safeHttpUrl(social.website) ?? '' },
+        country,
+        birth_date: birthDate,
+      })
+      .eq('id', profile.id)
+
+    // If failed (e.g. missing columns from migration), try base fields only
+    if (error) {
+      const fallback = await supabase
+        .from('profiles')
+        .update({
+          display_name: displayName || null,
+          username,
+          bio: bio || null,
+        })
+        .eq('id', profile.id)
+      error = fallback.error
+    }
+
+    if (error) {
+      showToast(setProfileToast, { type: 'error', message: error.message })
+    } else {
+      showToast(setProfileToast, { type: 'success', message: 'Profile saved!' })
+      router.refresh()
+    }
+    setProfileLoading(false)
+  }
+
+  // ── Email change ───────────────────────────────────────────────
+  async function handleEmailChange(e: React.FormEvent) {
+    e.preventDefault()
+    if (newEmail === email) return showToast(setEmailToast, { type: 'error', message: 'Enter a new email address.' })
+    setEmailLoading(true)
+    const supabase = createClient()
+    const { error } = await supabase.auth.updateUser(
+      { email: newEmail },
+      { emailRedirectTo: `${window.location.origin}/dashboard/settings` }
+    )
+    if (error) {
+      showToast(setEmailToast, { type: 'error', message: error.message })
+    } else {
+      showToast(setEmailToast, { type: 'success', message: 'Confirmation email sent to your new address.' })
+    }
+    setEmailLoading(false)
+  }
+
+  // ── Password change ────────────────────────────────────────────
+  async function handlePasswordChange(e: React.FormEvent) {
+    e.preventDefault()
+    if (newPassword.length < 8) return showToast(setPasswordToast, { type: 'error', message: 'Password must be at least 8 characters.' })
+    if (newPassword !== confirmPassword) return showToast(setPasswordToast, { type: 'error', message: 'Passwords do not match.' })
+
+    setPasswordLoading(true)
+    const supabase = createClient()
+    const { error } = await supabase.auth.updateUser({ password: newPassword })
+    if (error) {
+      showToast(setPasswordToast, { type: 'error', message: error.message })
+    } else {
+      showToast(setPasswordToast, { type: 'success', message: 'Password changed!' })
+      setCurrentPassword('')
+      setNewPassword('')
+      setConfirmPassword('')
+    }
+    setPasswordLoading(false)
+  }
+
+  return (
+    <div className="flex flex-col md:flex-row gap-4 items-start">
+
+      {/* ── Settings menu ── */}
+      <div className="frost-strong rounded-2xl md:rounded-3xl p-1.5 md:p-2 shadow-xl shadow-black/30 w-full md:w-64 md:flex-shrink-0 flex md:flex-col gap-1 overflow-x-auto md:overflow-visible scrollbar-none">
+        {TABS.map(({ key, label, icon: Icon, accent, desc }) => (
+          <button
+            key={key}
+            onClick={() => setActiveTab(key)}
+            className={cn(
+              'flex items-center gap-2 md:gap-3 px-3 py-2 md:py-2.5 rounded-xl md:rounded-2xl text-left transition-all flex-shrink-0 md:w-full whitespace-nowrap',
+              activeTab === key ? 'bg-white/10' : 'hover:bg-white/5'
+            )}
+          >
+            <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg md:rounded-xl flex items-center justify-center border flex-shrink-0"
+              style={{ background: `${accent}14`, borderColor: `${accent}30` }}>
+              <Icon className="w-4 h-4" style={{ color: accent }} />
+            </div>
+            <div className="min-w-0">
+              <p className={cn('text-sm font-semibold truncate', activeTab === key ? 'text-white' : 'text-slate-300')}>{label}</p>
+              <p className="text-[11px] text-slate-500 truncate hidden md:block">{desc}</p>
+            </div>
+          </button>
+        ))}
+      </div>
+
+      {/* ── Active section ── */}
+      <div className="flex-1 w-full min-w-0">
+
+      {/* ── Avatar ── */}
+      {activeTab === 'photo' && (
+      <Section title="Profile photo" icon={Camera} accent="#60a5fa">
+        <div className="flex items-center gap-5">
+          <div className="relative flex-shrink-0">
+            <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-white/10">
+              <Avatar src={avatarPreview} seed={profile.username} size={80} />
+            </div>
+            {avatarLoading && (
+              <div className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center">
+                <Loader2 className="w-5 h-5 text-white animate-spin" />
+              </div>
+            )}
+          </div>
+          <div className="flex-1">
+            <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
+            <div className="flex flex-wrap gap-2">
+              <Button variant="ghost" onClick={() => fileRef.current?.click()} disabled={avatarLoading}>
+                <ImageIcon className="w-4 h-4" />
+                Upload photo
+              </Button>
+              {avatarPreview && (
+                <Button variant="danger" onClick={handleAvatarRemove} disabled={avatarLoading}>
+                  <Trash2 className="w-4 h-4" />
+                  Remove
+                </Button>
+              )}
+            </div>
+            <p className="text-xs text-slate-500 mt-2">JPG, PNG, WebP · max 2 MB</p>
+            {avatarToast && <div className="mt-2"><ToastMsg toast={avatarToast} /></div>}
+          </div>
+        </div>
+      </Section>
+      )}
+
+      {/* ── Profile info ── */}
+      {activeTab === 'profile' && (
+      <Section title="Personal info" icon={User} accent="#818cf8">
+        <form onSubmit={handleProfileSave} className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              id="display_name" label="Display name"
+              placeholder="John Doe"
+              value={displayName} onChange={e => setDisplayName(e.target.value)}
+            />
+            <Input
+              id="username" label="Username"
+              placeholder="jano_novak"
+              value={username} onChange={e => setUsername(e.target.value.toLowerCase())}
+              required
+            />
+          </div>
+          {/* Country */}
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="country_sel" className="text-sm font-medium text-slate-300">Country</label>
+            <div className="relative">
+              <select
+                id="country_sel"
+                value={country}
+                onChange={e => setCountry(e.target.value)}
+                className="w-full h-11 pl-4 pr-9 rounded-xl bg-white/5 border border-white/10 text-slate-100 focus:outline-none focus:border-blue-500/50 transition-all appearance-none cursor-pointer"
+              >
+                {COUNTRIES.map(c => (
+                  <option key={c.code} value={c.code} className="bg-slate-900">
+                    {c.flag} {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p className="text-xs text-slate-500">
+              Determines which streaming services and markets are shown on your recommendations.
+            </p>
+          </div>
+
+          {username !== profile.username && username.length >= 3 && (
+            <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl bg-amber-500/8 border border-amber-500/20">
+              <AlertCircle className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Changing your username breaks your old profile link
+                (<span className="text-slate-300">/u/{profile.username}</span>) and any story images
+                pointing to it. Anyone who saved the old link won&apos;t find you.
+              </p>
+            </div>
+          )}
+
+          {/* Birth date */}
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="birth_date" className="text-sm font-medium text-slate-300">
+              Birth date
+            </label>
+            <input
+              id="birth_date" type="date" required
+              value={birthDate} onChange={e => setBirthDate(e.target.value)}
+              max={maxBirthDate()}
+              className="w-full h-11 px-4 rounded-xl bg-white/5 border border-white/10 text-slate-100 focus:outline-none focus:border-blue-500/50 transition-all appearance-none [color-scheme:dark]"
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="bio" className="text-sm font-medium text-slate-300">Bio</label>
+            <textarea
+              id="bio" rows={3} maxLength={200}
+              placeholder="A few words about you..."
+              value={bio} onChange={e => setBio(e.target.value)}
+              className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500/50 transition-all resize-none"
+            />
+            <p className="text-xs text-slate-600 text-right">{bio.length}/200</p>
+          </div>
+          {profileToast && <ToastMsg toast={profileToast} />}
+          <div className="flex justify-end">
+            <Button type="submit" loading={profileLoading}>Save changes</Button>
+          </div>
+        </form>
+      </Section>
+      )}
+
+      {/* ── Social links ── */}
+      {/* ── Taste ── */}
+      {activeTab === 'taste' && (
+      <Section title="Taste" icon={Sparkles} accent="#22c55e">
+        <form onSubmit={handleTasteSave} className="flex flex-col gap-6">
+          {GENRE_GROUPS.map(group => (
+            <div key={group.key}>
+              <p className="text-sm font-medium text-slate-300 mb-2">{group.label}</p>
+              <div className="flex flex-wrap gap-2">
+                {group.options.map(g => {
+                  const active = ((favorites[group.key] as string[] | undefined) ?? []).includes(g)
+                  return (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => toggleGenre(group.key, g)}
+                      className={cn(
+                        'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all',
+                        active ? 'text-white' : 'bg-white/5 text-slate-400 border-white/10 hover:bg-white/10 hover:text-white'
+                      )}
+                      style={active ? { background: group.accent, borderColor: group.accent } : undefined}
+                    >
+                      {active && <Check className="w-3 h-3 inline mr-1 -mt-0.5" />}
+                      {g}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+
+          {/* Favorite titles */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input id="fav_movie" label="Favorite movie"
+              placeholder="e.g. Oppenheimer"
+              value={favorites.favorite_movie ?? ''}
+              onChange={e => setFavorites(f => ({ ...f, favorite_movie: e.target.value }))} />
+            <Input id="fav_show" label="Favorite show"
+              placeholder="e.g. Severance"
+              value={favorites.favorite_show ?? ''}
+              onChange={e => setFavorites(f => ({ ...f, favorite_show: e.target.value }))} />
+            <Input id="fav_artist" label="Favorite artist"
+              placeholder="e.g. Radiohead"
+              value={favorites.favorite_artists?.[0] ?? ''}
+              onChange={e => setFavorites(f => ({ ...f, favorite_artists: e.target.value ? [e.target.value] : [] }))} />
+            <Input id="fav_book" label="Favorite book"
+              placeholder="e.g. Dune"
+              value={favorites.favorite_book ?? ''}
+              onChange={e => setFavorites(f => ({ ...f, favorite_book: e.target.value }))} />
+          </div>
+
+          {tasteToast && <ToastMsg toast={tasteToast} />}
+          <div className="flex justify-end">
+            <Button type="submit" loading={tasteLoading}>Save taste</Button>
+          </div>
+        </form>
+      </Section>
+      )}
+
+      {activeTab === 'social' && (
+      <Section title="Social links" icon={LinkIcon} accent="#a78bfa">
+        <div className="flex flex-col gap-3">
+          {[
+            { key: 'twitter', icon: XIcon, label: 'X', placeholder: '@username' },
+            { key: 'instagram', icon: AtSign, label: 'Instagram', placeholder: '@username' },
+            { key: 'github', icon: GitFork, label: 'GitHub', placeholder: 'username' },
+            { key: 'website', icon: Globe, label: 'Website', placeholder: 'https://...' },
+          ].map(({ key, icon: Icon, label, placeholder }) => (
+            <div key={key} className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center flex-shrink-0">
+                <Icon className="w-4 h-4 text-slate-400" />
+              </div>
+              <div className="flex-1">
+                <input
+                  type="text"
+                  placeholder={placeholder}
+                  value={social[key as keyof SocialLinks] ?? ''}
+                  onChange={e => setSocial(s => ({ ...s, [key]: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-blue-500/50 transition-all"
+                />
+              </div>
+            </div>
+          ))}
+          <p className="text-xs text-slate-600 mt-1">Social links will appear on your public profile.</p>
+        </div>
+      </Section>
+      )}
+
+      {/* ── Email change ── */}
+      {activeTab === 'email' && (
+      <Section title="Change email" icon={Mail} accent="#f59e0b">
+        <form onSubmit={handleEmailChange} className="flex flex-col gap-4">
+          <Input
+            id="current_email" label="Current email"
+            value={email} disabled
+            className="opacity-50 cursor-not-allowed"
+          />
+          <Input
+            id="new_email" label="New email" type="email"
+            placeholder="new@email.com"
+            value={newEmail} onChange={e => setNewEmail(e.target.value)}
+            required
+          />
+          {emailToast && <ToastMsg toast={emailToast} />}
+          <div className="flex justify-end">
+            <Button type="submit" loading={emailLoading}>Change email</Button>
+          </div>
+        </form>
+      </Section>
+      )}
+
+      {/* ── Password change ── */}
+      {activeTab === 'password' && (
+      <Section title="Change password" icon={Lock} accent="#f87171">
+        <form onSubmit={handlePasswordChange} className="flex flex-col gap-4">
+          <Input
+            id="new_password" label="New password" type="password"
+            placeholder="min. 8 characters"
+            value={newPassword} onChange={e => setNewPassword(e.target.value)}
+            required minLength={8}
+          />
+          <Input
+            id="confirm_password" label="Confirm password" type="password"
+            placeholder="••••••••"
+            value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
+            required
+          />
+          {passwordToast && <ToastMsg toast={passwordToast} />}
+          <div className="flex justify-end">
+            <Button type="submit" loading={passwordLoading}>Change password</Button>
+          </div>
+        </form>
+      </Section>
+      )}
+
+      {/* ── Delete account ── */}
+      {activeTab === 'danger' && (
+      <Section title="Delete account" icon={ShieldAlert} accent="#ef4444">
+        <form onSubmit={handleDeleteAccount} className="flex flex-col gap-4">
+          <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-red-500/8 border border-red-500/20">
+            <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+            <div className="text-xs text-slate-300 leading-relaxed">
+              <p className="font-semibold text-red-300 mb-1">This cannot be undone.</p>
+              <p>Your profile, all your lists and every recommendation you received will be permanently deleted. Your username will become available to others.</p>
+            </div>
+          </div>
+
+          <Input
+            id="delete_confirm"
+            label={`Type your username (${profile.username}) to confirm`}
+            placeholder={profile.username}
+            value={deleteConfirm}
+            onChange={e => setDeleteConfirm(e.target.value)}
+            autoComplete="off"
+          />
+
+          {deleteToast && <ToastMsg toast={deleteToast} />}
+
+          <div className="flex justify-end">
+            <Button
+              type="submit"
+              variant="danger"
+              loading={deleteLoading}
+              disabled={deleteConfirm !== profile.username}
+            >
+              <Trash2 className="w-4 h-4" />
+              Delete my account forever
+            </Button>
+          </div>
+        </form>
+      </Section>
+      )}
+
+      </div>
+    </div>
+  )
+}

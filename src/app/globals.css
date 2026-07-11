@@ -1,0 +1,392 @@
+@import "tailwindcss";
+
+/* Brand gradient — single source of truth (mirrors BRAND_GRADIENT in lib/categories.ts) */
+.bg-brand {
+  background: linear-gradient(120deg, #2563eb, #7c3aed);
+}
+.text-brand {
+  background: linear-gradient(120deg, #60a5fa, #a78bfa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+:root {
+  --navy-950: #04071a;
+  --navy-900: #070c28;
+  --navy-800: #0c1440;
+  --navy-700: #111d5e;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background-color: var(--navy-950);
+  color: #e2e8f0;
+}
+
+/* iOS Safari zooms the page when a focused field has font-size < 16px.
+   Force 16px on form controls on small screens to stop the zoom. */
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* ── Noise texture ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+body > * { position: relative; z-index: 2; }
+
+/* ── Glass ── */
+.glass {
+  background: rgba(7, 12, 40, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.glass-light {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* ── Animations ── */
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(var(--rot, 0deg)); }
+  50%       { transform: translateY(-12px) rotate(var(--rot, 0deg)); }
+}
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-18px); }
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.5; }
+  50%       { opacity: 1; }
+}
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes count-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-float        { animation: float 4s ease-in-out infinite; }
+.animate-float-slow   { animation: float-slow 6s ease-in-out infinite; }
+/* both = backwards+forwards: applies from-keyframe before delay, keeps to-keyframe after */
+.animate-fade-in-up   { animation: fadeInUp 0.7s ease both; }
+.animate-fade-in-scale{ animation: fadeInScale 0.6s ease both; }
+.animate-glow-pulse   { animation: glow-pulse 2.5s ease-in-out infinite; }
+.animate-spin-slow    { animation: spin-slow 20s linear infinite; }
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@keyframes marquee-reverse {
+  from { transform: translateX(-50%); }
+  to   { transform: translateX(0); }
+}
+.animate-marquee         { animation: marquee 32s linear infinite; }
+.animate-marquee-reverse { animation: marquee-reverse 38s linear infinite; }
+
+/* Pause marquee rows while hovering them */
+.marquee-hover-pause:hover .animate-marquee,
+.marquee-hover-pause:hover .animate-marquee-reverse {
+  animation-play-state: paused;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+.animate-blink { animation: blink 1s step-end infinite; }
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-up { animation: slide-up 0.5s ease both; }
+
+/* ── Landing v2 ── */
+@keyframes pop-in {
+  0%   { opacity: 0; transform: scale(0.85) translateY(12px); }
+  60%  { transform: scale(1.03) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.animate-pop-in { animation: pop-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* ── Maintenance page ── */
+@keyframes mnt-spin { to { transform: rotate(360deg); } }
+.mnt-ring { animation: mnt-spin 40s linear infinite; }
+@keyframes mnt-wiggle {
+  0%, 100% { transform: rotate(-10deg); }
+  50%      { transform: rotate(10deg); }
+}
+.mnt-wiggle { animation: mnt-wiggle 2.6s ease-in-out infinite; }
+@keyframes mnt-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-7px); }
+}
+.mnt-float { animation: mnt-float 3.2s ease-in-out infinite; }
+@keyframes mnt-shimmer {
+  from { transform: translateX(-120%); }
+  to   { transform: translateX(320%); }
+}
+.mnt-shimmer { animation: mnt-shimmer 1.8s ease-in-out infinite; }
+@keyframes mnt-breathe {
+  0%, 100% { transform: scale(1);    box-shadow: 0 0 40px rgba(59,130,246,0.25); }
+  50%      { transform: scale(1.05); box-shadow: 0 0 70px rgba(124,58,237,0.35); }
+}
+.mnt-breathe { animation: mnt-breathe 3.5s ease-in-out infinite; }
+
+@keyframes hue-drift {
+  0%, 100% { filter: hue-rotate(0deg); }
+  50%      { filter: hue-rotate(25deg); }
+}
+
+.text-gradient-hero {
+  background: linear-gradient(120deg, #60a5fa, #a78bfa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.frost {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.frost-strong {
+  background: rgba(10, 16, 48, 0.55);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Mobile: heavy backdrop-blur is GPU-expensive. Lighten it and make the
+   frost backgrounds more opaque so readability holds without big blur. */
+@media (max-width: 768px) {
+  .frost {
+    background: rgba(20, 26, 56, 0.75);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .frost-strong {
+    background: rgba(10, 16, 48, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* Cap the giant background-blob blurs (blur-[120px]–[200px]) — these are the
+     single biggest paint cost on phones. A small blur reads the same at scale. */
+  .pointer-events-none [class*="rounded-full"][class*="blur-"] {
+    filter: blur(60px) !important;
+  }
+
+  /* Tame the cursor spotlight (desktop-only anyway) and disable hue tricks */
+  .animate-marquee { animation-duration: 26s; }
+  .animate-marquee-reverse { animation-duration: 30s; }
+
+  /* Mobile Safari mishandles animating filter:blur on large elements — they can
+     stay invisible. Drop the blur from scroll reveals; keep opacity + translate. */
+  .js .reveal-wow, .js .reveal-wow-left, .js .reveal-wow-right, .js .reveal-zoom {
+    filter: none !important;
+    transition:
+      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  .js .reveal-zoom { transform: scale(0.85); }
+  .js .reveal-wow { transform: translateY(40px); }
+  .js .reveal-wow-left  { transform: translateY(40px); }
+  .js .reveal-wow-right { transform: translateY(40px); }
+}
+
+/* Respect users who prefer less motion — kills marquee + glow loops */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee, .animate-marquee-reverse, .animate-glow-pulse,
+  .animate-float, .animate-float-slow, .animate-spin-slow {
+    animation: none !important;
+  }
+}
+
+/* 3D tilt card */
+.tilt-card {
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+@keyframes progress-fill {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+
+.text-gradient-animated {
+  background: linear-gradient(135deg, #60a5fa 0%, #93c5fd 30%, #3b82f6 60%, #bfdbfe 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 4s linear infinite;
+}
+
+/* ── WOW scroll reveals ──
+   Big entrances: rise + scale + blur, eased with a soft spring curve. */
+.js .reveal-wow {
+  opacity: 0;
+  transform: translateY(70px) scale(0.93);
+  filter: blur(14px);
+  transition:
+    opacity   0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    filter    0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, filter;
+}
+.reveal-wow.visible { opacity: 1; transform: none; filter: blur(0); }
+
+.js .reveal-wow-left {
+  opacity: 0;
+  transform: translateX(-90px) rotate(-2deg);
+  filter: blur(12px);
+  transition:
+    opacity   1s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+    filter    1s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, filter;
+}
+.reveal-wow-left.visible { opacity: 1; transform: none; filter: blur(0); }
+
+.js .reveal-wow-right {
+  opacity: 0;
+  transform: translateX(90px) rotate(2deg);
+  filter: blur(12px);
+  transition:
+    opacity   1s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+    filter    1s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, filter;
+}
+.reveal-wow-right.visible { opacity: 1; transform: none; filter: blur(0); }
+
+.js .reveal-zoom {
+  opacity: 0;
+  transform: scale(0.7);
+  filter: blur(10px);
+  transition:
+    opacity   1s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+    filter    1s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, filter;
+}
+.reveal-zoom.visible { opacity: 1; transform: scale(1); filter: blur(0); }
+
+/* Honor reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal-wow, .js .reveal-wow-left, .js .reveal-wow-right, .js .reveal-zoom {
+    opacity: 1; transform: none; filter: none; transition: none;
+  }
+}
+
+/* Scroll reveal */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.js .reveal-left {
+  opacity: 0;
+  transform: translateX(-32px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal-left.visible { opacity: 1; transform: translateX(0); }
+.js .reveal-right {
+  opacity: 0;
+  transform: translateX(32px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+/* Stagger delays */
+.delay-100 { transition-delay: 0.1s; }
+.delay-200 { transition-delay: 0.2s; }
+.delay-300 { transition-delay: 0.3s; }
+.delay-400 { transition-delay: 0.4s; }
+.delay-500 { transition-delay: 0.5s; }
+
+/* ── Legal pages typography ── */
+.prose-legal h1 { font-size: 2rem; font-weight: 900; color: #fff; letter-spacing: -0.02em; margin-bottom: 0.4rem; }
+.prose-legal .updated { font-size: 0.8rem; color: #64748b; margin-bottom: 2.2rem; }
+.prose-legal h2 { font-size: 1.15rem; font-weight: 700; color: #fff; margin-top: 2.2rem; margin-bottom: 0.6rem; }
+.prose-legal p, .prose-legal li { font-size: 0.92rem; color: #94a3b8; line-height: 1.7; }
+.prose-legal p { margin-bottom: 0.8rem; }
+.prose-legal ul { list-style: disc; padding-left: 1.4rem; margin-bottom: 0.8rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.prose-legal strong { color: #e2e8f0; font-weight: 600; }
+.prose-legal a { color: #60a5fa; }
+.prose-legal a:hover { color: #93c5fd; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+/* Scrollable modals: reserve a stable gutter so the scrollbar sits INSIDE the
+   padding instead of riding the rounded corner, and inset the track top/bottom
+   so the thumb never touches the rounded edges. */
+.modal-scroll {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+.modal-scroll::-webkit-scrollbar { width: 8px; }
+.modal-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 14px 0; /* keep the thumb clear of the top/bottom rounded corners */
+}
+.modal-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  /* transparent border makes the visible thumb thinner and floated off the edge */
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.modal-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.3); background-clip: padding-box; }

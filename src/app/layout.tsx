@@ -1,0 +1,58 @@
+import type { Metadata, Viewport } from 'next'
+import { Outfit } from 'next/font/google'
+import './globals.css'
+import FeedbackWidget from '@/components/FeedbackWidget'
+import Toaster from '@/components/ui/Toaster'
+
+const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit' })
+
+const appUrl = process.env.NEXT_PUBLIC_APP_URL?.startsWith('https')
+  ? process.env.NEXT_PUBLIC_APP_URL
+  : 'https://rcmndly.com'
+
+export const metadata: Metadata = {
+  metadataBase: new URL(appUrl),
+  title: {
+    default: 'Recommendly — your personal recommendation inbox',
+    template: '%s · Recommendly',
+  },
+  description:
+    'One link collects every movie, series, book, game, podcast and place recommendation from your friends — no account needed on their side.',
+  keywords: ['recommendations', 'movies', 'series', 'books', 'music', 'games', 'podcasts', 'places', 'watchlist', 'friends'],
+  openGraph: {
+    type: 'website',
+    siteName: 'Recommendly',
+    title: 'Recommendly — your personal recommendation inbox',
+    description:
+      'One link collects every movie, series, book, game, podcast and place recommendation from your friends — no account needed on their side.',
+    url: '/',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Recommendly — your personal recommendation inbox',
+    description:
+      'One link collects every recommendation from your friends.',
+  },
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: 'cover',
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${outfit.variable} h-full antialiased`}>
+      <body className={`min-h-full ${outfit.className}`}>
+        {/* Progressive enhancement flag: scroll-reveal CSS only hides content
+            when JS actually runs — if a bundle ever fails, everything stays visible. */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        {children}
+        <FeedbackWidget />
+        <Toaster />
+      </body>
+    </html>
+  )
+}

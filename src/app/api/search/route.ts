@@ -1,0 +1,416 @@
+import { NextRequest, NextResponse } from 'next/server'
+import type { Category, ItemMetadata } from '@/types'
+import { getCountry } from '@/lib/countries'
+import { rateLimit, getClientIp } from '@/lib/rate-limit'
+
+interface SearchResult {
+  title: string
+  metadata: ItemMetadata
+}
+
+async function searchTMDB(
+  query: string,
+  type: 'movie' | 'tv',
+  region: string,
+  lang: string
+): Promise<SearchResult[]> {
+  const apiKey = process.env.TMDB_API_KEY
+  if (!apiKey) return []
+
+  const res = await fetch(
+    `https://api.themoviedb.org/3/search/${type}?api_key=${apiKey}&query=${encodeURIComponent(query)}&language=${lang}&region=${region}&page=1`,
+    { next: { revalidate: 3600 } }
+  )
+  if (!res.ok) return []
+  const data = await res.json()
+  const items = (data.results ?? []).slice(0, 5)
+
+  // Providers are fetched lazily via /api/providers once the user picks a result —
+  // searching stays a single TMDB call instead of six.
+  return items.map((item: Record<string, unknown>) => ({
+    title: (item.title || item.name) as string,
+    metadata: {
+      poster_url: item.poster_path ? `https://image.tmdb.org/t/p/w200${item.poster_path}` : undefined,
+      year: ((item.release_date || item.first_air_date || '') as string).slice(0, 4),
+      description: item.overview as string | undefined,
+      tmdb_id: item.id as number,
+    } satisfies ItemMetadata,
+  }))
+}
+
+async function searchBooks(query: string): Promise<SearchResult[]> {
+  // Google Books is ~10x faster than OpenLibrary; fall back if it fails.
+  try {
+    const res = await fetch(
+      `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=5&printType=books&fields=items(volumeInfo(title,authors,publishedDate,imageLinks))`,
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000) }
+    )
+    if (res.ok) {
+      const data = await res.json()
+      const items = (data.items ?? []) as { volumeInfo: Record<string, unknown> }[]
+      if (items.length > 0) {
+        return items.map(({ volumeInfo: v }) => ({
+          title: v.title as string,
+          metadata: {
+            poster_url: (v.imageLinks as { thumbnail?: string } | undefined)?.thumbnail
+              ?.replace('http://', 'https://'),
+            year: (v.publishedDate as string | undefined)?.slice(0, 4),
+            author: (v.authors as string[] | undefined)?.[0],
+          },
+        }))
+      }
+    }
+  } catch { /* fall through to OpenLibrary */ }
+
+  try {
+    const res = await fetch(
+      `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=5&fields=title,author_name,first_publish_year,cover_i`,
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) }
+    )
+    if (!res.ok) return []
+    const data = await res.json()
+    return (data.docs ?? []).slice(0, 5).map((item: Record<string, unknown>) => ({
+      title: item.title as string,
+      metadata: {
+        poster_url: item.cover_i ? `https://covers.openlibrary.org/b/id/${item.cover_i}-M.jpg` : undefined,
+        year: item.first_publish_year as number | undefined,
+        author: (item.author_name as string[] | undefined)?.[0],
+      },
+    }))
+  } catch {
+    return []
+  }
+}
+
+async function searchMusic(query: string): Promise<SearchResult[]> {
+  // Search songs + albums in parallel via iTunes API
+  const [songRes, albumRes] = await Promise.all([
+    fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=song&limit=6&lang=en_us`, { next: { revalidate: 3600 } }),
+    fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&entity=album&limit=4&lang=en_us`, { next: { revalidate: 3600 } }),
+  ])
+
+  const [songData, albumData] = await Promise.all([
+    songRes.ok ? songRes.json() : { results: [] },
+    albumRes.ok ? albumRes.json() : { results: [] },
+  ])
+
+  const seen = new Set<string>()
+  const results: SearchResult[] = []
+  const JUNK = /instrumental|karaoke|tribute|cover version|piano dreamers|originally performed/i
+
+  function artwork(url: string | undefined) {
+    return url?.replace('100x100bb', '300x300bb')
+  }
+
+  function isJunk(title: string, artist: string) {
+    return JUNK.test(title) || JUNK.test(artist)
+  }
+
+  // Albums first — better for "recommend me music" use case
+  for (const item of (albumData.results ?? []) as Record<string, unknown>[]) {
+    const artist = item.artistName as string
+    const title = item.collectionName as string
+    if (isJunk(title, artist)) continue
+    const key = `album::${artist}::${title}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    results.push({
+      title,
+      metadata: {
+        artist,
+        year: (item.releaseDate as string | undefined)?.slice(0, 4),
+        poster_url: artwork(item.artworkUrl100 as string | undefined),
+        providers_link: item.collectionViewUrl as string | undefined,
+      },
+    })
+    if (results.length >= 3) break
+  }
+
+  // Then individual songs
+  for (const item of (songData.results ?? []) as Record<string, unknown>[]) {
+    const artist = item.artistName as string
+    const track = item.trackName as string
+    if (isJunk(track, artist)) continue
+    const key = `song::${artist}::${track}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    results.push({
+      title: track,
+      metadata: {
+        artist,
+        year: (item.releaseDate as string | undefined)?.slice(0, 4),
+        poster_url: artwork(item.artworkUrl100 as string | undefined),
+        description: item.collectionName as string | undefined,
+        providers_link: item.trackViewUrl as string | undefined,
+      },
+    })
+    if (results.length >= 5) break
+  }
+
+  return results
+}
+
+const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]/g, '')
+
+async function searchGamesWikipedia(query: string): Promise<SearchResult[]> {
+  // Wikipedia knows every famous game on every platform; pilicense=any unlocks box art.
+  const res = await fetch(
+    `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query + ' video game')}&gsrlimit=10&prop=pageimages%7Cdescription&piprop=thumbnail&pithumbsize=300&pilicense=any&format=json&formatversion=2&origin=*`,
+    { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000) }
+  )
+  if (!res.ok) return []
+  const data = await res.json()
+  const pages = ((data.query?.pages ?? []) as Record<string, unknown>[])
+    .sort((a, b) => (a.index as number ?? 99) - (b.index as number ?? 99))
+
+  const results: SearchResult[] = []
+  const seen = new Set<string>()
+  for (const page of pages) {
+    const raw = page.title as string
+    const desc = ((page.description as string | undefined) ?? '').toLowerCase()
+    // Only actual game pages — skip characters, lists, collections, series meta-pages
+    if (!/video game$|video game series$|racing video game|\d{4} video game/.test(desc) && !desc.endsWith(' game')) continue
+    if (/^(list of|development of|characters of|music of|universe of)/i.test(raw)) continue
+    if (/collections?$|compilation/i.test(raw) || /collection|compilation/.test(desc)) continue
+
+    // "God of War (2018 video game)" → title "God of War", year 2018
+    let title = raw
+    let yearFromTitle: string | undefined
+    const paren = raw.match(/^(.*?)\s*\(([^)]*game[^)]*)\)$/i)
+    if (paren) {
+      title = paren[1]
+      yearFromTitle = paren[2].match(/\b(19|20)\d{2}\b/)?.[0]
+    }
+    const key = norm(title)
+    if (seen.has(key)) continue
+    seen.add(key)
+
+    results.push({
+      title,
+      metadata: {
+        poster_url: (page.thumbnail as { source?: string } | undefined)?.source,
+        year: yearFromTitle ?? desc.match(/\b(19|20)\d{2}\b/)?.[0],
+        external_url: `https://en.wikipedia.org/wiki/${encodeURIComponent(raw.replaceAll(' ', '_'))}`,
+      },
+    })
+    if (results.length >= 5) break
+  }
+  return results
+}
+
+async function searchGamesSteam(query: string): Promise<SearchResult[]> {
+  const res = await fetch(
+    `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(query)}&cc=US&l=en`,
+    { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000) }
+  )
+  if (!res.ok) return []
+  const data = await res.json()
+  return ((data.items ?? []) as Record<string, unknown>[]).slice(0, 5).map(item => ({
+    title: item.name as string,
+    metadata: {
+      // header.jpg is the full-size capsule art — much nicer than tiny_image
+      poster_url: `https://cdn.cloudflare.steamstatic.com/steam/apps/${item.id}/header.jpg`,
+      external_url: `https://store.steampowered.com/app/${item.id}`,
+    },
+  }))
+}
+
+async function searchGames(query: string): Promise<SearchResult[]> {
+  // RAWG covers all platforms with rich data — grab a free key at rawg.io/apidocs.
+  const rawgKey = process.env.RAWG_API_KEY
+  if (rawgKey) {
+    try {
+      const res = await fetch(
+        `https://api.rawg.io/api/games?key=${rawgKey}&search=${encodeURIComponent(query)}&page_size=6&search_precise=true`,
+        { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000) }
+      )
+      if (res.ok) {
+        const data = await res.json()
+        const items = (data.results ?? []) as Record<string, unknown>[]
+        if (items.length > 0) {
+          const short: Record<string, string> = {
+            'PlayStation 5': 'PS5', 'PlayStation 4': 'PS4', 'Xbox Series S/X': 'Xbox', 'Xbox One': 'Xbox',
+            'Nintendo Switch': 'Switch', 'macOS': 'Mac', 'iOS': 'iOS', 'Android': 'Android', 'PC': 'PC',
+          }
+          return items.slice(0, 5).map(item => {
+            const platforms = [...new Set(
+              ((item.platforms as { platform: { name: string } }[] | null) ?? [])
+                .map(p => short[p.platform.name] ?? null)
+                .filter((n): n is string => !!n)
+            )].slice(0, 4)
+            return {
+              title: item.name as string,
+              metadata: {
+                poster_url: item.background_image as string | undefined,
+                year: (item.released as string | undefined)?.slice(0, 4),
+                genres: ((item.genres as { name: string }[] | null) ?? []).slice(0, 3).map(g => g.name),
+                description: platforms.join(' · ') || undefined,
+              },
+            }
+          })
+        }
+      }
+    } catch { /* fall through to the keyless combo */ }
+  }
+
+  // Keyless combo: Wikipedia (famous titles on any platform, box art)
+  // merged with Steam (PC store pages). Deduped by normalized title.
+  const [wiki, steam] = await Promise.all([
+    searchGamesWikipedia(query).catch(() => [] as SearchResult[]),
+    searchGamesSteam(query).catch(() => [] as SearchResult[]),
+  ])
+
+  const results: SearchResult[] = [...wiki]
+  const seen = new Set(wiki.map(r => norm(r.title)))
+  for (const s of steam) {
+    const key = norm(s.title)
+    const existing = results.find(r => norm(r.title) === key)
+    if (existing) {
+      // Same game on both — keep the Wikipedia entry, add the Steam store link
+      existing.metadata.external_url = s.metadata.external_url
+      if (!existing.metadata.poster_url) existing.metadata.poster_url = s.metadata.poster_url
+      continue
+    }
+    if (seen.has(key)) continue
+    seen.add(key)
+    results.push(s)
+    if (results.length >= 6) break
+  }
+  return results.slice(0, 6)
+}
+
+async function searchPodcasts(query: string): Promise<SearchResult[]> {
+  try {
+    const res = await fetch(
+      `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=podcast&entity=podcast&limit=5&lang=en_us`,
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000) }
+    )
+    if (!res.ok) return []
+    const data = await res.json()
+    return ((data.results ?? []) as Record<string, unknown>[]).map(item => ({
+      title: item.collectionName as string,
+      metadata: {
+        poster_url: (item.artworkUrl100 as string | undefined)?.replace('100x100bb', '300x300bb'),
+        author: item.artistName as string | undefined,
+        description: item.primaryGenreName as string | undefined,
+        providers_link: item.collectionViewUrl as string | undefined,
+      },
+    }))
+  } catch {
+    return []
+  }
+}
+
+// Rough country centroids — bias place search toward the list owner's home
+// (people mostly recommend places near each other; distant hits still rank).
+const COUNTRY_CENTER: Record<string, [number, number]> = {
+  SK: [48.7, 19.5], CZ: [49.8, 15.5], AT: [47.6, 14.1], DE: [51.2, 10.4], PL: [52.1, 19.4],
+  HU: [47.2, 19.5], GB: [54.0, -2.5], US: [39.8, -98.6], FR: [46.6, 2.5], IT: [42.8, 12.8],
+  ES: [40.2, -3.6], NL: [52.2, 5.3], PT: [39.6, -8.0], CH: [46.8, 8.2], IE: [53.4, -8.0],
+  DK: [56.0, 9.9], SE: [62.2, 15.0], NO: [61.2, 9.0], FI: [64.5, 26.0], BE: [50.6, 4.7],
+  HR: [45.2, 16.4], SI: [46.1, 14.8], RO: [45.9, 25.0], BG: [42.7, 25.3], GR: [39.3, 22.9],
+  UA: [49.0, 31.4], CA: [56.9, -98.3], AU: [-25.7, 134.4], JP: [36.5, 138.0], BR: [-10.8, -52.9],
+}
+
+async function searchPlaces(query: string, country: string): Promise<SearchResult[]> {
+  const mapsLink = (name: string, locality: string) =>
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${locality}`.trim())}`
+
+  // Photon (komoot) — keyless, typo-tolerant, built for search-as-you-type.
+  try {
+    const center = COUNTRY_CENTER[country]
+    const bias = center ? `&lat=${center[0]}&lon=${center[1]}` : ''
+    const res = await fetch(
+      `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=8&lang=en${bias}`,
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000) }
+    )
+    if (res.ok) {
+      const data = await res.json()
+      const feats = ((data.features ?? []) as { properties: Record<string, string> }[])
+        // Streets and bare buildings aren't recommendable places.
+        // (Note: Photon marks POIs as type "house" — filter by osm_key instead.)
+        .filter(f => f.properties.osm_key !== 'highway' && f.properties.osm_key !== 'building')
+      if (feats.length > 0) {
+        const seen = new Set<string>()
+        const results: SearchResult[] = []
+        for (const f of feats) {
+          const p = f.properties
+          const name = p.name
+          if (!name) continue
+          const locality = [p.city ?? p.state, p.country].filter(Boolean).join(', ')
+          const kind = p.osm_value && p.osm_value !== 'yes'
+            ? p.osm_value.replaceAll('_', ' ').replace(/^./, c => c.toUpperCase())
+            : null
+          const key = `${name}|${locality}`
+          if (seen.has(key)) continue
+          seen.add(key)
+          results.push({
+            title: name,
+            metadata: {
+              description: [kind, locality].filter(Boolean).join(' · ') || undefined,
+              external_url: mapsLink(name, locality),
+            },
+          })
+          if (results.length >= 5) break
+        }
+        if (results.length > 0) return results
+      }
+    }
+  } catch { /* fall through to Nominatim */ }
+
+  // Nominatim fallback — exact-match only, but better than nothing.
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=jsonv2&limit=5&addressdetails=1`,
+      {
+        next: { revalidate: 3600 },
+        signal: AbortSignal.timeout(5000),
+        headers: { 'User-Agent': 'Recommendly/1.0 (https://rcmndly.com)' },
+      }
+    )
+    if (!res.ok) return []
+    const data = (await res.json()) as Record<string, unknown>[]
+    return data.map(item => {
+      const addr = (item.address ?? {}) as Record<string, string>
+      const name = (item.name as string) || (item.display_name as string).split(',')[0]
+      const locality = [addr.city ?? addr.town ?? addr.village ?? addr.municipality, addr.country]
+        .filter(Boolean).join(', ')
+      return {
+        title: name,
+        metadata: {
+          description: locality || undefined,
+          external_url: mapsLink(name, locality),
+        },
+      }
+    })
+  } catch {
+    return []
+  }
+}
+
+export async function GET(request: NextRequest) {
+  if (!rateLimit(`search:${getClientIp(request)}`, 30, 60_000)) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
+  }
+
+  const q = request.nextUrl.searchParams.get('q') ?? ''
+  const category = (request.nextUrl.searchParams.get('category') ?? 'movies') as Category
+  const countryCode = request.nextUrl.searchParams.get('country') ?? 'US'
+
+  if (q.length < 2) return NextResponse.json({ results: [] })
+
+  const country = getCountry(countryCode)
+  let results: SearchResult[] = []
+
+  switch (category) {
+    case 'movies': results = await searchTMDB(q, 'movie', country.tmdbRegion, country.tmdbLang); break
+    case 'series': results = await searchTMDB(q, 'tv', country.tmdbRegion, country.tmdbLang); break
+    case 'books': results = await searchBooks(q); break
+    case 'music': results = await searchMusic(q); break
+    case 'games': results = await searchGames(q); break
+    case 'podcasts': results = await searchPodcasts(q); break
+    case 'places': results = await searchPlaces(q, countryCode); break
+  }
+
+  return NextResponse.json({ results })
+}

@@ -1,0 +1,76 @@
+import { redirect } from 'next/navigation'
+import type { Metadata } from 'next'
+import { createClient } from '@/lib/supabase/server'
+import type { RecommendationList, Profile, LibraryItem } from '@/types'
+import { computeBadgeStats, earnedIds } from '@/lib/badges'
+import DashboardView from '@/components/dashboard/DashboardView'
+
+export const metadata: Metadata = { robots: { index: false, follow: false } }
+
+export default async function DashboardPage() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect('/auth/login')
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', user.id)
+    .single()
+
+  if (!profile) redirect('/auth/login')
+
+  const { data: lists } = await supabase
+    .from('recommendation_lists')
+    .select('id, user_id, category, title, description, token, is_public, recs_public, created_at, recommendations(id, list_id, recommender_name, recommender_note, item_title, item_metadata, status, rating, user_note, created_at)')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false })
+    .order('created_at', { referencedTable: 'recommendations', ascending: false })
+    .limit(300, { referencedTable: 'recommendations' })
+
+  const typedProfile = profile as Profile
+  const typedLists = (lists ?? []) as RecommendationList[]
+
+  // Personal library — degrades to empty if the table doesn't exist yet
+  const { data: libraryRows } = await supabase
+    .from('library_items')
+    .select('*')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false })
+
+  // ── Badges: persist newly earned ones so earned_at survives ──
+  // Degrades gracefully if the user_badges table doesn't exist yet.
+  let earnedDates: Record<string, string> = {}
+  let newBadges: string[] = []
+  const earned = earnedIds(computeBadgeStats(typedProfile, typedLists))
+  const { data: existing } = await supabase
+    .from('user_badges')
+    .select('badge_id, earned_at')
+    .eq('user_id', user.id)
+  if (existing) {
+    const have = new Set(existing.map(r => r.badge_id))
+    const missing = earned.filter(id => !have.has(id))
+    let rows = existing
+    if (missing.length > 0) {
+      const { data: inserted } = await supabase
+        .from('user_badges')
+        .insert(missing.map(badge_id => ({ user_id: user.id, badge_id })))
+        .select('badge_id, earned_at')
+      if (inserted) {
+        newBadges = inserted.map(r => r.badge_id)
+        rows = [...existing, ...inserted]
+      }
+    }
+    earnedDates = Object.fromEntries(rows.map(r => [r.badge_id, r.earned_at]))
+  }
+
+  return (
+    <DashboardView
+      profile={typedProfile}
+      lists={typedLists}
+      library={(libraryRows ?? []) as LibraryItem[]}
+      earnedDates={earnedDates}
+      newBadges={newBadges}
+    />
+  )
+}
