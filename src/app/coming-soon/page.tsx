@@ -6,7 +6,7 @@ import ComingSoonScene from './ComingSoonScene'
 // indexes until the real launch.
 export const metadata: Metadata = {
   title: 'Recommendly — coming soon',
-  description: 'One link for everything you’re told to watch, play, read, visit and hear. Launching 2026.',
+  description: 'Recommendly is launching in 2026.',
   robots: { index: false, follow: false },
 }
 

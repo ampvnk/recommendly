@@ -121,16 +121,7 @@ export default function ComingSoonScene() {
           Coming soon
         </h1>
 
-        <p className="text-2xl font-black text-white/20 tracking-[0.5em] mb-8">2026</p>
-
-        <p className="text-slate-400 max-w-sm leading-relaxed">
-          One link for everything you&rsquo;re told to{' '}
-          <span className="text-slate-200 font-semibold">watch, play, read, visit &amp; hear</span>.
-        </p>
-
-        <p className="mt-10 text-[11px] text-slate-600 flex items-center gap-1.5">
-          Made in Slovakia <Heart className="w-3 h-3" style={{ color: '#fb7185', fill: '#fb7185' }} />
-        </p>
+        <p className="text-2xl font-black text-white/20 tracking-[0.5em]">2026</p>
       </main>
     </div>
   )

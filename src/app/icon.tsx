@@ -1,10 +1,15 @@
 import { ImageResponse } from 'next/og'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
 
 export const size = { width: 64, height: 64 }
 export const contentType = 'image/png'
 
-// Favicon — the gradient "R" mark used across the app
-export default function Icon() {
+// Favicon — the gradient "R" mark used across the app.
+// Rendered in Outfit Black so it matches the in-app logo exactly
+// (satori's system-ui fallback used a different glyph).
+export default async function Icon() {
+  const outfitBlack = await readFile(join(process.cwd(), 'src/app/fonts/outfit-900.ttf'))
   return new ImageResponse(
     (
       <div
@@ -19,12 +24,15 @@ export default function Icon() {
           color: '#fff',
           fontSize: 40,
           fontWeight: 900,
-          fontFamily: 'system-ui, sans-serif',
+          fontFamily: 'Outfit',
         }}
       >
         R
       </div>
     ),
-    size
+    {
+      ...size,
+      fonts: [{ name: 'Outfit', data: outfitBlack, style: 'normal', weight: 900 }],
+    }
   )
 }
