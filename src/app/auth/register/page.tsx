@@ -24,6 +24,7 @@ function RegisterForm() {
     birth_date: '',
   })
   const [error, setError] = useState('')
+  const [emailTaken, setEmailTaken] = useState(false)
   const [loading, setLoading] = useState(false)
   const [confirmEmailSent, setConfirmEmailSent] = useState(false)
   const [agreed, setAgreed] = useState(false)
@@ -36,6 +37,7 @@ function RegisterForm() {
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault()
     setError('')
+    setEmailTaken(false)
     if (form.username.length < 3) return setError('Username must be at least 3 characters.')
     if (!/^[a-z0-9_]+$/.test(form.username)) return setError('Username: only lowercase letters, numbers and _')
     if (usernameHasProfanity(form.username)) return setError('This username isn’t allowed — pick something else.')
@@ -72,6 +74,12 @@ function RegisterForm() {
 
     if (error) {
       setError(error.message)
+      setLoading(false)
+    } else if (data.user && (data.user.identities?.length ?? 0) === 0) {
+      // Anti-enumeration: Supabase returns a fake success for an already-
+      // registered email, but flags it with an empty `identities` array.
+      // Without this check the user waits forever for a mail that never comes.
+      setEmailTaken(true)
       setLoading(false)
     } else if (data.session) {
       // Signed in right away (email confirmation disabled)
@@ -210,6 +218,18 @@ function RegisterForm() {
             </div>
 
             {error && <p className="text-sm text-red-400 text-center">{error}</p>}
+
+            {emailTaken && (
+              <div className="rounded-xl border border-amber-500/25 bg-amber-500/8 px-4 py-3 text-center">
+                <p className="text-sm text-amber-200 font-semibold">This email already has an account</p>
+                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                  <Link href="/auth/login" className="text-blue-400 hover:text-blue-300 underline">Sign in</Link>
+                  {' '}instead, or{' '}
+                  <Link href="/auth/forgot-password" className="text-blue-400 hover:text-blue-300 underline">reset your password</Link>
+                  {' '}if you&rsquo;ve forgotten it.
+                </p>
+              </div>
+            )}
 
             {/* Terms consent — required */}
             <label className="flex items-start gap-2.5 cursor-pointer select-none">
