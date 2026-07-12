@@ -4,6 +4,7 @@ import { X, Search, Loader2, PenLine, Check } from 'lucide-react'
 import type { Category, ItemMetadata } from '@/types'
 import { CATEGORY_META, CATEGORY_DONE } from '@/lib/categories'
 import StarRating from '@/components/ui/StarRating'
+import { desktopAutoFocus } from '@/lib/utils'
 
 const CATEGORIES: Category[] = ['movies', 'series', 'books', 'music', 'games', 'podcasts', 'places']
 
@@ -129,7 +130,7 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                 <input
-                  type="text" value={query} autoFocus
+                  type="text" value={query} ref={desktopAutoFocus}
                   onChange={e => setQuery(e.target.value)}
                   placeholder={`Search ${meta.label.toLowerCase()}...`}
                   className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-white/25 transition-all"

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Lock, Check } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { desktopAutoFocus } from '@/lib/utils'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 
@@ -82,7 +83,7 @@ export default function UpdatePasswordPage() {
               id="password" label="New password" type="password"
               placeholder="min. 8 characters"
               value={password} onChange={e => setPassword(e.target.value)}
-              required minLength={8} autoFocus
+              required minLength={8} ref={desktopAutoFocus}
             />
             <Input
               id="confirm" label="Confirm password" type="password"

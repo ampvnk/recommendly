@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Mail, KeyRound } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { desktopAutoFocus } from '@/lib/utils'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 
@@ -70,7 +71,7 @@ export default function ForgotPasswordPage() {
               id="email" label="Email" type="email"
               placeholder="you@example.com"
               value={email} onChange={e => setEmail(e.target.value)}
-              required autoFocus
+              required ref={desktopAutoFocus}
             />
             {error && <p className="text-sm text-red-400 text-center">{error}</p>}
             <Button type="submit" loading={loading} size="lg" className="w-full mt-1">

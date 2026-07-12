@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { X, Link as LinkIcon, MessageSquarePlus, Sparkles, Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { generateToken } from '@/lib/utils'
+import { generateToken, desktopAutoFocus } from '@/lib/utils'
 import { containsProfanity, PROFANITY_MESSAGE } from '@/lib/profanity'
 import type { Category } from '@/types'
 import { CATEGORY_META } from '@/lib/categories'
@@ -184,7 +184,7 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="list-note" className="text-sm font-medium text-slate-300">Note for friends</label>
                 <textarea
-                  id="list-note" rows={2} autoFocus
+                  id="list-note" rows={2} ref={desktopAutoFocus}
                   placeholder={NOTE_PLACEHOLDER[category]}
                   value={description}
                   onChange={e => setDescription(e.target.value)}

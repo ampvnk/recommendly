@@ -2,7 +2,7 @@
 import { useState, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { MessageSquarePlus, X, Bug, Lightbulb, MessageCircle, Check } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { cn, desktopAutoFocus } from '@/lib/utils'
 
 type FType = 'bug' | 'idea' | 'other'
 
@@ -143,7 +143,7 @@ export default function FeedbackWidget() {
                     onChange={e => setMessage(e.target.value)}
                     rows={4}
                     maxLength={2000}
-                    autoFocus
+                    ref={desktopAutoFocus}
                     placeholder={type === 'bug' ? 'What went wrong? What did you expect to happen?' : 'Tell us what you think…'}
                     className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-blue-500/50 transition-all resize-none"
                   />

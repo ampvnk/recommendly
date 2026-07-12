@@ -16,6 +16,13 @@ export function generateToken(length = 8): string {
   return Array.from(bytes, b => chars[b % chars.length]).join('')
 }
 
+// autoFocus replacement (pass as ref): focuses only on hover-capable
+// devices. On phones an uninvited keyboard is intrusive — users tap the
+// field themselves.
+export function desktopAutoFocus(el: HTMLInputElement | HTMLTextAreaElement | null) {
+  if (el && window.matchMedia('(hover: hover)').matches) el.focus()
+}
+
 // Age gate — the consent model (and our Terms) require users to be 16+.
 export const MIN_AGE = 16
 

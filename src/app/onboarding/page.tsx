@@ -6,7 +6,7 @@ import { generateToken } from '@/lib/utils'
 import type { Category } from '@/types'
 import { createClient } from '@/lib/supabase/client'
 import type { Favorites } from '@/types'
-import { cn } from '@/lib/utils'
+import { cn, desktopAutoFocus } from '@/lib/utils'
 
 import { GENRES } from '@/lib/categories'
 
@@ -231,7 +231,7 @@ export default function OnboardingPage() {
           {step === 4 && (
             <div className="flex flex-col gap-2">
               <textarea
-                rows={4} maxLength={200} autoFocus
+                rows={4} maxLength={200} ref={desktopAutoFocus}
                 value={bio} onChange={e => setBio(e.target.value)}
                 placeholder="Movie nerd, vinyl collector, always reading two books at once..."
                 className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500/50 transition-all resize-none"

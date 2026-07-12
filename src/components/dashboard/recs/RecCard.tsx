@@ -7,7 +7,7 @@ import { CATEGORY_CONFIG } from '@/types'
 import { CATEGORY_ICON, CATEGORY_DONE } from '@/lib/categories'
 import StarRating from '@/components/ui/StarRating'
 import AvailabilityLinks from './AvailabilityLinks'
-import { cn } from '@/lib/utils'
+import { cn, desktopAutoFocus } from '@/lib/utils'
 
 // ── Personal note inline editor ──────────────────────────────────
 function PersonalNote({ value, onSave }: { value: string | null; onSave: (note: string) => void }) {
@@ -37,7 +37,7 @@ function PersonalNote({ value, onSave }: { value: string | null; onSave: (note: 
         value={draft}
         onChange={e => setDraft(e.target.value)}
         placeholder="Your note after watching..."
-        autoFocus
+        ref={desktopAutoFocus}
         className="w-full px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-blue-500/40 resize-none"
       />
       <div className="flex gap-1.5">

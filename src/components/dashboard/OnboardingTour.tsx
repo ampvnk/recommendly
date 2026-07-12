@@ -40,7 +40,9 @@ export default function OnboardingTour({ steps, finishLabel, onClose, onFinish }
     if (!step?.target) { setRect(null); return }
     const el = document.querySelector(`[data-tour="${step.target}"]`)
     if (!el) { setRect(null); return }
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    // 'start', not 'center' — the card sits dead-center, so a centered target
+    // would hide right behind it
+    el.scrollIntoView({ block: 'start', behavior: 'smooth' })
     let prev = ''
     const track = () => {
       const r = el.getBoundingClientRect()
@@ -59,24 +61,6 @@ export default function OnboardingTour({ steps, finishLabel, onClose, onFinish }
   }, [onClose])
 
   if (!step) return null
-
-  // Tooltip placement: under the target when there's room, otherwise above;
-  // horizontally clamped to the viewport.
-  const CARD_W = 320
-  const pad = 12
-  let cardStyle: React.CSSProperties
-  if (step.target && rect) {
-    const below = rect.bottom + 170 < window.innerHeight
-    const left = Math.min(Math.max(rect.left + rect.width / 2 - CARD_W / 2, pad), window.innerWidth - CARD_W - pad)
-    cardStyle = {
-      position: 'fixed',
-      left,
-      width: CARD_W,
-      ...(below ? { top: rect.bottom + 14 } : { bottom: window.innerHeight - rect.top + 14 }),
-    }
-  } else {
-    cardStyle = { position: 'fixed', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', width: CARD_W }
-  }
 
   return (
     <div className="fixed inset-0 z-[80]" role="dialog" aria-label="Dashboard tour">
@@ -98,8 +82,13 @@ export default function OnboardingTour({ steps, finishLabel, onClose, onFinish }
         <div className="absolute inset-0 bg-[#020617]/85 backdrop-blur-[2px]" />
       )}
 
-      {/* Card */}
-      <div className="frost-strong rounded-2xl p-4 shadow-2xl shadow-black/60 animate-pop-in max-w-[calc(100vw-24px)]" style={cardStyle}>
+      {/* Card — always dead-center via flexbox. The positioning wrapper carries
+          no animation: pop-in's keyframes end on `transform: scale(1)` (fill:
+          both) and would permanently override any inline translate — that was
+          the mobile "card stuck off-screen" bug. Pure flex centering has no
+          coordinates to get wrong. The spotlight still marks the target. */}
+      <div className="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+      <div className="frost-strong rounded-2xl p-4 shadow-2xl shadow-black/60 animate-pop-in w-full max-w-[320px] pointer-events-auto">
         {!step.target && (
           <span className="w-9 h-9 rounded-xl flex items-center justify-center text-white mb-3 bg-brand">
             <Sparkles className="w-4 h-4" />
@@ -135,6 +124,7 @@ export default function OnboardingTour({ steps, finishLabel, onClose, onFinish }
             </button>
           </div>
         </div>
+      </div>
       </div>
     </div>
   )
