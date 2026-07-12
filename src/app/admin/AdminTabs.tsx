@@ -2,13 +2,14 @@
 import { useState } from 'react'
 import {
   LayoutDashboard, MessageSquare, Wrench, Users, Inbox, Layers, BookMarked,
-  Bug, Lightbulb, Check, Trash2, TriangleAlert, ExternalLink, RotateCcw,
+  Bug, Lightbulb, Check, Trash2, TriangleAlert, ExternalLink, RotateCcw, Mail,
 } from 'lucide-react'
 import type { Category } from '@/types'
 import { CATEGORY_META } from '@/lib/categories'
 import { resolveFeedback, deleteFeedback } from './actions'
 import { toast } from '@/components/ui/Toaster'
 import AdminPanel from './AdminPanel'
+import InboxPanel, { type InboundEmail } from './InboxPanel'
 import { cn } from '@/lib/utils'
 
 export interface AdminStats {
@@ -42,12 +43,14 @@ function fmtDate(iso: string) {
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
 }
 
-type Tab = 'overview' | 'feedback' | 'maintenance'
+type Tab = 'overview' | 'inbox' | 'feedback' | 'maintenance'
 
-export default function AdminTabs({ stats, feedback, feedbackAvailable, maintenanceEnabled, maintenanceMode, maintenanceMessage }: {
+export default function AdminTabs({ stats, feedback, feedbackAvailable, inbox, inboxAvailable, maintenanceEnabled, maintenanceMode, maintenanceMessage }: {
   stats: AdminStats | null
   feedback: FeedbackRow[]
   feedbackAvailable: boolean
+  inbox: InboundEmail[]
+  inboxAvailable: boolean
   maintenanceEnabled: boolean
   maintenanceMode: 'maintenance' | 'coming_soon'
   maintenanceMessage: string
@@ -55,6 +58,7 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, maintena
   const [tab, setTab] = useState<Tab>('overview')
   const [items, setItems] = useState(feedback)
   const unresolved = items.filter(f => !f.resolved).length
+  const unreadMail = inbox.filter(e => !e.is_read && !e.is_archived).length
 
   async function toggleResolved(id: string, resolved: boolean) {
     const before = items
@@ -72,6 +76,7 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, maintena
 
   const TABS: { key: Tab; label: string; Icon: React.ElementType; badge?: number }[] = [
     { key: 'overview',    label: 'Overview',    Icon: LayoutDashboard },
+    { key: 'inbox',       label: 'Inbox',       Icon: Mail, badge: unreadMail },
     { key: 'feedback',    label: 'Feedback',    Icon: MessageSquare, badge: unresolved },
     { key: 'maintenance', label: 'Maintenance', Icon: Wrench },
   ]
@@ -221,6 +226,11 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, maintena
             })}
           </div>
         )
+      )}
+
+      {/* ══ Inbox ══ */}
+      {tab === 'inbox' && (
+        <InboxPanel emails={inbox} available={inboxAvailable} />
       )}
 
       {/* ══ Maintenance ══ */}

@@ -5,6 +5,9 @@ import { CircleCheck, TriangleAlert, Rocket } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import BetaBadge from '@/components/ui/BetaBadge'
 import AdminTabs, { type AdminStats, type FeedbackRow } from './AdminTabs'
+import { type InboundEmail } from './InboxPanel'
+
+type InboxProp = InboundEmail[]
 
 export const metadata: Metadata = {
   title: 'Admin',
@@ -40,6 +43,13 @@ export default async function AdminPage() {
     .from('feedback')
     .select('id, type, message, email, page, created_at, resolved')
     .order('created_at', { ascending: false })
+    .limit(100)
+
+  // Inbox — inbound emails (migration 016). Errors if the table doesn't exist yet.
+  const { data: inboxRows, error: inboxError } = await supabase
+    .from('inbound_emails')
+    .select('id, from_address, to_address, subject, text_body, html_body, received_at, is_read, is_archived')
+    .order('received_at', { ascending: false })
     .limit(100)
 
   return (
@@ -86,6 +96,8 @@ export default async function AdminPage() {
           stats={stats}
           feedback={(feedbackRows ?? []) as FeedbackRow[]}
           feedbackAvailable={!feedbackError}
+          inbox={(inboxRows ?? []) as InboxProp}
+          inboxAvailable={!inboxError}
           maintenanceEnabled={!!mnt.enabled}
           maintenanceMode={mnt.mode === 'coming_soon' ? 'coming_soon' : 'maintenance'}
           maintenanceMessage={mnt.message ?? ''}
