@@ -3,6 +3,30 @@
 Branded transactional emails for everything sent from `noreply@rcmndly.com`.
 Dark navy design matching the app: gradient "R" logo, frost card, brand CTA.
 
+## On-brand confirmation links (rcmndly.com, not supabase.co)
+
+These templates link to **`{{ .SiteURL }}/auth/confirm?token_hash=…`** — a route
+in the app ([src/app/auth/confirm/route.ts](../../src/app/auth/confirm/route.ts))
+that verifies the one-time token and forwards the user on. So every link in
+every email is on **rcmndly.com**, not the raw Supabase URL. No paid Supabase
+custom-domain add-on needed.
+
+**Required for this to work:**
+1. Supabase → **Authentication → URL Configuration → Site URL** = `https://rcmndly.com`
+   (this is what `{{ .SiteURL }}` expands to).
+2. Same page → **Redirect URLs** → add `https://rcmndly.com/**`.
+3. Deploy the app so `/auth/confirm` and `/auth/auth-error` exist in production.
+
+Each template already targets the right OTP type and landing page:
+
+| Template        | type           | lands on               |
+|-----------------|----------------|------------------------|
+| Confirm signup  | `signup`       | `/onboarding`          |
+| Reset password  | `recovery`     | `/auth/update-password`|
+| Change email    | `email_change` | `/dashboard/settings`  |
+| Magic link      | `magiclink`    | `/dashboard`           |
+| Invite          | `invite`       | `/onboarding`          |
+
 ## How to install
 
 Supabase dashboard → **Authentication → Email Templates** → pick the template,
