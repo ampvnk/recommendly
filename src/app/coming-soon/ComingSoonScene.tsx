@@ -108,9 +108,11 @@ export default function ComingSoonScene() {
 
         <p className="text-sm font-bold tracking-[0.3em] uppercase text-slate-400 mb-4">Recommendly</p>
 
-        <h1 className="font-black tracking-tighter leading-none mb-3"
+        <h1 className="font-black tracking-tighter mb-3"
           style={{
             fontSize: 'clamp(3rem, 10vw, 6.5rem)',
+            lineHeight: 1.15,
+            paddingBottom: '0.12em',
             background: 'linear-gradient(120deg, #60a5fa, #a78bfa, #ec4899, #60a5fa)',
             backgroundSize: '300% 300%',
             WebkitBackgroundClip: 'text',
