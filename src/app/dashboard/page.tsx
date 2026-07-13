@@ -31,6 +31,16 @@ export default async function DashboardPage() {
   const typedProfile = profile as Profile
   const typedLists = (lists ?? []) as RecommendationList[]
 
+  // Shelf allowance (base 2 + referrals). Degrades to base 2 if migration 017
+  // hasn't run yet.
+  let shelfLimit = 2
+  let referralCount = 0
+  const { data: shelfData } = await supabase.rpc('my_shelf_limit')
+  if (Array.isArray(shelfData) && shelfData[0]) {
+    shelfLimit = shelfData[0].allowed ?? 2
+    referralCount = shelfData[0].referrals ?? 0
+  }
+
   // Personal library — degrades to empty if the table doesn't exist yet
   const { data: libraryRows } = await supabase
     .from('library_items')
@@ -71,6 +81,8 @@ export default async function DashboardPage() {
       library={(libraryRows ?? []) as LibraryItem[]}
       earnedDates={earnedDates}
       newBadges={newBadges}
+      shelfLimit={shelfLimit}
+      referralCount={referralCount}
     />
   )
 }

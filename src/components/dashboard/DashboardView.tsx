@@ -7,7 +7,7 @@ import {
   LayoutDashboard, Inbox, Trash2, ArchiveRestore, ChevronDown,
   Search, SlidersHorizontal, X, Heart, CheckSquare, Trophy,
   Users, Eye, User, LayoutGrid, List as ListIcon, Grid3X3, Share2, Pencil, BookMarked,
-  BarChart3,
+  BarChart3, Lock,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { Profile, RecommendationList, Recommendation, Category, LibraryItem } from '@/types'
@@ -18,6 +18,7 @@ import EditListModal from './EditListModal'
 import BadgesModal from './BadgesModal'
 import LibraryView from './library/LibraryView'
 import OnboardingTour, { type TourStep } from './OnboardingTour'
+import InviteModal from './InviteModal'
 import AddLibraryModal from './library/AddLibraryModal'
 import Avatar from '@/components/ui/Avatar'
 import BetaBadge from '@/components/ui/BetaBadge'
@@ -54,12 +55,14 @@ function CopyBtn({ url, size = 'md' }: { url: string; size?: 'sm' | 'md' }) {
 }
 
 // ── Main DashboardView ───────────────────────────────────────────
-export default function DashboardView({ profile, lists, library = [], earnedDates = {}, newBadges = [] }: {
+export default function DashboardView({ profile, lists, library = [], earnedDates = {}, newBadges = [], shelfLimit = 2, referralCount = 0 }: {
   profile: Profile
   lists: RecommendationList[]
   library?: LibraryItem[]
   earnedDates?: Record<string, string>
   newBadges?: string[]
+  shelfLimit?: number
+  referralCount?: number
 }) {
   const router = useRouter()
   const [selectedId, setSelectedId] = useState<string | null>(lists[0]?.id ?? null)
@@ -67,6 +70,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
   const [localLibrary, setLocalLibrary] = useState(library)
   const [showAddLibrary, setShowAddLibrary] = useState(false)
   const [showCreate, setShowCreate] = useState(false)
+  const [showInvite, setShowInvite] = useState(false)
   // Auto-open the badge grid once when something new was just unlocked
   const [showBadges, setShowBadges] = useState(newBadges.length > 0)
   const [showShare, setShowShare] = useState(false)
@@ -526,13 +530,26 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-[#04071a]" />
               )}
             </button>
-            <button
-              data-tour="new-list"
-              onClick={() => setShowCreate(true)}
-              className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-semibold rounded-full transition-all hover:-translate-y-0.5 shadow-[0_10px_30px_rgba(59,130,246,0.35)] hover:shadow-[0_14px_36px_rgba(59,130,246,0.45)] bg-brand"
-            >
-              <Plus className="w-4 h-4" /> New list
-            </button>
+            {localLists.length >= shelfLimit ? (
+              <button
+                data-tour="new-list"
+                onClick={() => setShowInvite(true)}
+                title={`You've used all ${shelfLimit} shelves — invite friends to unlock more`}
+                className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-semibold rounded-full transition-all hover:-translate-y-0.5 shadow-[0_10px_30px_rgba(99,102,241,0.35)] bg-gradient-to-r from-indigo-600 to-violet-600"
+              >
+                <Lock className="w-3.5 h-3.5" /> Unlock more
+              </button>
+            ) : (
+              <button
+                data-tour="new-list"
+                onClick={() => setShowCreate(true)}
+                title={`${localLists.length}/${shelfLimit} shelves used`}
+                className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-semibold rounded-full transition-all hover:-translate-y-0.5 shadow-[0_10px_30px_rgba(59,130,246,0.35)] hover:shadow-[0_14px_36px_rgba(59,130,246,0.45)] bg-brand"
+              >
+                <Plus className="w-4 h-4" /> New list
+                <span className="text-[11px] font-bold text-white/70">{localLists.length}/{shelfLimit}</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -1039,6 +1056,15 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
       )}
       {showShare && selectedList && shareUrl && (
         <ShareStoryModal list={selectedList} shareUrl={shareUrl} onClose={() => setShowShare(false)} />
+      )}
+      {showInvite && (
+        <InviteModal
+          username={profile.username}
+          used={localLists.length}
+          limit={shelfLimit}
+          referrals={referralCount}
+          onClose={() => setShowInvite(false)}
+        />
       )}
       {showTour && (() => {
         const tourSteps: TourStep[] = [

@@ -79,7 +79,9 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
     }
 
     if (lastError) {
-      setError('Failed to create the list. Check your connection and try again.')
+      setError(lastError.message?.includes('shelf_limit_reached')
+        ? 'You’ve used all your shelves — invite friends to unlock more.'
+        : 'Failed to create the list. Check your connection and try again.')
       setLoading(false)
     } else {
       router.refresh()

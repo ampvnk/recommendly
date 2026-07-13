@@ -14,6 +14,7 @@ function RegisterForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const prefillUsername = searchParams.get('username') ?? ''
+  const referredBy = (searchParams.get('ref') ?? '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20)
 
   const [form, setForm] = useState({
     email: '',
@@ -68,6 +69,7 @@ function RegisterForm() {
           display_name: form.display_name || form.username,
           country: form.country,
           birth_date: form.birth_date,
+          ...(referredBy ? { referred_by: referredBy } : {}),
         },
       },
     })
