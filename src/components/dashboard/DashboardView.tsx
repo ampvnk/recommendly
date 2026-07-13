@@ -519,6 +519,17 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 : <>{totalAll} recommendation{totalAll !== 1 ? 's' : ''}{totalNew > 0 && <span className="text-blue-400 ml-1">· {totalNew} new</span>}</>
               }
             </p>
+            {/* Direct, visible route to your public profile — no digging in the menu */}
+            <a
+              href={`/u/${profile.username}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="frost inline-flex items-center gap-1.5 mt-2.5 h-7 pl-2.5 pr-3 rounded-full text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition-all hover:-translate-y-0.5"
+            >
+              <User className="w-3.5 h-3.5 text-blue-400" />
+              <span className="text-slate-500">rcmndly.com/u/</span><span className="text-white">{profile.username}</span>
+              <ExternalLink className="w-3 h-3 text-slate-500" />
+            </a>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
