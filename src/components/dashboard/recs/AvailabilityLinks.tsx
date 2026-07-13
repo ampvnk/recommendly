@@ -27,6 +27,9 @@ function ServiceLogo({ href, domain, label }: { href: string; domain: string; la
   )
 }
 
+// Providers we deliberately never show for movies/series (product decision).
+const HIDDEN_PROVIDER = /google play|justwatch/i
+
 // ── Live movie/series availability ───────────────────────────────
 function LiveProviderLinks({ rec, country, category, fallback }: {
   rec: Recommendation; country: string; category: 'movies' | 'series'; fallback: StreamingProvider[]
@@ -43,11 +46,9 @@ function LiveProviderLinks({ rec, country, category, fallback }: {
   }, [tmdbId, category, country])
 
   // Live data wins; stored metadata bridges the gap while loading
-  const providers = live ?? fallback
-  if (providers.length === 0) {
-    if (live === null && fallback.length === 0) return null // still loading, nothing to show
-    return <ServiceLogo href={`https://www.justwatch.com/search?q=${encodeURIComponent(rec.item_title)}`} domain="justwatch.com" label="JustWatch" />
-  }
+  const providers = (live ?? fallback).filter(p => !HIDDEN_PROVIDER.test(p.provider_name))
+  // Nothing to show (or everything filtered out) → render nothing, no JustWatch fallback
+  if (providers.length === 0) return null
   return (
     <div className="flex items-center gap-1.5 flex-wrap">
       {providers.slice(0, 5).map(p => (
