@@ -72,7 +72,10 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
   const [showCreate, setShowCreate] = useState(false)
   const [showInvite, setShowInvite] = useState(false)
   // Auto-open the badge grid once when something new was just unlocked
-  const [showBadges, setShowBadges] = useState(newBadges.length > 0)
+  const [showBadges, setShowBadges] = useState(false)
+  // Unseen-badge counter for the button bubble — cleared when the grid is opened.
+  // (We no longer auto-open the modal; it used to cover the onboarding tour.)
+  const [unseenBadges, setUnseenBadges] = useState(newBadges.length)
   const [showShare, setShowShare] = useState(false)
   const [showEdit, setShowEdit] = useState(false)
   const [origin, setOrigin] = useState('')
@@ -519,15 +522,19 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
-              onClick={() => setShowBadges(true)}
+              onClick={() => { setShowBadges(true); setUnseenBadges(0) }}
               data-tour="badges"
-              title={`Badges — ${badgeEarnedCount}/${BADGES.length} earned`}
+              title={unseenBadges > 0
+                ? `${unseenBadges} new badge${unseenBadges !== 1 ? 's' : ''} — tap to see`
+                : `Badges — ${badgeEarnedCount}/${BADGES.length} earned`}
               className="frost relative flex items-center gap-1.5 h-9 px-3.5 rounded-full text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition-all hover:-translate-y-0.5"
             >
               <Trophy className="w-4 h-4 text-amber-400" />
               <span className="hidden sm:inline">{badgeEarnedCount}/{BADGES.length}</span>
-              {newBadges.length > 0 && (
-                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-[#04071a]" />
+              {unseenBadges > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 min-w-[1.15rem] h-[1.15rem] px-1 flex items-center justify-center rounded-full bg-amber-400 text-black text-[10px] font-black leading-none border-2 border-[#04071a] shadow-lg animate-pop-in">
+                  {unseenBadges}
+                </span>
               )}
             </button>
             {localLists.length >= shelfLimit ? (
