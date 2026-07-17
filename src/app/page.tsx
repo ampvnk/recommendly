@@ -1,40 +1,31 @@
 import Link from 'next/link'
 import {
-  ArrowRight, MessagesSquare, Heart, Tv, Users, Link2, Inbox,
-  Trophy, PlayCircle, BookMarked,
+  ArrowRight, Link2, Send, BellRing, Heart, Trophy, BookMarked, Sparkles,
 } from 'lucide-react'
 import { CATEGORY_META } from '@/lib/categories'
 import UsernameChecker from '@/components/landing/UsernameChecker'
 import LandingNavbar from '@/components/landing/LandingNavbar'
 import ScrollReveal from '@/components/landing/ScrollReveal'
-import MarqueeRecs from '@/components/landing/MarqueeRecs'
 import LiveDemo from '@/components/landing/LiveDemo'
 import RotatingWord from '@/components/landing/RotatingWord'
 import Faq from '@/components/landing/Faq'
 import MouseGlow from '@/components/landing/MouseGlow'
 import StoryShowcase from '@/components/landing/StoryShowcase'
-import HeroShelf from '@/components/landing/HeroShelf'
-import { NetflixLogo, MaxLogo, AppleTvLogo, YoutubeLogo, SpotifyLogo, SteamLogo } from '@/components/landing/BrandLogos'
 import type { Category } from '@/types'
 
 const CATS: Category[] = ['movies', 'series', 'books', 'music', 'games', 'podcasts', 'places']
 
-const PLATFORMS = [
-  { name: 'Netflix', Logo: NetflixLogo },
-  { name: 'Max', Logo: MaxLogo },
-  { name: 'Apple TV', Logo: AppleTvLogo },
-  { name: 'YouTube', Logo: YoutubeLogo },
-  { name: 'Spotify', Logo: SpotifyLogo },
-  { name: 'Steam', Logo: SteamLogo },
-]
+const CATEGORY_TAGLINES: Record<Category, string> = {
+  movies:   'Friday night, sorted.',
+  series:   'Your next binge, queued.',
+  books:    'A shelf that grows itself.',
+  music:    'Songs before they’re everywhere.',
+  games:    'Co-op nights, planned.',
+  podcasts: 'Commutes, upgraded.',
+  places:   'Weekends, mapped.',
+}
 
-const STEPS = [
-  { n: '1', Icon: Link2, title: 'Create a list',    desc: 'Each list gets its own short link.',             accent: '#60a5fa' },
-  { n: '2', Icon: Users, title: 'Share it',         desc: 'Bio, group chat, anywhere. No account needed.',  accent: '#818cf8' },
-  { n: '3', Icon: Inbox, title: 'Watch it fill up', desc: 'Posters, notes, where to stream — saved forever.', accent: '#a78bfa' },
-]
-
-// Every section shares the same container + rhythm — symmetric by design.
+// ── Shared UI kit (unchanged look) ──
 function Section({ id, children, className = '' }: { id?: string; children: React.ReactNode; className?: string }) {
   return (
     <section id={id} className={`max-w-5xl mx-auto px-4 py-10 sm:py-12 scroll-mt-24 ${className}`}>
@@ -55,7 +46,6 @@ function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: React.Re
   )
 }
 
-// Shared bento cell shell — one look everywhere
 function Cell({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
     <div className={`h-full p-4 sm:p-5 rounded-2xl border border-white/8 bg-white/[0.03] backdrop-blur-xl ${className}`}>
@@ -83,192 +73,139 @@ export default function LandingPage() {
 
       <main className="relative z-10">
 
-        {/* ══════════ HERO — split: pitch left, product right ══════════ */}
-        <Section className="pt-10 lg:pt-14 pb-8">
-          <div className="grid lg:grid-cols-2 gap-8 lg:gap-10 items-center">
+        {/* ══════════ HERO — the best algorithm is your friends ══════════ */}
+        <Section id="claim" className="pt-12 lg:pt-16 pb-8 text-center">
+          <h1 className="animate-fade-in-up font-black tracking-tighter leading-[1.02] mb-5 max-w-3xl mx-auto text-white"
+            style={{ fontSize: 'clamp(3rem, 8.5vw, 5.5rem)' }}>
+            &ldquo;You have to<br />
+            <RotatingWord words={['watch this.', 'read this.', 'play this.', 'hear this.', 'go there.']} />&rdquo;
+          </h1>
 
-            {/* Left — the pitch */}
-            <div className="text-center lg:text-left">
-              <h1 className="animate-fade-in-up font-black tracking-tighter leading-[0.97] mb-4"
-                style={{ animationDelay: '0.1s', fontSize: 'clamp(2.4rem, 5.5vw, 3.6rem)' }}>
-                <span className="text-white">One link for everything you&rsquo;re told to</span>{' '}
-                <RotatingWord words={['watch.', 'play.', 'read.', 'visit.', 'hear.']} />
-              </h1>
+          <p className="animate-fade-in-up text-slate-300 text-base sm:text-lg max-w-lg mx-auto leading-relaxed mb-7"
+            style={{ animationDelay: '0.2s' }}>
+            Recommendly turns those moments into your personal inbox — movies, books, games,
+            music and places, collected behind <span className="text-white font-semibold">one link that&rsquo;s yours</span>.
+          </p>
 
-              <p className="animate-fade-in-up text-slate-300 text-base sm:text-lg leading-relaxed mb-6 max-w-md mx-auto lg:mx-0"
-                style={{ animationDelay: '0.2s' }}>
-                Friends drop recommendations straight into your inbox.{' '}
-                <span className="text-white font-semibold">They don&rsquo;t need an account.</span>
-              </p>
-
-              <div className="animate-fade-in-up max-w-md mx-auto lg:mx-0" style={{ animationDelay: '0.3s' }}>
-                <UsernameChecker />
-              </div>
-
-            </div>
-
-            {/* Right — the product itself */}
-            <div className="animate-fade-in-up" style={{ animationDelay: '0.25s' }}>
-              <HeroShelf />
-            </div>
+          <div className="animate-fade-in-up max-w-md mx-auto" style={{ animationDelay: '0.3s' }}>
+            <UsernameChecker />
+            <Link href="/auth/register"
+              className="inline-flex items-center gap-1.5 mt-3 text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors">
+              Or create your account directly <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </Section>
 
-        {/* ── Marquee — full-bleed by design (the one intentional exception) ── */}
-        <MarqueeRecs />
+        {/* ══════════ LIVE DEMO — see it happen ══════════ */}
+        <Section id="demo" className="pt-4">
+          <SectionHead
+            eyebrow="See it happen"
+            title={<>Your friend taps your link. <span className="text-brand">You collect the gold.</span></>}
+            sub="No app, no sign-up for them — search, note, send. Watch it land:"
+          />
+          <ScrollReveal className="reveal-wow">
+            <LiveDemo />
+          </ScrollReveal>
+        </Section>
 
-        {/* ══════════ HOW IT WORKS + LIVE DEMO ══════════ */}
+        {/* ══════════ HOW IT WORKS — from “you have to” to “seen it” ══════════ */}
         <Section id="how-it-works">
           <SectionHead
             eyebrow="How it works"
-            title={<>Three steps for you. <span className="text-brand">Twenty seconds for friends.</span></>}
+            title={<>From &ldquo;you have to see this&rdquo;<br className="hidden sm:block" /> <span className="text-brand">to actually seeing it.</span></>}
           />
-
-          <div className="relative grid grid-cols-1 md:grid-cols-3 gap-3 mb-8">
-            <div aria-hidden className="hidden md:block absolute top-1/2 left-[15%] right-[15%] h-px pointer-events-none"
-              style={{ background: 'linear-gradient(90deg, transparent, rgba(96,165,250,0.25), rgba(129,140,248,0.25), rgba(167,139,250,0.25), transparent)' }} />
-            {STEPS.map((st, i) => (
-              <ScrollReveal key={st.n} className="reveal-wow" delay={i * 130}>
-                <div className="relative h-full p-4 rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-xl overflow-hidden">
-                  <span aria-hidden className="absolute -top-3 -right-1 text-7xl font-black text-white/[0.045] select-none leading-none">
-                    {st.n}
-                  </span>
-                  <span className="w-9 h-9 rounded-xl flex items-center justify-center text-white mb-2.5"
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {[
+              { Icon: Link2,    title: 'Claim your link',   desc: 'Pick a username, make lists for what you collect — movie tips, café tips, anything.', accent: '#60a5fa' },
+              { Icon: Send,     title: 'Drop it anywhere',  desc: 'Group chat, Instagram bio, a reply to “any suggestions?”. Friends open it and send recs in seconds.', accent: '#818cf8' },
+              { Icon: BellRing, title: 'Never lose a tip',  desc: 'Every rec arrives with a poster, a personal note and where to stream it. Rate it when you’re done.', accent: '#a78bfa' },
+            ].map((st, i) => (
+              <ScrollReveal key={st.title} className="reveal-wow" delay={i * 130}>
+                <Cell>
+                  <span className="w-9 h-9 rounded-xl flex items-center justify-center text-white mb-3"
                     style={{ background: `linear-gradient(135deg, ${st.accent}, ${st.accent}88)` }}>
                     <st.Icon className="w-4 h-4" />
                   </span>
-                  <h3 className="text-base font-black text-white mb-0.5">{st.title}</h3>
+                  <h3 className="text-base font-black text-white mb-1">{st.title}</h3>
                   <p className="text-slate-400 text-sm leading-relaxed">{st.desc}</p>
-                </div>
+                </Cell>
               </ScrollReveal>
             ))}
           </div>
+        </Section>
 
-          <div id="demo" className="scroll-mt-24">
-            <ScrollReveal className="reveal-wow" delay={150}>
-              <LiveDemo />
-            </ScrollReveal>
+        {/* ══════════ SEVEN SHELVES — one per taste ══════════ */}
+        <Section>
+          <SectionHead
+            eyebrow="Seven shelves"
+            title={<>Whatever they recommend, <span className="text-brand">there&rsquo;s a shelf for it.</span></>}
+          />
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            {CATS.map((key, i) => {
+              const m = CATEGORY_META[key]
+              return (
+                <ScrollReveal key={key} className="reveal-wow" delay={i * 80}>
+                  <Cell className="text-center group hover:-translate-y-1 transition-transform">
+                    <span className="w-11 h-11 mx-auto rounded-2xl flex items-center justify-center border mb-3 transition-transform group-hover:scale-110"
+                      style={{ background: `${m.accent}14`, borderColor: `${m.accent}35` }}>
+                      <m.Icon className="w-5 h-5" style={{ color: m.accent }} />
+                    </span>
+                    <h3 className="text-sm font-black text-white mb-0.5">{m.label}</h3>
+                    <p className="text-xs text-slate-500">{CATEGORY_TAGLINES[key]}</p>
+                  </Cell>
+                </ScrollReveal>
+              )
+            })}
           </div>
         </Section>
 
-        {/* ══════════ WHY — one bento, all the reasons ══════════ */}
+        {/* ══════════ AFTER THE REC — library, hearts, badges ══════════ */}
         <Section>
           <SectionHead
-            eyebrow="Why Recommendly"
-            title={<>Everything a group chat loses, <span className="text-brand">kept.</span></>}
+            eyebrow="After you watch it"
+            title={<>Seen it? <span className="text-brand">Make it count.</span></>}
+            sub="Recommendly isn’t just an inbox — it remembers what you loved."
           />
-
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-
-            {/* 1 — chats forget (wide) */}
-            <ScrollReveal className="reveal-wow md:col-span-2">
-              <Cell>
-                <div className="flex items-center gap-2 mb-3">
-                  <MessagesSquare className="w-4 h-4 text-slate-500" />
-                  <h3 className="text-sm font-black text-white">Group chats forget</h3>
-                </div>
-                <div className="flex flex-col gap-2 max-w-md">
-                  <div className="max-w-[80%] rounded-2xl rounded-bl-md bg-white/6 px-3.5 py-2 text-[13px] text-slate-300">
-                    ok you HAVE to watch Severance
-                  </div>
-                  <div className="max-w-[80%] self-end rounded-2xl rounded-br-md px-3.5 py-2 text-[13px] text-white bg-brand">
-                    on it!!
-                  </div>
-                  <p className="text-center text-[10px] text-slate-600 py-0.5">&mdash; three weeks later &mdash;</p>
-                  <div className="max-w-[80%] self-end rounded-2xl rounded-br-md px-3.5 py-2 text-[13px] text-white/70 bg-brand opacity-60">
-                    what was that show called again?
-                  </div>
-                </div>
-              </Cell>
-            </ScrollReveal>
-
-            {/* 2 — your inbox doesn't */}
-            <ScrollReveal className="reveal-wow" delay={100}>
-              <Cell className="frost-strong border-white/12">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="w-4 h-4 rounded flex items-center justify-center text-white text-[8px] font-black bg-brand">R</span>
-                  <h3 className="text-sm font-black text-white">Your inbox doesn&rsquo;t</h3>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="w-11 h-16 rounded-lg flex items-center justify-center flex-shrink-0 border border-purple-500/30"
-                    style={{ background: 'linear-gradient(150deg, rgba(167,139,250,0.3), rgba(167,139,250,0.05))' }}>
-                    <Tv className="w-4 h-4 text-purple-300" />
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-purple-300">Series</span>
-                    <p className="text-sm font-bold text-white leading-tight">Severance</p>
-                    <div className="flex gap-px mt-1.5">
-                      {[1, 2, 3, 4].map(h => <Heart key={h} className="w-2.5 h-2.5" style={{ color: '#fb7185', fill: '#fb7185' }} />)}
-                      <Heart className="w-2.5 h-2.5" style={{ color: 'rgba(255,255,255,0.15)' }} />
-                    </div>
-                  </div>
-                </div>
-                <p className="text-[11px] text-slate-400 italic border-t border-white/6 pt-2 mt-3">
-                  &ldquo;best thing this year, trust me&rdquo; — Jake
-                </p>
-                <p className="text-[10px] text-green-400/80 font-semibold mt-1.5">Saved · still right here</p>
-              </Cell>
-            </ScrollReveal>
-
-            {/* 3 — seven shelves */}
-            <ScrollReveal className="reveal-wow" delay={100}>
-              <Cell>
-                <h3 className="text-sm font-black text-white mb-1">Seven shelves</h3>
-                <p className="text-xs text-slate-500 mb-3">One link covers all of it.</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {CATS.map(key => {
-                    const m = CATEGORY_META[key]
-                    return (
-                      <span key={key} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold border"
-                        style={{ color: m.accent, background: `${m.accent}12`, borderColor: `${m.accent}30` }}>
-                        <m.Icon className="w-3 h-3" /> {m.label}
-                      </span>
-                    )
-                  })}
-                </div>
-              </Cell>
-            </ScrollReveal>
-
-            {/* 4 — where to stream */}
-            <ScrollReveal className="reveal-wow" delay={200}>
+            <ScrollReveal className="reveal-wow">
               <Cell>
                 <div className="flex items-center gap-2 mb-1">
-                  <PlayCircle className="w-4 h-4 text-blue-400" />
-                  <h3 className="text-sm font-black text-white">Where to watch, instantly</h3>
+                  <Heart className="w-4 h-4" style={{ color: '#fb7185', fill: '#fb7185' }} />
+                  <h3 className="text-sm font-black text-white">Rate with hearts</h3>
                 </div>
-                <p className="text-xs text-slate-500 mb-3">Every rec shows where it streams in your country.</p>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {PLATFORMS.map(({ name, Logo }) => (
-                    <span key={name} title={name}
-                      className="w-9 h-9 rounded-lg border border-white/10 bg-white/[0.04] flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors">
-                      <Logo className="w-[18px] h-[18px]" />
-                    </span>
-                  ))}
+                <p className="text-xs text-slate-500 mb-3">Five hearts for the ones that deserve it. Your friends see what landed.</p>
+                <div className="flex gap-0.5">
+                  {[1, 2, 3, 4, 5].map(h => <Heart key={h} className="w-4 h-4" style={{ color: '#fb7185', fill: '#fb7185' }} />)}
                 </div>
               </Cell>
             </ScrollReveal>
-
-            {/* 5 — library & badges */}
-            <ScrollReveal className="reveal-wow" delay={300}>
+            <ScrollReveal className="reveal-wow" delay={120}>
               <Cell>
                 <div className="flex items-center gap-2 mb-1">
                   <BookMarked className="w-4 h-4 text-green-400" />
-                  <h3 className="text-sm font-black text-white">Rate it, keep it</h3>
+                  <h3 className="text-sm font-black text-white">Build your library</h3>
                 </div>
-                <p className="text-xs text-slate-500 mb-3">Watched it? Five hearts, into your library. Over 100 badges to earn along the way.</p>
+                <p className="text-xs text-slate-500 mb-3">Everything you’ve watched, read, played and visited — one place, forever findable.</p>
+                <p className="text-[11px] font-semibold text-slate-400">“What was that show from last summer?” — solved.</p>
+              </Cell>
+            </ScrollReveal>
+            <ScrollReveal className="reveal-wow" delay={240}>
+              <Cell>
+                <div className="flex items-center gap-2 mb-1">
+                  <Trophy className="w-4 h-4 text-amber-400" />
+                  <h3 className="text-sm font-black text-white">Earn badges</h3>
+                </div>
+                <p className="text-xs text-slate-500 mb-3">Over 100 to unlock — for collecting, finishing, rating and the odd 2 a.m. recommendation.</p>
                 <div className="flex items-center gap-2">
-                  <span className="flex gap-px">
-                    {[1, 2, 3, 4, 5].map(h => <Heart key={h} className="w-3.5 h-3.5" style={{ color: '#fb7185', fill: '#fb7185' }} />)}
-                  </span>
-                  <Trophy className="w-4 h-4 text-amber-400 ml-1" />
-                  <span className="text-[10px] font-bold text-slate-500">37/108</span>
+                  <Trophy className="w-4 h-4 text-amber-400" />
+                  <span className="text-[10px] font-bold text-slate-500">37/108 earned</span>
                 </div>
               </Cell>
             </ScrollReveal>
           </div>
         </Section>
 
-        {/* ══════════ INSTAGRAM STORY SHOWCASE ══════════ */}
+        {/* ══════════ SHARE YOUR TASTE — Instagram story ══════════ */}
         <Section className="overflow-x-clip">
           <StoryShowcase />
         </Section>
@@ -282,23 +219,20 @@ export default function LandingPage() {
         </Section>
 
         {/* ══════════ FINAL CTA ══════════ */}
-        <Section id="claim" className="text-center pb-14">
+        <Section className="text-center pb-14">
           <ScrollReveal className="reveal-zoom">
+            <Sparkles className="w-6 h-6 text-blue-400 mx-auto mb-4" />
             <h2 className="font-black text-white tracking-tight mb-2.5" style={{ fontSize: 'clamp(1.9rem, 4.5vw, 2.75rem)' }}>
-              Your next favorite thing<br />
-              <span className="text-brand">is one link away.</span>
+              Your friends already know<br />
+              <span className="text-brand">your next favorite thing.</span>
             </h2>
-            <p className="text-slate-400 mb-6 max-w-md mx-auto text-sm sm:text-base">
-              The best recommendations come from people who know you — not an algorithm.
+            <p className="text-slate-400 mb-7 max-w-md mx-auto text-sm sm:text-base">
+              Give them one link to send it to. The rest collects itself.
             </p>
-            <div className="w-full max-w-md mx-auto">
-              <UsernameChecker />
-            </div>
-            <p className="mt-4">
-              <Link href="/auth/register" className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors">
-                Or create your account directly <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </p>
+            <Link href="/auth/register"
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl text-white font-bold bg-brand transition-all hover:-translate-y-0.5 shadow-[0_14px_40px_rgba(59,130,246,0.4)]">
+              Create your account <ArrowRight className="w-4 h-4" />
+            </Link>
           </ScrollReveal>
         </Section>
 
