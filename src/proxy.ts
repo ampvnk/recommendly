@@ -47,7 +47,7 @@ async function sha256Hex(input: string): Promise<string> {
 // Paths that must keep working during maintenance / coming-soon:
 // the curtain pages themselves, the admin panel, auth (so the admin can sign
 // in) — and the metadata image routes, or the favicon breaks behind the curtain.
-const MAINTENANCE_EXEMPT = ['/maintenance', '/coming-soon', '/admin', '/auth', '/icon', '/apple-icon', '/opengraph-image', '/api/inbound']
+const MAINTENANCE_EXEMPT = ['/maintenance', '/coming-soon', '/admin', '/auth', '/icon', '/apple-icon', '/opengraph-image']
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl

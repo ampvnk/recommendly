@@ -6,7 +6,7 @@ export const metadata: Metadata = {
 }
 
 const CONTROLLER_NAME = 'Adam Pivarník'
-const CONTACT_EMAIL = 'privacy@rcmndly.com'
+const CONTACT_EMAIL = 'hello@rcmndly.com'
 
 export default function PrivacyPage() {
   return (
