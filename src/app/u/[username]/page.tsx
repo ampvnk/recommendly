@@ -65,12 +65,24 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
 
   // Public lists (metadata only). Recommendations come from a column-limited
   // view that never exposes the owner's private user_note / recommender_note.
-  const { data: rawLists } = await supabase
+  // show_on_profile hides "unlisted" shelves; falls back to the legacy query
+  // until migration 018 has run.
+  let { data: rawLists } = await supabase
     .from('recommendation_lists')
-    .select('id, title, category, token, description, recs_public')
+    .select('id, title, category, token, description, recs_public, show_on_profile')
     .eq('user_id', typedProfile.id)
     .eq('is_public', true)
+    .eq('show_on_profile', true)
     .order('created_at', { ascending: false })
+  if (!rawLists) {
+    const legacy = await supabase
+      .from('recommendation_lists')
+      .select('id, title, category, token, description, recs_public')
+      .eq('user_id', typedProfile.id)
+      .eq('is_public', true)
+      .order('created_at', { ascending: false })
+    rawLists = legacy.data as typeof rawLists
+  }
 
   const listRows = rawLists ?? []
   const { data: recRows } = listRows.length

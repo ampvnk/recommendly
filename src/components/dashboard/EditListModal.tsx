@@ -1,20 +1,22 @@
 'use client'
 import { useState } from 'react'
-import { X, Trash2, AlertCircle } from 'lucide-react'
+import { X, Trash2, AlertCircle, Globe, EyeOff } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { RecommendationList } from '@/types'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import { containsProfanity, PROFANITY_MESSAGE } from '@/lib/profanity'
+import { cn } from '@/lib/utils'
 
 export default function EditListModal({ list, onClose, onDeleted, onSaved }: {
   list: RecommendationList
   onClose: () => void
   onDeleted: () => void
-  onSaved: (patch: { title: string; description: string | null }) => void
+  onSaved: (patch: { title: string; description: string | null; show_on_profile?: boolean }) => void
 }) {
   const [title, setTitle] = useState(list.title)
   const [description, setDescription] = useState(list.description ?? '')
+  const [showOnProfile, setShowOnProfile] = useState(list.show_on_profile ?? true)
   const [loading, setLoading] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -30,8 +32,15 @@ export default function EditListModal({ list, onClose, onDeleted, onSaved }: {
     setLoading(true)
     setError('')
     const supabase = createClient()
-    const patch = { title: title.trim(), description: description.trim() || null }
-    const { error } = await supabase.from('recommendation_lists').update(patch).eq('id', list.id)
+    const patch = { title: title.trim(), description: description.trim() || null, show_on_profile: showOnProfile }
+    let { error } = await supabase.from('recommendation_lists').update(patch).eq('id', list.id)
+    if (error) {
+      // Legacy fallback: migration 018 (show_on_profile) not run yet
+      const base = { title: patch.title, description: patch.description }
+      const retry = await supabase.from('recommendation_lists').update(base).eq('id', list.id)
+      error = retry.error
+      if (!error) { onSaved(base); onClose(); return }
+    }
     if (error) {
       setError('Failed to save changes.')
       setLoading(false)
@@ -85,6 +94,32 @@ export default function EditListModal({ list, onClose, onDeleted, onSaved }: {
               className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500/50 transition-all resize-none"
             />
           </div>
+
+          {/* Profile visibility — the share link works either way */}
+          <button
+            type="button"
+            onClick={() => setShowOnProfile(v => !v)}
+            className={cn(
+              'flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all',
+              showOnProfile
+                ? 'bg-green-500/8 border-green-500/25'
+                : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06]'
+            )}
+          >
+            {showOnProfile
+              ? <Globe className="w-4 h-4 text-green-400 flex-shrink-0 mt-0.5" />
+              : <EyeOff className="w-4 h-4 text-slate-500 flex-shrink-0 mt-0.5" />}
+            <span className="min-w-0">
+              <span className={cn('block text-sm font-semibold', showOnProfile ? 'text-green-300' : 'text-slate-300')}>
+                {showOnProfile ? 'Shown on your public profile' : 'Hidden from your public profile'}
+              </span>
+              <span className="block text-[11px] text-slate-500 leading-relaxed mt-0.5">
+                {showOnProfile
+                  ? 'Visitors of your profile see this shelf and can send recs. Tap to hide it.'
+                  : 'Only people with the share link can see and use this shelf. Tap to show it.'}
+              </span>
+            </span>
+          </button>
 
           {error && <p className="text-sm text-red-400">{error}</p>}
 

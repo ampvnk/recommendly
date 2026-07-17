@@ -98,6 +98,8 @@ export interface RecommendationList {
   token: string
   is_public: boolean
   recs_public: boolean
+  /** show the shelf card on /u/<username>; the /r share link works either way */
+  show_on_profile?: boolean
   created_at: string
   recommendations?: Recommendation[]
 }

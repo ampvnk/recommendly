@@ -20,13 +20,24 @@ export default async function DashboardPage() {
 
   if (!profile) redirect('/auth/login')
 
-  const { data: lists } = await supabase
+  // show_on_profile needs migration 018 — fall back to the legacy column set until it runs
+  let { data: lists } = await supabase
     .from('recommendation_lists')
-    .select('id, user_id, category, title, description, token, is_public, recs_public, created_at, recommendations(id, list_id, recommender_name, recommender_note, item_title, item_metadata, status, rating, user_note, created_at)')
+    .select('id, user_id, category, title, description, token, is_public, recs_public, show_on_profile, created_at, recommendations(id, list_id, recommender_name, recommender_note, item_title, item_metadata, status, rating, user_note, created_at)')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
     .order('created_at', { referencedTable: 'recommendations', ascending: false })
     .limit(300, { referencedTable: 'recommendations' })
+  if (!lists) {
+    const legacy = await supabase
+      .from('recommendation_lists')
+      .select('id, user_id, category, title, description, token, is_public, recs_public, created_at, recommendations(id, list_id, recommender_name, recommender_note, item_title, item_metadata, status, rating, user_note, created_at)')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .order('created_at', { referencedTable: 'recommendations', ascending: false })
+      .limit(300, { referencedTable: 'recommendations' })
+    lists = legacy.data as typeof lists
+  }
 
   const typedProfile = profile as Profile
   const typedLists = (lists ?? []) as RecommendationList[]
