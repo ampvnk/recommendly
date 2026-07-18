@@ -247,6 +247,7 @@ export default function LandingPage() {
               © 2026 Recommendly · This product uses the TMDB API but is not endorsed or certified by TMDB.
             </p>
             <div className="flex gap-5">
+              <a href="mailto:hello@rcmndly.com" className="text-xs text-slate-600 hover:text-slate-300 transition-colors">Contact</a>
               <Link href="/privacy"       className="text-xs text-slate-600 hover:text-slate-300 transition-colors">Privacy</Link>
               <Link href="/terms"         className="text-xs text-slate-600 hover:text-slate-300 transition-colors">Terms</Link>
               <Link href="/auth/login"    className="text-xs text-slate-600 hover:text-slate-300 transition-colors">Sign in</Link>

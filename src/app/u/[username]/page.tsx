@@ -326,7 +326,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
             Want your own recommendation inbox?
             <ArrowRight className="w-3 h-3" />
           </Link>
-          <a href={`mailto:hello@rcmndly.com?subject=${encodeURIComponent(`Report profile: @${typedProfile.username}`)}`}
+          <a href={`mailto:support@rcmndly.com?subject=${encodeURIComponent(`Report profile: @${typedProfile.username}`)}`}
             className="text-[11px] text-slate-700 hover:text-slate-400 transition-colors">
             Report this profile
           </a>

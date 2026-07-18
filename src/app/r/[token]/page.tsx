@@ -219,7 +219,7 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
             The name and note you submit are shared with the list owner ·{' '}
             <Link href="/privacy" className="underline hover:text-slate-400 transition-colors">Privacy</Link>
             {' · '}
-            <a href={`mailto:hello@rcmndly.com?subject=${encodeURIComponent(`Report list: ${token}`)}`}
+            <a href={`mailto:support@rcmndly.com?subject=${encodeURIComponent(`Report list: ${token}`)}`}
               className="underline hover:text-slate-400 transition-colors">Report</a>
           </p>
         </div>
