@@ -61,7 +61,6 @@ export interface SocialLinks {
   website?: string
 }
 
-export type Gender = 'male' | 'female' | 'other' | 'prefer_not_to_say'
 
 export interface Favorites {
   movie_genres?: string[]
@@ -84,7 +83,6 @@ export interface Profile {
   social_links: SocialLinks | null
   country: string
   birth_date: string | null
-  gender: Gender | null
   favorites: Favorites | null
   /** daily new-recs digest email (default true; migration 020) */
   email_digest?: boolean

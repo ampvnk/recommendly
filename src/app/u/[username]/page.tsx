@@ -14,6 +14,7 @@ import { BADGES } from '@/lib/badges'
 import { groupRecs } from '@/lib/recommendations'
 import ProfileBadges from './ProfileBadges'
 import SiteNav from '@/components/SiteNav'
+import JsonLd from '@/components/JsonLd'
 
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
   const { username } = await params
@@ -31,7 +32,9 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
       title: `${name} (@${profile.username})`,
       description: profile.bio
         ?? `Recommend movies, series, books and music to ${name}. No account needed, takes 20 seconds.`,
+      alternates: { canonical: `/u/${profile.username}` },
       openGraph: {
+        type: 'profile',
         title: `${name} (@${profile.username}) · Recommendly`,
         description: profile.bio ?? `Recommend something to ${name}. No account needed.`,
         url: `/u/${profile.username}`,
@@ -144,8 +147,39 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
 
   const publicPicks = showcaseLists.reduce((n, x) => n + x.groups.length, 0)
 
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL?.startsWith('https')
+    ? process.env.NEXT_PUBLIC_APP_URL
+    : 'https://rcmndly.com'
+  const profileUrl = `${appUrl}/u/${typedProfile.username}`
+
   return (
     <div className="relative min-h-screen">
+      {/* ProfilePage rather than plain Person: this page is *about* someone and
+          its whole point is the "recommend to them" action, which is what the
+          mainEntity + potentialAction pair expresses. */}
+      <JsonLd data={{
+        '@context': 'https://schema.org',
+        '@type': 'ProfilePage',
+        '@id': profileUrl,
+        url: profileUrl,
+        name: `${displayName} (@${typedProfile.username})`,
+        dateCreated: typedProfile.created_at,
+        inLanguage: 'en',
+        isPartOf: { '@type': 'WebSite', '@id': `${appUrl}/#website`, name: 'Recommendly' },
+        mainEntity: {
+          '@type': 'Person',
+          name: displayName,
+          alternateName: `@${typedProfile.username}`,
+          identifier: typedProfile.username,
+          url: profileUrl,
+          ...(typedProfile.bio ? { description: typedProfile.bio } : {}),
+          ...(typedProfile.avatar_url ? { image: typedProfile.avatar_url } : {}),
+        },
+        ...(typedLists.length > 0 ? {
+          significantLink: typedLists.map(l => `${appUrl}/r/${l.token}`),
+        } : {}),
+      }} />
+
       {/* Background blobs */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         <div className="absolute -top-[15%] -left-[10%] w-[55%] h-[55%] rounded-full blur-[150px]"

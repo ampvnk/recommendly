@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Terms of Service · Recommendly',
+  alternates: { canonical: '/terms' },
   description: 'The terms that govern your use of Recommendly.',
 }
 

@@ -12,6 +12,61 @@ import Faq from '@/components/landing/Faq'
 import MouseGlow from '@/components/landing/MouseGlow'
 import StoryShowcase from '@/components/landing/StoryShowcase'
 import type { Category } from '@/types'
+import type { Metadata } from 'next'
+import JsonLd from '@/components/JsonLd'
+import { FAQ_ITEMS } from '@/lib/faq'
+
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL?.startsWith('https')
+  ? process.env.NEXT_PUBLIC_APP_URL
+  : 'https://rcmndly.com'
+
+// Self-referencing canonical: the landing page is reachable via campaign
+// params and a trailing slash, and without this each variant is a candidate
+// for indexing in its own right.
+export const metadata: Metadata = { alternates: { canonical: '/' } }
+
+const JSONLD = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${APP_URL}/#website`,
+    name: 'Recommendly',
+    url: APP_URL,
+    description:
+      'One link collects every movie, series, book, game, podcast and place recommendation from your friends. No account needed on their side.',
+    inLanguage: 'en',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    '@id': `${APP_URL}/#app`,
+    name: 'Recommendly',
+    url: APP_URL,
+    applicationCategory: 'LifestyleApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    description:
+      'A personal recommendation inbox. Share one link and friends send you movies, series, books, music, games, podcasts and places without creating an account.',
+    featureList: [
+      'One shareable link per list',
+      'Friends recommend without an account',
+      'Movies, series, books, music, games, podcasts and places',
+      'Personal library of what you finished',
+      'Rate recommendations and keep notes',
+    ],
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${APP_URL}/#faq`,
+    mainEntity: FAQ_ITEMS.map(item => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+]
 
 const CATS: Category[] = ['movies', 'series', 'books', 'music', 'games', 'podcasts', 'places']
 
@@ -62,6 +117,7 @@ function Cell({ children, className = '' }: { children: React.ReactNode; classNa
 export default function LandingPage() {
   return (
     <div className="relative min-h-screen text-slate-100 overflow-x-hidden">
+      <JsonLd data={JSONLD} />
 
       {/* ── Background blobs — static, blue/violet only ── */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">

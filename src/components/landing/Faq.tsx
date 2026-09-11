@@ -2,25 +2,8 @@
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { FAQ_ITEMS as ITEMS } from '@/lib/faq'
 
-const ITEMS = [
-  {
-    q: 'Do my friends need an account?',
-    a: 'No. They open your link, search for a title and hit send. That’s it. No sign-up, no app, nothing to install.',
-  },
-  {
-    q: 'What can people recommend?',
-    a: 'Movies, series, books, music, games, podcasts and places, with more on the way. Each recommendation arrives with the poster, year and where to stream, buy or find it in your country.',
-  },
-  {
-    q: 'Who can see my recommendations?',
-    a: 'Only you, by default. Each list has a switch. Flip it to "Public recs" and the titles show up on your public profile too.',
-  },
-  {
-    q: 'How much does it cost?',
-    a: 'Nothing. Create lists, share links and collect as many recommendations as you want.',
-  },
-]
 
 export default function Faq() {
   const [open, setOpen] = useState<number | null>(0)

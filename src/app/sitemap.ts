@@ -6,12 +6,14 @@ const appUrl = process.env.NEXT_PUBLIC_APP_URL?.startsWith('https')
   : 'https://rcmndly.com'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date()
+  // /auth/login is deliberately absent: it is noindex, and listing a page you
+  // ask not to be indexed wastes crawl budget on every pass.
   const staticPages: MetadataRoute.Sitemap = [
-    { url: `${appUrl}/`, changeFrequency: 'weekly', priority: 1 },
-    { url: `${appUrl}/auth/register`, changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${appUrl}/auth/login`, changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${appUrl}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
-    { url: `${appUrl}/terms`, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${appUrl}/`, lastModified: now, changeFrequency: 'weekly', priority: 1 },
+    { url: `${appUrl}/auth/register`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${appUrl}/privacy`, lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${appUrl}/terms`, lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
   ]
 
   // Public profiles — best-effort; skip silently if the DB is unreachable
@@ -19,10 +21,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const supabase = await createClient()
     const { data } = await supabase
       .from('public_profiles')
-      .select('username')
-      .limit(1000)
+      .select('username, created_at')
+      .limit(5000)
     const profiles: MetadataRoute.Sitemap = (data ?? []).map(p => ({
       url: `${appUrl}/u/${p.username}`,
+      lastModified: p.created_at ? new Date(p.created_at) : now,
       changeFrequency: 'weekly' as const,
       priority: 0.6,
     }))

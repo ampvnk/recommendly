@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy · Recommendly',
+  alternates: { canonical: '/privacy' },
   description: 'How Recommendly collects, uses and protects your personal data.',
 }
 
