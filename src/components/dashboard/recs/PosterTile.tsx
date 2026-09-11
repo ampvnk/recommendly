@@ -83,7 +83,7 @@ export default function PosterTile({ rec, listCategory, onUpdate, onDelete, onDo
         <div className="flex gap-1.5 mt-2" onClick={e => e.stopPropagation()}>
           <button
             onClick={() => onDone(rec.id)}
-            title={isDone ? 'Undo' : `${doneCfg.verb} — saves it to your library`}
+            title={isDone ? 'Undo' : `${doneCfg.verb}, saves it to your library`}
             className={cn('group/done flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-bold transition-all',
               isDone ? 'text-green-300 bg-green-500/30' : 'text-slate-200 bg-white/12 hover:bg-white/25')}
           >

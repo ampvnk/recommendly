@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og'
 
-export const alt = 'Recommendly — your personal recommendation inbox'
+export const alt = 'Recommendly · your personal recommendation inbox'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -62,7 +62,7 @@ export default function OgImage() {
         </div>
 
         <div style={{ color: '#94a3b8', fontSize: 30, marginTop: 28, display: 'flex' }}>
-          One link collects every recommendation from your friends — no account needed.
+          One link collects every recommendation from your friends. No account needed.
         </div>
 
         {/* Chips */}

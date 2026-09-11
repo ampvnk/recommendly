@@ -21,7 +21,7 @@ export default function Error({ reset }: { error: Error & { digest?: string }; r
           Something went wrong.
         </h1>
         <p className="text-slate-400 text-sm leading-relaxed mb-8">
-          An unexpected error occurred. It&apos;s on us — try again,
+          An unexpected error occurred. It&apos;s on us. Try again,
           and if it keeps happening, come back in a bit.
         </p>
 

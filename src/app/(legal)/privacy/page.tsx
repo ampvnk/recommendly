@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy — Recommendly',
+  title: 'Privacy Policy · Recommendly',
   description: 'How Recommendly collects, uses and protects your personal data.',
 }
 
@@ -33,11 +33,11 @@ export default function PrivacyPage() {
 
       <h2>2. What data we collect</h2>
       <ul>
-        <li><strong>Account data</strong> — email address, password (stored only as a secure hash by our authentication provider), username, display name.</li>
-        <li><strong>Profile data you choose to add</strong> — profile photo, bio, country, birth date, favorite genres and titles, social media links. All of these are optional. Birth date is used only to confirm you meet the minimum age (16).</li>
-        <li><strong>Content</strong> — recommendation lists you create and recommendations submitted to them (title, optional name and note of the person recommending), and any titles you add to your personal library.</li>
-        <li><strong>Feedback</strong> — if you send feedback through the in-app widget, we store your message, the page you were on, and (if you provide it) your email, so we can fix issues and reply. Providing an email is optional.</li>
-        <li><strong>Technical data</strong> — essential authentication cookies, and IP addresses processed transiently for rate limiting and abuse prevention. We do not keep IP-based browsing logs.</li>
+        <li><strong>Account data:</strong> email address, password (stored only as a secure hash by our authentication provider), username, display name.</li>
+        <li><strong>Profile data you choose to add:</strong> profile photo, bio, country, birth date, favorite genres and titles, social media links. All of these are optional. Birth date is used only to confirm you meet the minimum age (16).</li>
+        <li><strong>Content:</strong> recommendation lists you create and recommendations submitted to them (title, optional name and note of the person recommending), and any titles you add to your personal library.</li>
+        <li><strong>Feedback:</strong> if you send feedback through the in-app widget, we store your message, the page you were on, and (if you provide it) your email, so we can fix issues and reply. Providing an email is optional.</li>
+        <li><strong>Technical data:</strong> essential authentication cookies, and IP addresses processed transiently for rate limiting and abuse prevention. We do not keep IP-based browsing logs.</li>
       </ul>
       <p>
         People who send you recommendations do not need an account. If they enter a name,
@@ -46,9 +46,9 @@ export default function PrivacyPage() {
 
       <h2>3. Why we process your data</h2>
       <ul>
-        <li><strong>Providing the Service</strong> (account, lists, recommendations) — legal basis: performance of a contract (Art. 6(1)(b) GDPR).</li>
-        <li><strong>Optional profile details</strong> (birth date, favorites, photo, bio) — legal basis: your consent (Art. 6(1)(a) GDPR). You can remove them at any time in Settings; that withdraws the consent.</li>
-        <li><strong>Handling feedback you send</strong> and <strong>security, rate limiting and abuse prevention</strong> — legal basis: legitimate interest (Art. 6(1)(f) GDPR) in fixing bugs and keeping the Service available and safe.</li>
+        <li><strong>Providing the Service</strong> (account, lists, recommendations). Legal basis: performance of a contract (Art. 6(1)(b) GDPR).</li>
+        <li><strong>Optional profile details</strong> (birth date, favorites, photo, bio). Legal basis: your consent (Art. 6(1)(a) GDPR). You can remove them at any time in Settings; that withdraws the consent.</li>
+        <li><strong>Handling feedback you send</strong> and <strong>security, rate limiting and abuse prevention</strong>. Legal basis: legitimate interest (Art. 6(1)(f) GDPR) in fixing bugs and keeping the Service available and safe.</li>
       </ul>
       <p>We do not use your data for profiling or automated decision-making, and we do not show ads.</p>
 
@@ -57,7 +57,7 @@ export default function PrivacyPage() {
         Your public profile (username, display name, photo, bio, favorite genres and titles,
         social links, country) and your public lists are visible to anyone with the link.
         Your birth date is <strong>never</strong> shown publicly. Recommendations
-        you receive are <strong>private by default</strong> — they appear on your public
+        you receive are <strong>private by default</strong>. They appear on your public
         profile only if you explicitly enable &quot;Public recs&quot; for a list, and you can turn
         that off again at any time.
       </p>
@@ -73,11 +73,11 @@ export default function PrivacyPage() {
       <h2>6. Who we share data with</h2>
       <p>We do not sell your data. We use the following processors to run the Service:</p>
       <ul>
-        <li><strong>Supabase</strong> (supabase.com) — database, authentication and file storage.</li>
-        <li><strong>Vercel</strong> (vercel.com) — application hosting and content delivery.</li>
-        <li><strong>Resend</strong> (resend.com) — sends the operator a notification when you submit feedback; if you include an email address, it is part of that message.</li>
-        <li><strong>Title, game and place search providers</strong> (TMDB, Apple iTunes Search, Google Books, OpenLibrary, RAWG, Wikipedia, Steam, OpenStreetMap/Photon &amp; Nominatim) — only the search terms you type are sent to these services, never your identity.</li>
-        <li><strong>Google Favicon service</strong> — used to display logos of stores and streaming services; your browser requests these images directly from Google.</li>
+        <li><strong>Supabase</strong> (supabase.com): database, authentication and file storage.</li>
+        <li><strong>Vercel</strong> (vercel.com): application hosting and content delivery.</li>
+        <li><strong>Resend</strong> (resend.com): sends the operator a notification when you submit feedback; if you include an email address, it is part of that message.</li>
+        <li><strong>Title, game and place search providers</strong> (TMDB, Apple iTunes Search, Google Books, OpenLibrary, RAWG, Wikipedia, Steam, OpenStreetMap/Photon &amp; Nominatim): only the search terms you type are sent to these services, never your identity.</li>
+        <li><strong>Google Favicon service</strong>: used to display logos of stores and streaming services; your browser requests these images directly from Google.</li>
       </ul>
       <p>
         Some processors are located in the United States. Where personal data is transferred
@@ -91,14 +91,14 @@ export default function PrivacyPage() {
         We keep your data for as long as your account exists. When you delete your account
         (Settings → Delete account), your profile, lists, received recommendations, library,
         uploaded photos and any feedback you submitted are <strong>permanently deleted
-        immediately</strong> — there is no retention period or backup restoration of deleted
+        immediately</strong>. There is no retention period or backup restoration of deleted
         accounts on our side.
       </p>
       <p>
         <strong>Inactive accounts</strong> are subject to the same deletion: if you do not sign
         in for <strong>2 years</strong>, your account and all data listed above are deleted
         automatically and permanently. This is our data-retention limit under the storage
-        limitation principle (Art. 5(1)(e) GDPR) — we do not keep personal data of users who
+        limitation principle (Art. 5(1)(e) GDPR): we do not keep personal data of users who
         no longer use the Service.
       </p>
 
@@ -106,8 +106,8 @@ export default function PrivacyPage() {
       <p>Under the GDPR you have the right to:</p>
       <ul>
         <li><strong>access</strong> the personal data we hold about you (Art. 15),</li>
-        <li><strong>rectify</strong> inaccurate data (Art. 16) — most of it directly in Settings,</li>
-        <li><strong>erase</strong> your data (Art. 17) — self-service via Settings → Delete account,</li>
+        <li><strong>rectify</strong> inaccurate data (Art. 16), most of it directly in Settings,</li>
+        <li><strong>erase</strong> your data (Art. 17), self-service via Settings → Delete account,</li>
         <li><strong>restrict</strong> processing (Art. 18),</li>
         <li><strong>data portability</strong> (Art. 20),</li>
         <li><strong>object</strong> to processing based on legitimate interest (Art. 21),</li>
@@ -142,7 +142,7 @@ export default function PrivacyPage() {
 
       <h2>11. Changes to this policy</h2>
       <p>
-        We may update this policy from time to time — for example if the Service adds new
+        We may update this policy from time to time, for example if the Service adds new
         features or changes providers. We will post the new version on this page and update
         the date above. Significant changes will be communicated by email or in the app.
       </p>

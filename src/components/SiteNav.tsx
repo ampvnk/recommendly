@@ -51,7 +51,6 @@ export default function SiteNav({
   const menuRef = useRef<HTMLDivElement>(null)
   const navRef = useRef<HTMLDivElement>(null)
 
-  const inApp = pathname.startsWith('/dashboard') || pathname.startsWith('/admin')
 
   useEffect(() => {
     const supabase = createClient()
@@ -131,13 +130,16 @@ export default function SiteNav({
           </>
         )}
 
-        {/* App links — when signed in, desktop */}
-        {profile && !sections && (
+        {/* Dashboard — always one tap away while signed in, on every page and
+            every screen size. Label collapses to the icon when space is tight. */}
+        {profile && (
           <>
-            <span className="hidden md:block w-px h-4 bg-white/10" />
-            <Link href="/dashboard" className={cn(linkCls, 'hidden md:flex items-center gap-1.5',
-              pathname === '/dashboard' && 'bg-white/12 text-white')}>
-              <LayoutDashboard className="w-3.5 h-3.5" /> Dashboard
+            <span className="w-px h-4 bg-white/10 flex-shrink-0" />
+            <Link href="/dashboard" aria-label="Dashboard"
+              className={cn(linkCls, 'flex items-center gap-1.5 flex-shrink-0',
+                pathname === '/dashboard' && 'bg-white/12 text-white')}>
+              <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
+              <span className="hidden sm:inline">Dashboard</span>
             </Link>
           </>
         )}
@@ -171,12 +173,10 @@ export default function SiteNav({
                   </span>
                 </div>
                 <div className="p-1.5 flex flex-col">
-                  {!inApp && (
-                    <Link href="/dashboard" onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/8 transition-all">
-                      <LayoutDashboard className="w-4 h-4" /> Dashboard
-                    </Link>
-                  )}
+                  <Link href="/dashboard" onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/8 transition-all">
+                    <LayoutDashboard className="w-4 h-4" /> Dashboard
+                  </Link>
                   <Link href={`/u/${profile.username}`} target="_blank" onClick={() => setMenuOpen(false)}
                     className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/8 transition-all">
                     <User className="w-4 h-4" /> My public profile

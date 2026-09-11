@@ -62,7 +62,7 @@ export async function proxy(request: NextRequest) {
         const comingSoon = mnt.mode === 'coming_soon'
         if (pathname.startsWith('/api')) {
           return NextResponse.json(
-            { error: comingSoon ? 'Recommendly hasn’t launched yet.' : 'Service temporarily unavailable — maintenance in progress.' },
+            { error: comingSoon ? 'Recommendly hasn’t launched yet.' : 'Service temporarily unavailable, maintenance in progress.' },
             { status: 503 }
           )
         }

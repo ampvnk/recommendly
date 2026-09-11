@@ -22,7 +22,7 @@ const SUGGESTIONS: Record<Category, string[]> = {
 }
 
 const NOTE_PLACEHOLDER: Record<Category, string> = {
-  movies:   'e.g. Horror only — nothing sad.',
+  movies:   'e.g. Horror only, nothing sad.',
   series:   'e.g. Nothing longer than 3 seasons.',
   books:    'e.g. Fiction only, please.',
   music:    'e.g. No mainstream pop.',
@@ -80,7 +80,7 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
 
     if (lastError) {
       setError(lastError.message?.includes('shelf_limit_reached')
-        ? 'You’ve used all your shelves — invite friends to unlock more.'
+        ? 'You’ve used all your shelves. Invite friends to unlock more.'
         : 'Failed to create the list. Check your connection and try again.')
       setLoading(false)
     } else {

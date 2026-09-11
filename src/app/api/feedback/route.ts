@@ -6,7 +6,7 @@ const TYPES = ['bug', 'idea', 'other'] as const
 
 export async function POST(request: NextRequest) {
   if (!rateLimit(`feedback:${getClientIp(request)}`, 5, 60_000)) {
-    return NextResponse.json({ error: 'Too many submissions — try again in a minute.' }, { status: 429 })
+    return NextResponse.json({ error: 'Too many submissions. Try again in a minute.' }, { status: 429 })
   }
 
   let body: { type?: string; message?: string; email?: string; page?: string }
@@ -62,10 +62,10 @@ export async function POST(request: NextRequest) {
           text: [
             message,
             '',
-            `— type: ${type}`,
-            email ? `— reply to: ${email}` : '— no email left',
-            body.page ? `— page: ${body.page}` : null,
-            user ? `— user: ${user.id}` : '— anonymous',
+            `- type: ${type}`,
+            email ? `- reply to: ${email}` : '- no email left',
+            body.page ? `- page: ${body.page}` : null,
+            user ? `- user: ${user.id}` : '- anonymous',
           ].filter(Boolean).join('\n'),
         }),
       })

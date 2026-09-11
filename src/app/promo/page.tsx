@@ -130,12 +130,12 @@ export default function PromoPage() {
         {/* ── SCENE: SHARE ── */}
         <Stage show={scene === 'share'}>
           <div className="w-full h-full flex flex-col items-center justify-center gap-5 px-8 text-center">
-            <p className="text-slate-300 text-sm">Share one link —</p>
+            <p className="text-slate-300 text-sm">Share one link</p>
             <div className="frost-strong rounded-2xl px-5 py-4 flex items-center gap-3 animate-[pop_0.5s_ease]">
               <span className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-black flex-shrink-0 bg-brand">R</span>
               <span className="text-white font-bold text-sm">rcmndly.com/u/tom</span>
             </div>
-            <p className="text-slate-400 text-xs max-w-[200px]">Friends recommend in seconds — no account needed.</p>
+            <p className="text-slate-400 text-xs max-w-[200px]">Friends recommend in seconds. No account needed.</p>
           </div>
         </Stage>
 

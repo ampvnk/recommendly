@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
   const supabase = createServiceClient()
   const { data, error } = await supabase.rpc('digest_batch')
   if (error) {
-    return NextResponse.json({ error: 'digest_batch failed — is migration 020 applied?' }, { status: 500 })
+    return NextResponse.json({ error: 'digest_batch failed. Is migration 020 applied?' }, { status: 500 })
   }
 
   const rows = (data ?? []) as DigestRow[]
@@ -130,7 +130,7 @@ function renderDigest(row: DigestRow, origin: string, unsubUrl: string): { subje
     const summary = [...byCat.entries()]
       .map(([c, count]) => `${count}× ${CATEGORY_EMOJI[c as Category] ?? ''} ${c}`)
       .join(' · ')
-    intro = `Busy day — ${n} new recommendations (${summary}). The latest five:`
+    intro = `Busy day, ${n} new recommendations (${summary}). The latest five:`
     shown = recs.slice(0, 5)
     moreLine = `<p style="margin:12px 0 0;${FONT}font-size:12px;color:#64748b;">…and ${n - 5} more waiting in your inbox.</p>`
   }
@@ -186,7 +186,7 @@ function renderDigest(row: DigestRow, origin: string, unsubUrl: string): { subje
     `Hey ${name},`,
     intro.replace(/<[^>]+>/g, ''),
     '',
-    ...shown.map(r => `- ${r.title} (${r.category})${r.from ? ` — from ${r.from}` : ''}${r.note ? `: "${r.note}"` : ''}`),
+    ...shown.map(r => `- ${r.title} (${r.category})${r.from ? ` (from ${r.from})` : ''}${r.note ? `: "${r.note}"` : ''}`),
     n > 5 ? `…and ${n - 5} more.` : '',
     '',
     `Open your inbox: ${origin}/dashboard`,

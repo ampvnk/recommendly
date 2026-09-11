@@ -22,7 +22,7 @@ const STEPS = [
   { key: 'music',  icon: Music,    title: 'What do you listen to?', sub: 'Pick genres and name a favorite artist',   accent: '#22C55E' },
   { key: 'books',  icon: BookOpen, title: 'What do you read?',      sub: 'Pick the genres you enjoy',                 accent: '#F97316' },
   { key: 'bio',    icon: PenLine,  title: 'Say hi to your friends', sub: 'A short bio for your public profile',       accent: '#A78BFA' },
-  { key: 'firstlist', icon: Inbox, title: 'Create your first list', sub: 'Pick a category — share the link right after', accent: '#60a5fa' },
+  { key: 'firstlist', icon: Inbox, title: 'Create your first list', sub: 'Pick a category, share the link right after', accent: '#60a5fa' },
 ] as const
 
 const LIST_CATEGORIES: { key: Category; label: string; Icon: React.ElementType; accent: string; defaultTitle: string }[] = [
@@ -147,7 +147,7 @@ export default function OnboardingPage() {
   const isLast = step === STEPS.length - 1
 
   return (
-    <div className="relative min-h-screen flex flex-col items-center justify-center px-4 py-10">
+    <div className="relative min-h-screen flex flex-col px-4 pb-10">
       {/* Blobs */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         <div className="absolute -top-[15%] -left-[10%] w-[55%] h-[55%] rounded-full blur-[150px]"
@@ -159,7 +159,7 @@ export default function OnboardingPage() {
       {/* Brand pill — consistent with the rest of the app */}
       <SiteNav />
 
-      <div className="relative z-10 w-full max-w-xl">
+      <div className="relative z-10 w-full max-w-xl mx-auto flex-1 flex flex-col justify-center py-10">
 
         {/* Progress */}
         <div className="flex items-center gap-2 mb-10 max-w-xs mx-auto">
@@ -291,7 +291,7 @@ export default function OnboardingPage() {
         <p className="text-center mt-6">
           <button onClick={() => isLast ? finish(false) : router.push('/dashboard')} disabled={saving}
             className="text-xs text-slate-600 hover:text-slate-400 transition-colors">
-            {isLast ? "Skip — I'll create a list later" : 'Skip for now — you can fill this in later'}
+            {isLast ? "Skip, I'll create a list later" : 'Skip for now, you can fill this in later'}
           </button>
         </p>
       </div>

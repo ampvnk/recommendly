@@ -246,7 +246,7 @@ function MigrationHint({ file, what }: { file: string; what: string }) {
     <div className="flex items-start gap-2 px-3.5 py-3 rounded-xl bg-amber-500/8 border border-amber-500/20">
       <TriangleAlert className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
       <p className="text-xs text-slate-400 leading-relaxed">
-        {what} — run <span className="text-slate-300">supabase/migrations/{file}</span> in the Supabase SQL editor.
+        {what}. Run <span className="text-slate-300">supabase/migrations/{file}</span> in the Supabase SQL editor.
       </p>
     </div>
   )

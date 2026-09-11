@@ -47,7 +47,7 @@ export default function UsersPanel({ initialUsers, available }: {
     toast(
       res.flagged && res.flagged.length > 0
         ? `AI flagged ${res.flagged.length} name${res.flagged.length !== 1 ? 's' : ''}`
-        : 'AI scan clean — no suspicious names',
+        : 'AI scan clean, no suspicious names',
       'success'
     )
   }
@@ -77,7 +77,7 @@ export default function UsersPanel({ initialUsers, available }: {
       <div className="flex items-start gap-2 px-3.5 py-3 rounded-xl bg-amber-500/8 border border-amber-500/20">
         <TriangleAlert className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
         <p className="text-xs text-slate-400 leading-relaxed">
-          User tools not available — run <span className="text-slate-300">supabase/migrations/021_admin_user_tools.sql</span> in the Supabase SQL editor.
+          User tools not available. Run <span className="text-slate-300">supabase/migrations/021_admin_user_tools.sql</span> in the Supabase SQL editor.
         </p>
       </div>
     )

@@ -30,10 +30,10 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
     return {
       title: `${name} (@${profile.username})`,
       description: profile.bio
-        ?? `Recommend movies, series, books and music to ${name} — no account needed. Takes 20 seconds.`,
+        ?? `Recommend movies, series, books and music to ${name}. No account needed, takes 20 seconds.`,
       openGraph: {
         title: `${name} (@${profile.username}) · Recommendly`,
-        description: profile.bio ?? `Recommend something to ${name} — no account needed.`,
+        description: profile.bio ?? `Recommend something to ${name}. No account needed.`,
         url: `/u/${profile.username}`,
       },
     }
@@ -216,7 +216,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           {typedLists.length === 0 ? (
             <div className="frost rounded-2xl py-14 flex flex-col items-center gap-3">
               <Inbox className="w-8 h-8 text-slate-600" />
-              <p className="text-slate-500 text-sm">No lists yet — check back soon</p>
+              <p className="text-slate-500 text-sm">No lists yet, check back soon</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -358,7 +358,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           style={{ background: 'linear-gradient(120deg, rgba(37,99,235,0.16), rgba(124,58,237,0.16))' }}>
           <p className="text-lg font-black text-white tracking-tight">Want your own inbox?</p>
           <p className="text-sm text-slate-300/90 mt-1.5 max-w-sm mx-auto leading-relaxed">
-            Collect every tip your friends send you — behind one link that&rsquo;s yours.
+            Collect every tip your friends send you, behind one link that&rsquo;s yours.
           </p>
           <Link href="/auth/register"
             className="inline-flex items-center gap-2 mt-5 px-6 py-3 rounded-xl text-white text-sm font-bold bg-brand transition-all hover:-translate-y-0.5 shadow-[0_12px_32px_rgba(59,130,246,0.4)]">

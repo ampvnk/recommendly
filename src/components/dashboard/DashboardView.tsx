@@ -348,7 +348,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
       item_metadata: rec.item_metadata,
       rating: rec.rating,
     }, rec.id)
-    toast(`${CATEGORY_DONE[category].done} — saved to your library.`, 'success')
+    toast(`${CATEGORY_DONE[category].done} and saved to your library.`, 'success')
   }
 
   function toggleSelectMany(ids: string[]) {
@@ -443,7 +443,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
             </h1>
             <p className="text-slate-300 text-sm mt-1.5">
               {totalAll === 0
-                ? 'No recommendations yet — share a link to get your first!'
+                ? 'No recommendations yet. Share a link to get your first!'
                 : <>
                     <strong className="text-white font-bold">{totalAll}</strong> recommendation{totalAll !== 1 ? 's' : ''}
                     {totalNew > 0 && (
@@ -471,8 +471,8 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
               onClick={() => { setShowBadges(true); setUnseenBadges(0) }}
               data-tour="badges"
               title={unseenBadges > 0
-                ? `${unseenBadges} new badge${unseenBadges !== 1 ? 's' : ''} — tap to see`
-                : `Badges — ${badgeEarnedCount}/${BADGES.length} earned`}
+                ? `${unseenBadges} new badge${unseenBadges !== 1 ? 's' : ''}, tap to see`
+                : `Badges · ${badgeEarnedCount}/${BADGES.length} earned`}
               className="frost relative flex items-center gap-1.5 h-9 px-3.5 rounded-full text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition-all hover:-translate-y-0.5"
             >
               <Trophy className="w-4 h-4 text-amber-400" />
@@ -487,7 +487,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
               <button
                 data-tour="new-list"
                 onClick={() => setShowInvite(true)}
-                title={`You've used all ${shelfLimit} shelves — invite friends to unlock more`}
+                title={`You've used all ${shelfLimit} shelves. Invite friends to unlock more`}
                 className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-semibold rounded-full transition-all hover:-translate-y-0.5 shadow-[0_10px_30px_rgba(99,102,241,0.35)] bg-gradient-to-r from-indigo-600 to-violet-600"
               >
                 <Lock className="w-3.5 h-3.5" /> Unlock more
@@ -1043,13 +1043,13 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
       {showTour && (() => {
         const tourSteps: TourStep[] = [
           { title: 'Welcome to Recommendly 👋', desc: 'This is your recommendation inbox. Here’s a 30-second tour of everything that matters.' },
-          { target: 'new-list', title: 'Create lists', desc: 'One list per topic — movies to watch, cafés to try. Each list gets its own short share link.' },
-          { target: 'tabs', title: 'Your shelves', desc: 'Switch between your lists here, and open your Library — things you’ve already watched, read or played.' },
+          { target: 'new-list', title: 'Create lists', desc: 'One list per topic: movies to watch, cafés to try. Each list gets its own short share link.' },
+          { target: 'tabs', title: 'Your shelves', desc: 'Switch between your lists here, and open your Library, the things you’ve already watched, read or played.' },
           { target: 'share', title: 'Share & control', desc: 'Copy the list link for friends (they don’t need an account), share it as an Instagram story, or make the recs public on your profile.' },
           { target: 'stats', title: 'Stats on demand', desc: 'Totals, ratings and a 14-day activity chart for this list. Toggle it off if you like it minimal.' },
           { target: 'badges', title: 'Earn badges', desc: 'Over 100 badges for collecting, rating and finishing recommendations. This counter keeps score.' },
           { target: 'account', title: 'Your account', desc: 'Your public profile, settings and sign-out live under your avatar.' },
-          { title: 'That’s it — you’re ready', desc: 'Create a list, share the link, and watch the recommendations roll in.' },
+          { title: 'That’s it, you’re ready', desc: 'Create a list, share the link, and watch the recommendations roll in.' },
         ]
         return (
           <OnboardingTour

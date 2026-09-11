@@ -5,7 +5,7 @@ import ComingSoonScene from './ComingSoonScene'
 // admin has "coming soon" enabled — served with 200 but kept out of search
 // indexes until the real launch.
 export const metadata: Metadata = {
-  title: 'Recommendly — coming soon',
+  title: 'Recommendly · coming soon',
   description: 'Recommendly is launching in 2026.',
   robots: { index: false, follow: false },
 }

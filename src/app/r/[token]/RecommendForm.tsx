@@ -112,7 +112,7 @@ export default function RecommendForm({
       }
       setSubmitted(true)
     } catch {
-      toast('Network error — check your connection and try again.', 'error')
+      toast('Network error. Check your connection and try again.', 'error')
     } finally {
       setLoading(false)
     }
@@ -139,7 +139,7 @@ export default function RecommendForm({
           </div>
           <h2 className="text-2xl font-black text-white tracking-tight">Sent!</h2>
           <p className="text-slate-400 text-sm mt-1.5 max-w-xs">
-            {ownerName} will find it in their inbox — with your note attached.
+            {ownerName} will find it in their inbox, with your note attached.
           </p>
         </div>
 
@@ -162,7 +162,7 @@ export default function RecommendForm({
             <p className="text-base font-bold text-white">Get your own inbox</p>
           </div>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Create lists for movies, books, music &amp; more. Share a link — people recommend without signing up. Just like this.
+            Create lists for movies, books, music &amp; more. Share a link and people recommend without signing up. Just like this.
           </p>
           <a
             href="/auth/register"
@@ -304,7 +304,7 @@ export default function RecommendForm({
                 <p className="text-[15px] font-semibold text-white truncate">Add &ldquo;{query.trim()}&rdquo;</p>
                 <p className="text-xs text-slate-500">
                   {results.length === 0
-                    ? 'Nothing found — use your own text as the title'
+                    ? 'Nothing found. Use your own text as the title'
                     : 'Not in the list? Use your own text'}
                 </p>
               </div>
@@ -349,7 +349,7 @@ export default function RecommendForm({
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
-              placeholder="Your name — so they know who to thank"
+              placeholder="Your name, so they know who to thank"
               maxLength={80}
               className={`w-full px-4 py-3 rounded-xl bg-white/5 border-2 text-white text-[15px] placeholder-slate-600 focus:outline-none transition-all ${stepDone}`}
               onFocus={e => (e.currentTarget.style.borderColor = `${cfg.color}66`)}
@@ -373,7 +373,7 @@ export default function RecommendForm({
         <textarea
           id="note" rows={2}
           value={note} onChange={e => setNote(e.target.value)}
-          placeholder="A line about why they'll love it — this is the part people remember."
+          placeholder="A line about why they'll love it. This is the part people remember."
           maxLength={500}
           className={`w-full px-4 py-3 rounded-xl bg-white/5 border-2 text-white text-[15px] placeholder-slate-600 focus:outline-none transition-all resize-none ${stepDone}`}
           onFocus={e => (e.currentTarget.style.borderColor = `${cfg.color}66`)}

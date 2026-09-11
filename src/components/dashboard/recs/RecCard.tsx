@@ -160,7 +160,7 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
             <Quote aria-hidden className="absolute top-2 right-2.5 w-4 h-4 opacity-20" style={{ color: accent }} />
             <p className="text-[13px] text-slate-200 italic leading-relaxed pr-5">{n.note}</p>
             {groupCount > 1 && n.name && (
-              <p className="text-[11px] text-slate-500 mt-1 not-italic">— {n.name}</p>
+              <p className="text-[11px] text-slate-500 mt-1 not-italic">{n.name}</p>
             )}
           </div>
         ))}
@@ -177,7 +177,7 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
         <div className="flex items-center gap-1.5 mt-auto pt-1" onClick={e => e.stopPropagation()}>
           <button
             onClick={() => onDone(rec.id)}
-            title={isDone ? 'Undo — move back to inbox' : `${doneCfg.verb} — saves it to your library`}
+            title={isDone ? 'Undo, move back to inbox' : `${doneCfg.verb}, saves it to your library`}
             className={cn(
               'group/done flex items-center gap-1.5 h-9 px-3.5 rounded-xl border text-xs font-bold transition-all hover:-translate-y-0.5',
               isDone
@@ -210,7 +210,7 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
         {from ? (
           <a href={`/u/${from.username}`} target="_blank" rel="noopener noreferrer"
             onClick={e => e.stopPropagation()}
-            title={`@${from.username} — verified account`}
+            title={`@${from.username} · verified account`}
             className="flex items-center gap-2 min-w-0 group/from">
             <span className="w-6 h-6 rounded-full overflow-hidden flex-shrink-0 border border-white/20">
               <Avatar src={from.avatar_url} seed={from.username} size={24} className="w-full h-full object-cover" />

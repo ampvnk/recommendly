@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   const supabase = createServiceClient()
   const { error } = await supabase.from('profiles').update({ email_digest: false }).eq('id', userId)
   if (error) {
-    return new NextResponse(page('Something went wrong — try again from a newer email.', false), {
+    return new NextResponse(page('Something went wrong. Try again from a newer email.', false), {
       status: 500, headers: { 'Content-Type': 'text/html; charset=utf-8' },
     })
   }

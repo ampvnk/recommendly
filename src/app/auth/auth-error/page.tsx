@@ -20,7 +20,7 @@ export default function AuthErrorPage() {
           </div>
           <h1 className="text-xl font-black text-white tracking-tight mb-2">This link didn&rsquo;t work</h1>
           <p className="text-slate-400 text-sm leading-relaxed">
-            The link may have expired or already been used — confirmation links work once
+            The link may have expired or already been used. Confirmation links work once
             and only for a short time.
           </p>
           <div className="flex flex-col gap-2 mt-6">

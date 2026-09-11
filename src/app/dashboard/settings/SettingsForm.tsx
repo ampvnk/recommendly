@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { Profile, SocialLinks, Favorites } from '@/types'
-import { COUNTRIES } from '@/lib/countries'
+import CountrySelect from '@/components/ui/CountrySelect'
 import { GENRES, CATEGORY_META } from '@/lib/categories'
 import { isAtLeastMinAge, maxBirthDate } from '@/lib/utils'
 import { usernameHasProfanity, containsProfanity, PROFANITY_MESSAGE } from '@/lib/profanity'
@@ -132,7 +132,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
     const { error } = await supabase.from('profiles').update({ email_digest: next }).eq('id', profile.id)
     setDigestSaving(false)
     if (error) {
-      showToast(setDigestToast, { type: 'error', message: 'Could not save — try again.' })
+      showToast(setDigestToast, { type: 'error', message: 'Could not save. Try again.' })
     } else {
       setDigest(next)
       showToast(setDigestToast, { type: 'success', message: next ? 'Daily digest is on.' : 'Daily digest turned off.' })
@@ -206,7 +206,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
       setAvatarUrl('')
       setAvatarPreview(null)
       if (fileRef.current) fileRef.current.value = ''
-      showToast(setAvatarToast, { type: 'success', message: 'Photo removed — using your generated avatar.' })
+      showToast(setAvatarToast, { type: 'success', message: 'Photo removed. Using your generated avatar.' })
       router.refresh()
     }
     setAvatarLoading(false)
@@ -263,7 +263,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
     if (error) {
       showToast(setTasteToast, { type: 'error', message: error.message })
     } else {
-      showToast(setTasteToast, { type: 'success', message: 'Taste saved — visible on your public profile!' })
+      showToast(setTasteToast, { type: 'success', message: 'Taste saved and visible on your public profile!' })
       router.refresh()
     }
     setTasteLoading(false)
@@ -274,10 +274,10 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
     e.preventDefault()
     if (username.length < 3) return showToast(setProfileToast, { type: 'error', message: 'Username must be at least 3 characters.' })
     if (!/^[a-z0-9_]+$/.test(username)) return showToast(setProfileToast, { type: 'error', message: 'Username: only lowercase letters, numbers and _' })
-    if (usernameHasProfanity(username)) return showToast(setProfileToast, { type: 'error', message: 'This username isn’t allowed — pick something else.' })
+    if (usernameHasProfanity(username)) return showToast(setProfileToast, { type: 'error', message: 'This username isn’t allowed. Pick something else.' })
     if (containsProfanity(displayName) || containsProfanity(bio)) return showToast(setProfileToast, { type: 'error', message: PROFANITY_MESSAGE })
     // Age gate: the consent model (and our Terms) require 16+ — no clearing, no underage dates.
-    if (!birthDate) return showToast(setProfileToast, { type: 'error', message: 'Enter your birth date — Recommendly is for ages 16 and up.' })
+    if (!birthDate) return showToast(setProfileToast, { type: 'error', message: 'Enter your birth date. Recommendly is for ages 16 and up.' })
     if (!isAtLeastMinAge(birthDate)) return showToast(setProfileToast, { type: 'error', message: 'You must be at least 16 years old to use Recommendly.' })
 
     setProfileLoading(true)
@@ -450,22 +450,9 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
           {/* Country */}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="country_sel" className="text-sm font-medium text-slate-300">Country</label>
-            <div className="relative">
-              <select
-                id="country_sel"
-                value={country}
-                onChange={e => setCountry(e.target.value)}
-                className="w-full h-11 pl-4 pr-9 rounded-xl bg-white/5 border border-white/10 text-slate-100 focus:outline-none focus:border-blue-500/50 transition-all appearance-none cursor-pointer"
-              >
-                {COUNTRIES.map(c => (
-                  <option key={c.code} value={c.code} className="bg-slate-900">
-                    {c.flag} {c.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CountrySelect id="country_sel" value={country} onChange={setCountry} />
             <p className="text-xs text-slate-500">
-              Determines which streaming services and markets are shown on your recommendations.
+              Tunes search results when friends look something up to recommend to you.
             </p>
           </div>
 
@@ -618,10 +605,10 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
             : <BellOff className="w-4 h-4 text-slate-500 flex-shrink-0 mt-0.5" />}
           <span className="min-w-0">
             <span className={cn('block text-sm font-semibold', digest ? 'text-teal-300' : 'text-slate-300')}>
-              Daily recommendation digest {digest ? '— on' : '— off'}
+              Daily recommendation digest {digest ? '· on' : '· off'}
             </span>
             <span className="block text-xs text-slate-500 leading-relaxed mt-0.5">
-              One email around 16:00 on days when friends sent you something new —
+              One email around 16:00 on days when friends sent you something new.
               a single rec in full, busier days summarized. Never sent on quiet days.
             </span>
           </span>

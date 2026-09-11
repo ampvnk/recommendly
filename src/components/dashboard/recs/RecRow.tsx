@@ -88,7 +88,7 @@ export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, 
           {from ? (
             <a href={`/u/${from.username}`} target="_blank" rel="noopener noreferrer"
               onClick={e => e.stopPropagation()}
-              title={`@${from.username} — verified account`}
+              title={`@${from.username} · verified account`}
               className="flex items-center gap-1.5 min-w-0 text-blue-400 hover:text-blue-300 font-bold transition-colors">
               <span className="w-[18px] h-[18px] rounded-full overflow-hidden flex-shrink-0 border border-white/20">
                 <Avatar src={from.avatar_url} seed={from.username} size={18} className="w-full h-full object-cover" />
@@ -123,7 +123,7 @@ export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, 
       <div className="flex items-center gap-1.5 flex-shrink-0" onClick={e => e.stopPropagation()}>
         <button
           onClick={() => onDone(rec.id)}
-          title={isDone ? 'Undo — move back to inbox' : `${doneCfg.verb} — saves it to your library`}
+          title={isDone ? 'Undo, move back to inbox' : `${doneCfg.verb}, saves it to your library`}
           className={cn('group/done flex items-center gap-1.5 h-8 px-3 rounded-lg border text-xs font-bold transition-all hover:-translate-y-0.5',
             isDone
               ? 'bg-green-500/25 border-green-500/50 text-green-300'

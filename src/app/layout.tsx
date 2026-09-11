@@ -13,23 +13,23 @@ const appUrl = process.env.NEXT_PUBLIC_APP_URL?.startsWith('https')
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: 'Recommendly — your personal recommendation inbox',
+    default: 'Recommendly · your personal recommendation inbox',
     template: '%s · Recommendly',
   },
   description:
-    'One link collects every movie, series, book, game, podcast and place recommendation from your friends — no account needed on their side.',
+    'One link collects every movie, series, book, game, podcast and place recommendation from your friends. No account needed on their side.',
   keywords: ['recommendations', 'movies', 'series', 'books', 'music', 'games', 'podcasts', 'places', 'watchlist', 'friends'],
   openGraph: {
     type: 'website',
     siteName: 'Recommendly',
-    title: 'Recommendly — your personal recommendation inbox',
+    title: 'Recommendly · your personal recommendation inbox',
     description:
-      'One link collects every movie, series, book, game, podcast and place recommendation from your friends — no account needed on their side.',
+      'One link collects every movie, series, book, game, podcast and place recommendation from your friends. No account needed on their side.',
     url: '/',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Recommendly — your personal recommendation inbox',
+    title: 'Recommendly · your personal recommendation inbox',
     description:
       'One link collects every recommendation from your friends.',
   },

@@ -24,7 +24,7 @@ export default function NotFound() {
           Nothing to recommend here.
         </h1>
         <p className="text-slate-400 text-sm leading-relaxed mb-8">
-          This page doesn&apos;t exist — maybe the link is wrong,
+          This page doesn&apos;t exist. Maybe the link is wrong,
           or the list was deleted.
         </p>
 

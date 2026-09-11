@@ -111,7 +111,7 @@ export default function FeedbackWidget() {
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <h3 className="text-base font-bold text-white">Send feedback</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">Found a bug or have an idea? We&apos;re in beta — tell us.</p>
+                    <p className="text-xs text-slate-500 mt-0.5">Found a bug or have an idea? We&apos;re in beta, tell us.</p>
                   </div>
                   <button onClick={close} className="p-1.5 rounded-lg text-slate-500 hover:text-white hover:bg-white/10 transition-all">
                     <X className="w-4 h-4" />

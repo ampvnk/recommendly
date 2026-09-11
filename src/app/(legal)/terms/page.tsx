@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Terms of Service — Recommendly',
+  title: 'Terms of Service · Recommendly',
   description: 'The terms that govern your use of Recommendly.',
 }
 
@@ -101,7 +101,7 @@ export default function TermsPage() {
 
       <h2>8. Termination</h2>
       <p>
-        You can stop using the Service and delete your account at any time in Settings — this
+        You can stop using the Service and delete your account at any time in Settings. This
         permanently removes your data. We may suspend or terminate accounts that violate these
         Terms, with notice where reasonable. We may also discontinue the Service; in that case
         we will give reasonable advance notice so you can export what you need.
@@ -116,7 +116,7 @@ export default function TermsPage() {
 
       <h2>9. Changes to these Terms</h2>
       <p>
-        We may update these Terms — for example when adding features or if the Service moves
+        We may update these Terms, for example when adding features or if the Service moves
         under a company. We&apos;ll post the new version here and update the date above; material
         changes will be announced in the app or by email at least 14 days in advance. Continued
         use after changes take effect means you accept the new Terms.

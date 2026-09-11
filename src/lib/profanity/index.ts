@@ -152,4 +152,4 @@ export function usernameHasProfanity(username: string): boolean {
 }
 
 /** Shared user-facing message — same wording on client and server. */
-export const PROFANITY_MESSAGE = 'Please keep it friendly — remove the offensive language and try again.'
+export const PROFANITY_MESSAGE = 'Please keep it friendly. Remove the offensive language and try again.'

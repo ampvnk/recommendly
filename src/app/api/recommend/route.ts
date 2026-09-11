@@ -33,7 +33,7 @@ function sanitizeMetadata(input: unknown): ItemMetadata | null {
 export async function POST(request: NextRequest) {
   if (!rateLimit(`recommend:${getClientIp(request)}`, 5, 60_000)) {
     return NextResponse.json(
-      { error: 'Too many recommendations — try again in a minute.' },
+      { error: 'Too many recommendations. Try again in a minute.' },
       { status: 429 }
     )
   }

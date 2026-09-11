@@ -2,11 +2,11 @@
 import { useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { Info, Mail, ChevronDown } from 'lucide-react'
+import { Info, Mail } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
-import { COUNTRIES } from '@/lib/countries'
+import CountrySelect from '@/components/ui/CountrySelect'
 import { isAtLeastMinAge, maxBirthDate } from '@/lib/utils'
 import { usernameHasProfanity, containsProfanity } from '@/lib/profanity'
 
@@ -41,10 +41,10 @@ function RegisterForm() {
     setEmailTaken(false)
     if (form.username.length < 3) return setError('Username must be at least 3 characters.')
     if (!/^[a-z0-9_]+$/.test(form.username)) return setError('Username: only lowercase letters, numbers and _')
-    if (usernameHasProfanity(form.username)) return setError('This username isn’t allowed — pick something else.')
+    if (usernameHasProfanity(form.username)) return setError('This username isn’t allowed. Pick something else.')
     if (containsProfanity(form.display_name)) return setError('Please pick a display name without offensive language.')
     // Age gate: the whole consent model (and our Terms) require 16+.
-    if (!form.birth_date) return setError('Enter your birth date — Recommendly is for ages 16 and up.')
+    if (!form.birth_date) return setError('Enter your birth date. Recommendly is for ages 16 and up.')
     if (!isAtLeastMinAge(form.birth_date)) return setError('You must be at least 16 years old to use Recommendly.')
     setLoading(true)
 
@@ -107,7 +107,7 @@ function RegisterForm() {
             <p className="text-slate-400 text-sm leading-relaxed">
               We sent a confirmation link to{' '}
               <span className="text-white font-semibold">{form.email}</span>.
-              Click it to activate your account — you&apos;ll land right in your onboarding.
+              Click it to activate your account and you&apos;ll land right in your onboarding.
             </p>
             <p className="text-xs text-slate-600 mt-6">
               Wrong email?{' '}
@@ -192,29 +192,19 @@ function RegisterForm() {
               <label htmlFor="country" className="text-sm font-medium text-slate-300">
                 Your country
               </label>
-              <div className="relative">
-                <select
-                  id="country"
-                  value={form.country}
-                  onChange={update('country')}
-                  className="w-full h-11 pl-4 pr-9 rounded-xl bg-white/5 border border-white/10 text-slate-100 focus:outline-none focus:border-blue-500/50 transition-all appearance-none cursor-pointer"
-                >
-                  {COUNTRIES.map(c => (
-                    <option key={c.code} value={c.code} className="bg-slate-900">
-                      {c.flag} {c.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
-              </div>
+              <CountrySelect
+                id="country"
+                value={form.country}
+                onChange={code => setForm(f => ({ ...f, country: code }))}
+              />
 
               {/* Info box */}
               <div className="flex items-start gap-2 mt-1 px-3 py-2.5 rounded-xl bg-blue-500/8 border border-blue-500/15">
                 <Info className="w-3.5 h-3.5 text-blue-400 flex-shrink-0 mt-0.5" />
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Your country determines which streaming services, stores and markets are shown
-                  when people recommend content to you — so you always see where to watch,
-                  listen or buy in your region.
+                  Your country tunes search results when friends look something up to recommend
+                  to you, so local titles, releases and charts surface first instead of results
+                  from another market.
                 </p>
               </div>
             </div>

@@ -128,7 +128,7 @@ export default function PromoShort() {
               <span className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-black flex-shrink-0 bg-brand">R</span>
               <span className="text-white font-bold text-sm">rcmndly.com/u/tom</span>
             </div>
-            <p className="text-slate-400 text-xs max-w-[200px]">Friends recommend — no account needed.</p>
+            <p className="text-slate-400 text-xs max-w-[200px]">Friends recommend. No account needed.</p>
           </div>
         </Stage>
 
@@ -165,7 +165,7 @@ export default function PromoShort() {
         {/* ── INBOX (DROP 2 @ ~7s) ── */}
         <Stage show={scene === 'inbox'}>
           <div className="w-full h-full flex flex-col justify-center px-6 gap-4">
-            <p className="text-center text-white text-xl font-black" style={{ animation: 'pop 0.4s ease' }}>Boom — in your inbox 💌</p>
+            <p className="text-center text-white text-xl font-black" style={{ animation: 'pop 0.4s ease' }}>Boom, in your inbox 💌</p>
             <div className="rounded-2xl bg-black/40 border p-4 flex flex-col gap-3" style={{ borderColor: 'rgba(59,130,246,0.3)', animation: 'pop 0.5s cubic-bezier(0.22,1,0.36,1)' }}>
               <div className="flex gap-3 items-center">
                 <div className="w-12 h-16 rounded-lg bg-blue-900/50 border border-blue-500/20 flex items-center justify-center text-2xl">🎬</div>

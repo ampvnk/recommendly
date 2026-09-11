@@ -36,7 +36,7 @@ export default function BadgesModal({ stats, earnedDates, highlight, onClose }: 
           <div className="flex items-center gap-2 px-3.5 py-2.5 mb-4 rounded-xl bg-amber-500/10 border border-amber-500/25">
             <Sparkles className="w-4 h-4 text-amber-400 flex-shrink-0" />
             <p className="text-sm text-amber-200 font-semibold">
-              New badge{highlight.length > 1 ? 's' : ''} unlocked — nice going!
+              New badge{highlight.length > 1 ? 's' : ''} unlocked, nice going!
             </p>
           </div>
         )}

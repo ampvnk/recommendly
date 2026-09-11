@@ -37,8 +37,10 @@ function Section({ id, children, className = '' }: { id?: string; children: Reac
 function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: React.ReactNode; sub?: string }) {
   return (
     <ScrollReveal className="reveal-wow text-center mb-10">
-      <p className="inline-flex items-center gap-2 px-3.5 py-1.5 mb-4 rounded-full bg-blue-500/10 border border-blue-500/25 text-[11px] font-black uppercase tracking-widest text-blue-300">
-        <span aria-hidden className="w-1.5 h-1.5 rounded-full bg-blue-400" />
+      {/* Marker-pen highlight rather than a bordered pill: the swash sits behind
+          the lower half of the letters, the way a highlighter actually lands. */}
+      <p className="inline-block mb-4 px-1.5 text-xs font-black uppercase tracking-[0.2em] text-blue-100"
+        style={{ background: 'linear-gradient(to top, rgba(59,130,246,0.55) 0%, rgba(59,130,246,0.55) 52%, transparent 52%)' }}>
         {eyebrow}
       </p>
       <h2 className="font-black text-white tracking-tight leading-[1.1] text-balance" style={{ fontSize: 'clamp(2rem, 4.8vw, 3rem)' }}>
@@ -86,7 +88,7 @@ export default function LandingPage() {
 
           <p className="animate-fade-in-up text-slate-300 text-lg sm:text-xl max-w-xl mx-auto leading-relaxed mb-9 text-pretty"
             style={{ animationDelay: '0.2s' }}>
-            Recommendly turns those moments into your personal inbox — movies, books, games,
+            Recommendly turns those moments into your personal inbox for movies, books, games,
             music and places, collected behind <span className="text-white font-semibold">one link that&rsquo;s yours</span>.
           </p>
 
@@ -104,7 +106,7 @@ export default function LandingPage() {
           <SectionHead
             eyebrow="See it happen"
             title={<>Your friend taps your link. <span className="text-brand">You collect the gold.</span></>}
-            sub="No app, no sign-up for them — search, note, send. Watch it land:"
+            sub="No app, no sign-up for them. Search, note, send. Watch it land:"
           />
           <ScrollReveal className="reveal-wow">
             <LiveDemo />
@@ -119,7 +121,7 @@ export default function LandingPage() {
           />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {[
-              { Icon: Link2,    title: 'Claim your link',   desc: 'Pick a username, make lists for what you collect — movie tips, café tips, anything.', accent: '#60a5fa' },
+              { Icon: Link2,    title: 'Claim your link',   desc: 'Pick a username, make lists for what you collect: movie tips, café tips, anything.', accent: '#60a5fa' },
               { Icon: Send,     title: 'Drop it anywhere',  desc: 'Group chat, Instagram bio, a reply to “any suggestions?”. Friends open it and send recs in seconds.', accent: '#818cf8' },
               { Icon: BellRing, title: 'Never lose a tip',  desc: 'Every rec arrives with a poster, a personal note and where to stream it. Rate it when you’re done.', accent: '#a78bfa' },
             ].map((st, i) => (
@@ -167,7 +169,7 @@ export default function LandingPage() {
           <SectionHead
             eyebrow="After you watch it"
             title={<>Seen it? <span className="text-brand">Make it count.</span></>}
-            sub="Recommendly isn’t just an inbox — it remembers what you loved."
+            sub="Recommendly isn’t just an inbox. It remembers what you loved."
           />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <ScrollReveal className="reveal-wow">
@@ -188,8 +190,8 @@ export default function LandingPage() {
                   <BookMarked className="w-5 h-5 text-green-400" />
                   <h3 className="text-lg font-black text-white">Build your library</h3>
                 </div>
-                <p className="text-[15px] text-slate-300 leading-relaxed mb-4">Everything you’ve watched, read, played and visited — one place, forever findable.</p>
-                <p className="text-[13px] font-semibold text-slate-400 italic">“What was that show from last summer?” — solved.</p>
+                <p className="text-[15px] text-slate-300 leading-relaxed mb-4">Everything you’ve watched, read, played and visited, in one place and forever findable.</p>
+                <p className="text-[13px] font-semibold text-slate-400 italic">“What was that show from last summer?” Solved.</p>
               </Cell>
             </ScrollReveal>
             <ScrollReveal className="reveal-wow" delay={240}>
@@ -198,7 +200,7 @@ export default function LandingPage() {
                   <Trophy className="w-5 h-5 text-amber-400" />
                   <h3 className="text-lg font-black text-white">Earn badges</h3>
                 </div>
-                <p className="text-[15px] text-slate-300 leading-relaxed mb-4">Over 100 to unlock — for collecting, finishing, rating and the odd 2 a.m. recommendation.</p>
+                <p className="text-[15px] text-slate-300 leading-relaxed mb-4">Over 100 to unlock: for collecting, finishing, rating and the odd 2 a.m. recommendation.</p>
                 <div className="flex items-center gap-2">
                   <Trophy className="w-4 h-4 text-amber-400" />
                   <span className="text-xs font-bold text-slate-400">37/108 earned</span>

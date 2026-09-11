@@ -29,12 +29,12 @@ export default function LoginPage() {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
       if (error) {
         const network = error.message?.toLowerCase().includes('fetch')
-        setError(network ? 'Network error — check your connection and try again.' : 'Incorrect email or password.')
+        setError(network ? 'Network error. Check your connection and try again.' : 'Incorrect email or password.')
         setLoading(false)
         return
       }
     } catch {
-      setError('Network error — check your connection and try again.')
+      setError('Network error. Check your connection and try again.')
       setLoading(false)
       return
     }

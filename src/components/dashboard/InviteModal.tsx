@@ -70,7 +70,7 @@ export default function InviteModal({ username, used, limit, referrals, onClose 
 
           <p className="text-sm text-slate-400 leading-relaxed">
             {atLimit
-              ? <>You&rsquo;ve used all your shelves. Invite a friend — when they sign up and confirm their email, you both get going and you unlock <strong className="text-white">+{SHELF_PER_REFERRAL} shelves</strong>.</>
+              ? <>You&rsquo;ve used all your shelves. Invite a friend. When they sign up and confirm their email, you both get going and you unlock <strong className="text-white">+{SHELF_PER_REFERRAL} shelves</strong>.</>
               : <>Want more shelves? Every friend who joins with your link unlocks <strong className="text-white">+{SHELF_PER_REFERRAL}</strong>.</>}
           </p>
 

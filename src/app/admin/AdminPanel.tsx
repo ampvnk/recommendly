@@ -6,7 +6,7 @@ import { toast } from '@/components/ui/Toaster'
 import { cn } from '@/lib/utils'
 
 const MODES: { key: CurtainMode; label: string; desc: string; Icon: React.ElementType; accent: string }[] = [
-  { key: 'coming_soon', label: 'Coming soon', desc: 'Pre-launch curtain — logo, “coming soon 2026”. For before the official start.', Icon: Rocket, accent: '#a78bfa' },
+  { key: 'coming_soon', label: 'Coming soon', desc: 'Pre-launch curtain: logo, “coming soon 2026”. For before the official start.', Icon: Rocket, accent: '#a78bfa' },
   { key: 'maintenance', label: 'Maintenance', desc: '“We’ll be back soon, your recommendations are safe.” For temporary outages.', Icon: Wrench, accent: '#f59e0b' },
 ]
 
@@ -43,8 +43,8 @@ export default function AdminPanel({ initialEnabled, initialMode, initialMessage
       !nextEnabled
         ? 'Site is live again.'
         : mode === 'coming_soon'
-          ? 'Coming soon is ON — visitors see the teaser page.'
-          : 'Maintenance mode is ON — visitors now see the curtain.',
+          ? 'Coming soon is ON. Visitors see the teaser page.'
+          : 'Maintenance mode is ON. Visitors now see the curtain.',
       'success'
     )
   }
@@ -106,7 +106,7 @@ export default function AdminPanel({ initialEnabled, initialMode, initialMessage
             <textarea
               id="mnt-msg" rows={2} maxLength={200}
               value={message} onChange={e => setMessage(e.target.value)}
-              placeholder="e.g. Upgrading the database — back within the hour."
+              placeholder="e.g. Upgrading the database, back within the hour."
               className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/40 transition-all resize-none"
             />
           </div>
@@ -129,13 +129,13 @@ export default function AdminPanel({ initialEnabled, initialMode, initialMessage
             : modeChanged
               ? `Switch to ${mode === 'coming_soon' ? 'coming soon' : 'maintenance'}`
               : enabled
-                ? 'Disable — go live'
+                ? 'Disable, go live'
                 : mode === 'coming_soon' ? 'Enable coming soon' : 'Enable maintenance'}
         </button>
 
         <ul className="text-[11px] text-slate-500 leading-relaxed list-disc pl-4 flex flex-col gap-1">
           <li>Takes effect within ~10 seconds (middleware cache).</li>
-          <li>You keep full access via a bypass cookie in this browser — open an incognito window to see what visitors see.</li>
+          <li>You keep full access via a bypass cookie in this browser. Open an incognito window to see what visitors see.</li>
           <li><span className="text-slate-400">/admin</span> and <span className="text-slate-400">/auth</span> stay reachable; every other page and API is blocked for visitors.</li>
         </ul>
       </div>

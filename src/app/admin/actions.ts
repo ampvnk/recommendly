@@ -32,7 +32,7 @@ export async function setMaintenance(enabled: boolean, message: string, mode: Cu
     value: { enabled, mode, message: message.trim() || null, bypass_hash },
     updated_at: new Date().toISOString(),
   })
-  if (error) return { error: 'Failed to save — did you run the admin migration?' }
+  if (error) return { error: 'Failed to save. Did you run the admin migration?' }
 
   const cookieStore = await cookies()
   if (enabled) {
@@ -101,7 +101,7 @@ export async function adminListUsers(search: string): Promise<{ users?: AdminUse
   const supabase = await requireAdmin()
   if (!supabase) return { error: 'Unauthorized' }
   const { data, error } = await supabase.rpc('admin_list_users', { search: search.trim() || null, lim: 100 })
-  if (error) return { error: 'Failed to load users — is migration 021 applied?' }
+  if (error) return { error: 'Failed to load users. Is migration 021 applied?' }
   return { users: (data ?? []) as AdminUserRow[] }
 }
 

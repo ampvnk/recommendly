@@ -84,7 +84,7 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
               <X className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-xs text-slate-500">Something you&rsquo;ve already {CATEGORY_DONE[category].done.toLowerCase()} — no recommendation needed.</p>
+          <p className="text-xs text-slate-500">Something you&rsquo;ve already {CATEGORY_DONE[category].done.toLowerCase()}, no recommendation needed.</p>
         </div>
 
         <div className="relative overflow-y-auto overflow-x-hidden modal-scroll px-5 sm:px-6 pb-5 sm:pb-6">

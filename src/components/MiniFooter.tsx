@@ -10,7 +10,7 @@ export default function MiniFooter() {
           <span className="text-xs font-bold text-white">Recommendly</span>
         </div>
         <p className="text-[10px] text-slate-700 text-center">
-          © 2026 Recommendly · Uses the TMDB API — not endorsed or certified by TMDB.
+          © 2026 Recommendly · Uses the TMDB API, not endorsed or certified by TMDB.
         </p>
         <div className="flex gap-4">
           <Link href="/privacy" className="text-[11px] text-slate-600 hover:text-slate-300 transition-colors">Privacy</Link>

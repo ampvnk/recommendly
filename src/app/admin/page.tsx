@@ -62,7 +62,7 @@ export default async function AdminPage() {
         <div className="flex items-center justify-between gap-3 mb-6">
           <div>
             <h1 className="text-2xl font-black tracking-tight text-white">Admin</h1>
-            <p className="text-slate-500 text-sm mt-0.5">Operations panel — visible only to admins.</p>
+            <p className="text-slate-500 text-sm mt-0.5">Operations panel, visible only to admins.</p>
           </div>
           <span className={!mnt.enabled
             ? 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-green-500/10 border-green-500/30 text-green-400 flex-shrink-0'

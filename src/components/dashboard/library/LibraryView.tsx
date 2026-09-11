@@ -35,7 +35,7 @@ export default function LibraryView({ items, onAddClick, onUpdate, onDelete }: {
             <h2 className="font-bold text-white">My library</h2>
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300">{items.length}</span>
           </div>
-          <p className="text-slate-500 text-xs mt-0.5">Everything you&rsquo;ve watched, read, played or visited — in one place.</p>
+          <p className="text-slate-500 text-xs mt-0.5">Everything you&rsquo;ve watched, read, played or visited, in one place.</p>
         </div>
         <button
           onClick={onAddClick}
@@ -82,7 +82,7 @@ export default function LibraryView({ items, onAddClick, onUpdate, onDelete }: {
           <div className="text-center">
             <p className="text-slate-400 font-medium">Nothing here yet</p>
             <p className="text-slate-600 text-sm mt-1 max-w-xs">
-              Mark a recommendation as watched, read or played — or add your own with the button above.
+              Mark a recommendation as watched, read or played, or add your own with the button above.
             </p>
           </div>
         </div>

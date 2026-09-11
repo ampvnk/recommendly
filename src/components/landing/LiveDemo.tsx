@@ -74,7 +74,7 @@ export default function LiveDemo() {
             </div>
             <Check className="w-4 h-4" style={{ color: demo.accent }} />
           </div>
-          <p className="text-xs text-slate-400 italic mb-3 px-1">"{demo.note}" <span className="text-slate-600">— {demo.from}</span></p>
+          <p className="text-xs text-slate-400 italic mb-3 px-1">"{demo.note}" <span className="text-slate-600">· {demo.from}</span></p>
           <div className={`w-full py-2.5 rounded-xl text-center text-sm font-bold text-white transition-all duration-300 ${phase === 'sending' || phase === 'landed' ? 'scale-95 opacity-80' : ''}`}
             style={{ background: demo.accent }}>
             {phase === 'sending' ? 'Sending…' : phase === 'landed' ? '✓ Sent!' : 'Send recommendation'}

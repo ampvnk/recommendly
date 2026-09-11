@@ -101,10 +101,10 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
     return {
       title: `Recommend something to ${name}`,
       description: list.description
-        ?? `${name} is collecting recommendations for “${list.title}”. Add yours — no account needed, takes 20 seconds.`,
+        ?? `${name} is collecting recommendations for “${list.title}”. Add yours. No account needed, takes 20 seconds.`,
       openGraph: {
         title: `Recommend something to ${name} · Recommendly`,
-        description: list.description ?? `Add a pick to “${list.title}” — no account needed.`,
+        description: list.description ?? `Add a pick to “${list.title}”. No account needed.`,
       },
       ...noindex,
     }
@@ -231,7 +231,7 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
                 <p className="text-slate-200 text-[13px] leading-relaxed italic">
                   &ldquo;{typedList.description}&rdquo;
                 </p>
-                <p className="text-[11px] text-slate-500 mt-1.5">— {ownerName}</p>
+                <p className="text-[11px] text-slate-500 mt-1.5">{ownerName}</p>
               </div>
             )}
 
@@ -273,7 +273,7 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
                 {' · '}
                 <a href={`mailto:support@rcmndly.com?subject=${encodeURIComponent(`Report list: ${token}`)}`}
                   className="underline hover:text-slate-400 transition-colors">Report</a>
-                <span className="hidden sm:inline"> &middot; Uses the TMDB API — not endorsed or certified by TMDB.</span>
+                <span className="hidden sm:inline"> &middot; Uses the TMDB API, not endorsed or certified by TMDB.</span>
               </p>
             </div>
           </div>

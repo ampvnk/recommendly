@@ -59,7 +59,7 @@ function PhoneMock() {
 
             <p className="text-[9px] text-slate-400 mb-0.5">Recommend me</p>
             <p className="text-white font-black text-lg leading-tight mb-1.5">Weekend<br />movies</p>
-            <p className="text-[8px] text-slate-400 italic mb-5">"Horror only — surprise me!"</p>
+            <p className="text-[8px] text-slate-400 italic mb-5">"Horror only, surprise me!"</p>
 
             {/* Link sticker placeholder */}
             <div className="w-[80%] border-2 border-dashed border-white/30 rounded-xl py-2.5 mb-4">
@@ -90,14 +90,15 @@ export default function StoryShowcase() {
 
       {/* Copy */}
       <ScrollReveal className="reveal-wow-left text-center md:text-left order-2 md:order-1">
-        <p className="text-xs font-bold uppercase tracking-widest text-pink-400 mb-3">Made for Instagram</p>
+        <p className="inline-block mb-3 px-1.5 text-xs font-black uppercase tracking-[0.2em] text-pink-100"
+          style={{ background: 'linear-gradient(to top, rgba(236,72,153,0.55) 0%, rgba(236,72,153,0.55) 52%, transparent 52%)' }}>Made for Instagram</p>
         <h2 className="font-black text-white tracking-tight mb-4" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.75rem)' }}>
           One tap.<br />
           Story-ready.
         </h2>
         <p className="text-slate-400 leading-relaxed mb-7 max-w-sm mx-auto md:mx-0">
-          Every list comes with a designed story image — generated in your dashboard,
-          sized for Instagram. Post it, drop your link sticker in the marked spot,
+          Every list comes with a designed story image, generated in your dashboard
+          and sized for Instagram. Post it, drop your link sticker in the marked spot,
           and recommendations start rolling in.
         </p>
 
@@ -105,7 +106,7 @@ export default function StoryShowcase() {
           {[
             { icon: Download,          text: 'Download the story image from your dashboard' },
             { icon: MousePointerClick, text: 'Add it to your story + paste the link sticker' },
-            { icon: Link2,             text: 'Friends tap, recommend, done — no account' },
+            { icon: Link2,             text: 'Friends tap, recommend, done. No account' },
           ].map(({ icon: Icon, text }, i) => (
             <div key={i} className="frost flex items-center gap-3 px-4 py-2.5 rounded-xl text-left">
               <span className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 text-[10px] font-black text-white bg-brand">{i + 1}</span>
