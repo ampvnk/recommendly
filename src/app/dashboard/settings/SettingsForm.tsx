@@ -3,9 +3,7 @@
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  User, Mail, Lock, Image as ImageIcon, Link as LinkIcon,
-  AtSign, Globe, GitFork, Check, AlertCircle, Camera, Loader2, Trash2, ShieldAlert, Sparkles,
-  BellRing, BellOff,
+  User, Mail, Lock, Image as ImageIcon, Link as LinkIcon, AtSign, Globe, GitFork, Check, AlertCircle, Camera, Loader2, Trash2, ShieldAlert, Sparkles, BellRing, BellOff, EyeOff
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { Profile, SocialLinks, Favorites } from '@/types'
@@ -115,6 +113,30 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
   const [emailToast, setEmailToast] = useState<Toast | null>(null)
   const [passwordToast, setPasswordToast] = useState<Toast | null>(null)
   const [digestToast, setDigestToast] = useState<Toast | null>(null)
+
+  // Search-engine visibility opt-out (migration 024). Defaults to true so the
+  // switch degrades to "on" until that migration has run.
+  const [indexable, setIndexable] = useState(profile.profile_indexable ?? true)
+  const [indexableSaving, setIndexableSaving] = useState(false)
+  const [indexableToast, setIndexableToast] = useState<Toast | null>(null)
+  async function toggleIndexable() {
+    const next = !indexable
+    setIndexableSaving(true)
+    const supabase = createClient()
+    const { error } = await supabase.from('profiles').update({ profile_indexable: next }).eq('id', profile.id)
+    setIndexableSaving(false)
+    if (error) {
+      showToast(setIndexableToast, { type: 'error', message: 'Could not save. Try again.' })
+      return
+    }
+    setIndexable(next)
+    showToast(setIndexableToast, {
+      type: 'success',
+      message: next
+        ? 'Your profile can appear in search engines.'
+        : 'Your profile is hidden from search engines. It stays reachable by link.',
+    })
+  }
 
   // Daily digest opt-in/out (migration 020)
   const [digest, setDigest] = useState(profile.email_digest ?? true)
@@ -495,6 +517,37 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
             <Button type="submit" loading={profileLoading}>Save changes</Button>
           </div>
         </form>
+
+        {/* Saves on its own, outside the form above: it is a single switch and
+            waiting for "Save changes" would read as if nothing happened. */}
+        <div className="pt-5 mt-5 border-t border-white/8">
+          <button
+            type="button"
+            onClick={toggleIndexable}
+            disabled={indexableSaving}
+            className={cn(
+              'w-full flex items-start gap-3 p-4 rounded-2xl border text-left transition-all disabled:opacity-60',
+              indexable
+                ? 'bg-indigo-500/8 border-indigo-500/25'
+                : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06]'
+            )}
+          >
+            {indexable
+              ? <Globe className="w-4 h-4 text-indigo-400 flex-shrink-0 mt-0.5" />
+              : <EyeOff className="w-4 h-4 text-slate-500 flex-shrink-0 mt-0.5" />}
+            <span className="min-w-0">
+              <span className={cn('block text-sm font-semibold', indexable ? 'text-indigo-300' : 'text-slate-300')}>
+                Show my profile in search engines {indexable ? '· on' : '· off'}
+              </span>
+              <span className="block text-xs text-slate-500 leading-relaxed mt-0.5">
+                {indexable
+                  ? 'Your profile can appear in Google results, so people can find you by name. Turn this off to keep it reachable only by the link you share.'
+                  : 'Your profile is hidden from search engines. Anyone with your link can still open it.'}
+              </span>
+            </span>
+          </button>
+          {indexableToast && <ToastMsg toast={indexableToast} />}
+        </div>
       </Section>
       )}
 

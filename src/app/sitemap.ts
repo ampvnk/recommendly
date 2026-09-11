@@ -19,11 +19,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Public profiles — best-effort; skip silently if the DB is unreachable
   try {
     const supabase = await createClient()
-    const { data } = await supabase
+    // Same migration-024 tolerance as the profile page: without the fallback a
+    // missing column would empty the sitemap of every profile.
+    let { data } = await supabase
       .from('public_profiles')
-      .select('username, created_at')
+      .select('username, created_at, profile_indexable')
       .limit(5000)
-    const profiles: MetadataRoute.Sitemap = (data ?? []).map(p => ({
+    if (!data) {
+      const legacy = await supabase
+        .from('public_profiles')
+        .select('username, created_at')
+        .limit(5000)
+      data = legacy.data as typeof data
+    }
+    const profiles: MetadataRoute.Sitemap = (data ?? [])
+      // profile_indexable is undefined until migration 024 runs; treat that as
+      // opted in, which is the column default.
+      .filter(p => p.profile_indexable ?? true)
+      .map(p => ({
       url: `${appUrl}/u/${p.username}`,
       lastModified: p.created_at ? new Date(p.created_at) : now,
       changeFrequency: 'weekly' as const,

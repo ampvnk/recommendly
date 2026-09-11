@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy · Recommendly',
+  title: 'Privacy Policy',
   alternates: { canonical: '/privacy' },
   description: 'How Recommendly collects, uses and protects your personal data.',
 }
@@ -61,6 +61,16 @@ export default function PrivacyPage() {
         you receive are <strong>private by default</strong>. They appear on your public
         profile only if you explicitly enable &quot;Public recs&quot; for a list, and you can turn
         that off again at any time.
+      </p>
+      <p>
+        Your public profile is also listed in our sitemap, which means{' '}
+        <strong>search engines such as Google can index it</strong> and people may find you
+        by searching your name rather than only through a link you shared. You can switch
+        this off at any time in Settings &rarr; Personal info (&quot;Show my profile in search
+        engines&quot;). Turning it off asks search engines not to index the page and removes it
+        from our sitemap; the profile stays reachable for anyone who has your link. Pages
+        already indexed may take some time to disappear from search results, as that is up
+        to the search engine.
       </p>
 
       <h2>5. Cookies</h2>

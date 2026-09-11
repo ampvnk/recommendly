@@ -20,16 +20,31 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
   const { username } = await params
   try {
     const supabase = await createClient()
-    const { data: profile } = await supabase
+    // profile_indexable needs migration 024. Selecting a column that does not
+    // exist is a hard PostgREST error, not a null value, so fall back to the
+    // legacy column set rather than letting the whole lookup fail.
+    let { data: profile } = await supabase
       .from('public_profiles')
-      .select('username, display_name, bio')
+      .select('username, display_name, bio, profile_indexable')
       .eq('username', username)
       .single()
+    if (!profile) {
+      const legacy = await supabase
+        .from('public_profiles')
+        .select('username, display_name, bio')
+        .eq('username', username)
+        .single()
+      profile = legacy.data as typeof profile
+    }
     if (!profile) return { title: 'Profile not found', robots: { index: false } }
 
     const name = profile.display_name || profile.username
+    // Opting out hides the page from search engines but keeps it reachable by
+    // link — follow stays on so shared links still pass through normally.
+    const indexable = profile.profile_indexable ?? true
     return {
       title: `${name} (@${profile.username})`,
+      ...(indexable ? {} : { robots: { index: false, follow: true } }),
       description: profile.bio
         ?? `Recommend movies, series, books and music to ${name}. No account needed, takes 20 seconds.`,
       alternates: { canonical: `/u/${profile.username}` },

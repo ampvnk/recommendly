@@ -85,6 +85,7 @@ export interface Profile {
   birth_date: string | null
   favorites: Favorites | null
   /** daily new-recs digest email (default true; migration 020) */
+  profile_indexable?: boolean
   email_digest?: boolean
   created_at: string
 }
