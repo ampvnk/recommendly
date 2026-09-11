@@ -2,9 +2,12 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
-import { AtSign, GitFork, Globe, ArrowRight, Inbox, Heart } from 'lucide-react'
+import {
+  Globe, ArrowRight, Inbox, Heart
+} from 'lucide-react'
 import Avatar from '@/components/ui/Avatar'
 import XIcon from '@/components/ui/XIcon'
+import { InstagramIcon, TikTokIcon, GitHubIcon } from '@/components/ui/BrandIcons'
 import MiniFooter from '@/components/MiniFooter'
 import { createClient } from '@/lib/supabase/server'
 import type { RecommendationList, Recommendation, Profile, Category } from '@/types'
@@ -130,11 +133,19 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   const earnedBadges = BADGES.filter(b => earnedSet.has(b.id))
 
   const social = typedProfile.social_links
+  // The marks are the brands; the tiles are ours. One neutral hover for all of
+  // them, matching every other interactive surface in the app.
   const socialLinks = [
-    { key: 'x',         icon: XIcon,   href: social?.twitter ? `https://x.com/${social.twitter.replace('@', '')}` : null, label: 'X' },
-    { key: 'instagram', icon: AtSign,  href: social?.instagram ? `https://instagram.com/${social.instagram.replace('@', '')}` : null, label: 'Instagram' },
-    { key: 'github',    icon: GitFork, href: social?.github ? `https://github.com/${social.github}` : null, label: 'GitHub' },
-    { key: 'website',   icon: Globe,   href: safeHttpUrl(social?.website), label: 'Website' },
+    { key: 'x',         icon: XIcon,         label: 'X',
+      href: social?.twitter ? `https://x.com/${social.twitter.replace('@', '')}` : null },
+    { key: 'instagram', icon: InstagramIcon, label: 'Instagram',
+      href: social?.instagram ? `https://instagram.com/${social.instagram.replace('@', '')}` : null },
+    { key: 'tiktok',    icon: TikTokIcon,    label: 'TikTok',
+      href: social?.tiktok ? `https://tiktok.com/@${social.tiktok.replace('@', '')}` : null },
+    { key: 'github',    icon: GitHubIcon,    label: 'GitHub',
+      href: social?.github ? `https://github.com/${social.github}` : null },
+    { key: 'website',   icon: Globe,         label: 'Website',
+      href: safeHttpUrl(social?.website) },
   ].filter(s => s.href)
 
   // Taste — a light touch, not a wall of chips: max 2 genres per category
@@ -246,9 +257,10 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
               {socialLinks.length > 0 && (
                 <div className="flex items-center justify-center sm:justify-start gap-2 mt-4">
                   {socialLinks.map(({ key, icon: Icon, href, label }) => (
-                    <a key={key} href={href!} target="_blank" rel="noopener noreferrer" title={label}
-                      className="w-9 h-9 rounded-xl bg-white/6 hover:bg-white/12 flex items-center justify-center text-slate-400 hover:text-white transition-all border border-white/10 hover:-translate-y-0.5">
-                      <Icon className="w-4 h-4" />
+                    <a key={key} href={href!} target="_blank" rel="noopener noreferrer"
+                      title={label} aria-label={label}
+                      className="w-10 h-10 rounded-xl bg-white/[0.06] border-2 border-white/12 flex items-center justify-center text-slate-300 transition-all duration-200 hover:bg-white/12 hover:border-white/25 hover:text-white hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/30">
+                      <Icon className="w-[18px] h-[18px]" />
                     </a>
                   ))}
                 </div>

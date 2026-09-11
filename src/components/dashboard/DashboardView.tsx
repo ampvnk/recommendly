@@ -6,7 +6,7 @@ import {
   Copy, Check, Plus, ExternalLink, Inbox, Trash2, ArchiveRestore,
   ChevronDown, Search, SlidersHorizontal, X, CheckSquare, Trophy, Eye, User,
   LayoutGrid, List as ListIcon, Grid3X3, Share2, Pencil, BookMarked, Lock,
-  Settings, LogOut
+  Settings, LogOut, EyeOff
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { Profile, RecommendationList, Recommendation, Category, LibraryItem } from '@/types'
@@ -39,17 +39,91 @@ function CopyBtn({ url, size = 'md' }: { url: string; size?: 'sm' | 'md' }) {
     setTimeout(() => setCopied(false), 2000)
   }
   return (
-    <button onClick={copy} className={cn(
-      'flex items-center gap-1.5 rounded-full border transition-all font-semibold hover:-translate-y-0.5',
+    <button onClick={copy} aria-label="Copy link" className={cn(
+      'group/act relative flex items-center gap-1.5 rounded-xl border-2 font-bold',
+      'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/30',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40',
       copied
-        ? 'bg-green-500/10 border-green-500/30 text-green-400'
-        : 'bg-white/5 border-white/10 text-slate-400 hover:text-white hover:bg-white/10',
-      size === 'sm' ? 'h-7 px-2.5 text-[11px]' : 'h-8 px-3 text-xs'
+        ? 'bg-green-500/20 border-green-500/50 text-green-300'
+        : 'bg-blue-500/12 border-blue-500/35 text-blue-300 hover:bg-blue-500/20 hover:border-blue-500/50',
+      size === 'sm' ? 'h-8 px-3 text-xs' : 'h-9 px-3.5 text-[13px]'
     )}>
-      {copied ? <Check className="w-3 h-3 text-green-400" /> : <Copy className="w-3 h-3" />}
-      <span className="hidden sm:inline">{copied ? 'Copied!' : 'Copy link'}</span>
+      {copied
+        ? <Check className="w-4 h-4 flex-shrink-0" />
+        : <Copy className="w-4 h-4 flex-shrink-0 transition-transform duration-200 group-hover/act:scale-110" />}
+      <span className="whitespace-nowrap">{copied ? 'Copied!' : 'Copy link'}</span>
+      {size !== 'sm' && (
+        <span className="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 mt-2 w-56 z-40
+          rounded-xl border border-white/15 bg-[#0e1433] px-3 py-2 text-[11px] font-medium leading-relaxed
+          text-slate-300 text-left shadow-2xl shadow-black/70
+          opacity-0 translate-y-1 invisible
+          group-hover/act:opacity-100 group-hover/act:translate-y-0 group-hover/act:visible
+          transition-all duration-150">
+          Copy the share link to send to friends. They can recommend without an account.
+        </span>
+      )}
     </button>
   )
+}
+
+/**
+ * One action in the list header.
+ *
+ * These used to be five visually identical grey pills, two of them icon-only,
+ * relying on the native `title` tooltip — which waits about a second and never
+ * appears on touch. Each action now carries its own colour, a permanent label
+ * and an instant tooltip explaining what it does.
+ */
+function ActionBtn({
+  icon: Icon, label, tip, tone = 'neutral', active = false,
+  onClick, href, iconMotion = '', tipAlign = 'center', sameTab = false,
+}: {
+  icon: React.ElementType
+  label: string
+  tip: string
+  tone?: 'neutral' | 'green' | 'blue' | 'pink' | 'red'
+  active?: boolean
+  onClick?: () => void
+  href?: string
+  sameTab?: boolean
+  iconMotion?: string
+  tipAlign?: 'center' | 'right'
+}) {
+  const TONES = {
+    neutral: 'bg-white/[0.06] border-white/12 text-slate-300 hover:text-white hover:bg-white/12 hover:border-white/25',
+    green:   'bg-green-500/12 border-green-500/35 text-green-300 hover:bg-green-500/20 hover:border-green-500/50',
+    blue:    'bg-blue-500/12 border-blue-500/35 text-blue-300 hover:bg-blue-500/20 hover:border-blue-500/50',
+    pink:    'bg-pink-500/12 border-pink-500/35 text-pink-300 hover:bg-pink-500/20 hover:border-pink-500/50',
+    red:     'bg-white/[0.06] border-white/12 text-slate-300 hover:text-red-300 hover:bg-red-500/15 hover:border-red-500/40',
+  }
+  const cls = cn(
+    'group/act relative flex items-center gap-1.5 h-9 px-3.5 rounded-xl border-2 text-[13px] font-bold',
+    'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/30',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40',
+    TONES[active ? 'green' : tone]
+  )
+  const inner = (
+    <>
+      <Icon className={cn('w-4 h-4 flex-shrink-0 transition-transform duration-200', iconMotion)} />
+      <span className="whitespace-nowrap">{label}</span>
+      {/* Instant, readable, and works where a title attribute does not */}
+      <span className={cn(
+        'pointer-events-none absolute top-full mt-2 w-56 z-40',
+        'rounded-xl border border-white/15 bg-[#0e1433] px-3 py-2 text-[11px] font-medium leading-relaxed',
+        'text-slate-300 text-left shadow-2xl shadow-black/70',
+        'opacity-0 translate-y-1 invisible',
+        'group-hover/act:opacity-100 group-hover/act:translate-y-0 group-hover/act:visible',
+        'transition-all duration-150',
+        tipAlign === 'right' ? 'right-0' : 'left-1/2 -translate-x-1/2'
+      )}>
+        {tip}
+      </span>
+    </>
+  )
+  if (href && sameTab) return <Link href={href} aria-label={label} className={cls}>{inner}</Link>
+  return href
+    ? <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={cls}>{inner}</a>
+    : <button type="button" onClick={onClick} aria-label={label} className={cls}>{inner}</button>
 }
 
 export interface RecommenderProfile {
@@ -438,7 +512,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
               <ExternalLink className="w-3 h-3 text-slate-500" />
             </a>
           </div>
-          <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap sm:flex-shrink-0">
             <button
               onClick={() => { setShowBadges(true); setUnseenBadges(0) }}
               data-tour="badges"
@@ -456,25 +530,27 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
               )}
             </button>
             <span data-tour="account" className="flex items-center gap-2">
-            <Link
-              href="/dashboard/settings"
-              title="Settings"
-              aria-label="Settings"
-              className="frost w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all hover:-translate-y-0.5"
-            >
-              <Settings className="w-4 h-4" />
-            </Link>
-            <button
-              onClick={handleLogout}
-              title="Sign out"
-              aria-label="Sign out"
-              className="frost w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-all hover:-translate-y-0.5"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+              <ActionBtn
+                icon={Settings}
+                label="Settings"
+                tip="Your name, username, photo, taste, country, email, password and the search-engine switch."
+                href="/dashboard/settings"
+                sameTab
+                tipAlign="right"
+                iconMotion="group-hover/act:rotate-90"
+              />
+              <ActionBtn
+                icon={LogOut}
+                label="Sign out"
+                tone="red"
+                tip="Sign out of this device. Your lists and recommendations stay exactly as they are."
+                onClick={handleLogout}
+                tipAlign="right"
+                iconMotion="group-hover/act:translate-x-0.5"
+              />
             </span>
 
-            <span className="w-px h-6 bg-white/10 mx-0.5" />
+            <span className="hidden sm:block w-px h-6 bg-white/10 mx-0.5" />
 
             {localLists.length >= shelfLimit ? (
               <button
@@ -569,58 +645,47 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 </div>
                 {selectedList.description && <p className="text-slate-400 text-sm mt-1">{selectedList.description}</p>}
               </div>
-              <div data-tour="share" className="flex items-center gap-2 flex-shrink-0">
-                <button
+              <div data-tour="share" className="flex items-center gap-2 flex-wrap">
+                <ActionBtn
+                  icon={Pencil}
+                  label="Edit"
+                  tip="Rename this list, change the message friends see, or delete it."
                   onClick={() => setShowEdit(true)}
-                  title="Edit list name, message or delete it"
-                  aria-label="Edit list"
-                  className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all hover:-translate-y-0.5"
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                </button>
-                {/* Public recs toggle + info tooltip */}
-                <div className="relative group/recstoggle">
-                  <button
-                    onClick={() => handleToggleRecsPublic(selectedList.id, !selectedList.recs_public)}
-                    className={cn(
-                      'flex items-center gap-1.5 h-8 px-3 rounded-full border text-xs font-semibold transition-all hover:-translate-y-0.5',
-                      selectedList.recs_public
-                        ? 'bg-green-500/10 border-green-500/30 text-green-400'
-                        : 'bg-white/5 border-white/10 text-slate-400 hover:text-white hover:bg-white/10'
-                    )}
-                  >
-                    <Eye className="w-3 h-3" />
-                    <span className="hidden sm:inline">{selectedList.recs_public ? 'Public recs' : 'Private recs'}</span>
-                  </button>
+                  iconMotion="group-hover/act:-rotate-12"
+                />
 
-                  {/* Tooltip */}
-                  <div className="absolute top-full right-0 mt-2 w-60 frost-strong rounded-xl p-3 shadow-2xl shadow-black/50 z-30 opacity-0 invisible group-hover/recstoggle:opacity-100 group-hover/recstoggle:visible transition-all duration-200 pointer-events-none">
-                    <p className="text-xs font-semibold text-white mb-1">
-                      {selectedList.recs_public ? 'Recommendations are public' : 'Recommendations are private'}
-                    </p>
-                    <p className="text-[11px] text-slate-400 leading-relaxed">
-                      {selectedList.recs_public
-                        ? 'Everyone who visits your public profile can see the titles people recommended to you in this list. Click to make them private.'
-                        : 'Only you can see what people recommended. Click to show the titles on your public profile too.'}
-                    </p>
-                  </div>
-                </div>
+                <ActionBtn
+                  icon={selectedList.recs_public ? Eye : EyeOff}
+                  label={selectedList.recs_public ? 'Recs public' : 'Recs private'}
+                  active={selectedList.recs_public}
+                  tip={selectedList.recs_public
+                    ? 'Anyone visiting your public profile can see the titles people recommended here. Click to hide them again.'
+                    : 'Only you can see what people recommended. Click to show the titles on your public profile too.'}
+                  onClick={() => handleToggleRecsPublic(selectedList.id, !selectedList.recs_public)}
+                  iconMotion="group-hover/act:scale-110"
+                />
+
                 {shareUrl && (
-                  <button
+                  <ActionBtn
+                    icon={Share2}
+                    label="Story"
+                    tone="pink"
+                    tip="Generate a ready-made image for your Instagram story, with a spot for the link sticker."
                     onClick={() => setShowShare(true)}
-                    title="Share to Instagram Story"
-                    className="flex items-center gap-1.5 h-8 px-3 rounded-full border border-white/10 text-xs font-semibold text-slate-400 hover:text-white transition-all hover:-translate-y-0.5 bg-white/5 hover:bg-gradient-to-r hover:from-purple-600/30 hover:to-pink-600/30 hover:border-pink-500/30"
-                  >
-                    <Share2 className="w-3 h-3" />
-                    <span className="hidden sm:inline">Share</span>
-                  </button>
+                    iconMotion="group-hover/act:scale-110 group-hover/act:-rotate-12"
+                  />
                 )}
+
                 {shareUrl && <CopyBtn url={shareUrl} />}
+
                 {shareUrl && (
-                  <a href={shareUrl} target="_blank" rel="noopener noreferrer" title="Open public page"
-                    className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all hover:-translate-y-0.5">
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
+                  <ActionBtn
+                    icon={ExternalLink}
+                    label="Preview"
+                    href={shareUrl}
+                    tip="Open the page exactly as your friends see it when they follow your link."
+                    iconMotion="group-hover/act:translate-x-0.5 group-hover/act:-translate-y-0.5"
+                  />
                 )}
               </div>
             </div>

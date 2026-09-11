@@ -57,6 +57,7 @@ export type RecommendationStatus = 'new' | 'completed' | 'archived'
 export interface SocialLinks {
   twitter?: string
   instagram?: string
+  tiktok?: string
   github?: string
   website?: string
 }

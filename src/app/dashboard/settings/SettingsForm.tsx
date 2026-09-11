@@ -3,7 +3,9 @@
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  User, Mail, Lock, Image as ImageIcon, Link as LinkIcon, AtSign, Globe, GitFork, Check, AlertCircle, Camera, Loader2, Trash2, ShieldAlert, Sparkles, BellRing, BellOff, EyeOff
+  User, Mail, Lock, Image as ImageIcon, Link as LinkIcon, Globe, Check,
+  AlertCircle, Camera, Loader2, Trash2, ShieldAlert, Sparkles, BellRing,
+  BellOff, EyeOff
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { Profile, SocialLinks, Favorites } from '@/types'
@@ -14,6 +16,7 @@ import { usernameHasProfanity, containsProfanity, PROFANITY_MESSAGE } from '@/li
 import Input from '@/components/ui/Input'
 import Avatar from '@/components/ui/Avatar'
 import XIcon from '@/components/ui/XIcon'
+import { InstagramIcon, TikTokIcon, GitHubIcon } from '@/components/ui/BrandIcons'
 import Button from '@/components/ui/Button'
 import { cn, safeHttpUrl } from '@/lib/utils'
 
@@ -27,7 +30,7 @@ const TABS: { key: TabKey; label: string; icon: React.ElementType; accent: strin
   { key: 'profile',  label: 'Personal info',   icon: User,      accent: '#818cf8', desc: 'Name, username, country, bio' },
   { key: 'photo',    label: 'Profile photo',   icon: Camera,    accent: '#60a5fa', desc: 'Upload or remove your photo' },
   { key: 'taste',    label: 'Taste',           icon: Sparkles,  accent: '#22c55e', desc: 'Genres & favorites on your profile' },
-  { key: 'social',   label: 'Social links',    icon: LinkIcon,  accent: '#a78bfa', desc: 'X, Instagram, GitHub, website' },
+  { key: 'social',   label: 'Social links',    icon: LinkIcon,  accent: '#a78bfa', desc: 'X, Instagram, TikTok, GitHub, website' },
   { key: 'notifications', label: 'Notifications', icon: BellRing, accent: '#2dd4bf', desc: 'Daily digest of new recommendations' },
   { key: 'email',    label: 'Email',           icon: Mail,      accent: '#f59e0b', desc: 'Change your email address' },
   { key: 'password', label: 'Password',        icon: Lock,      accent: '#f87171', desc: 'Change your password' },
@@ -92,6 +95,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
   const [social, setSocial] = useState<SocialLinks>({
     twitter: profile.social_links?.twitter ?? '',
     instagram: profile.social_links?.instagram ?? '',
+    tiktok: profile.social_links?.tiktok ?? '',
     github: profile.social_links?.github ?? '',
     website: profile.social_links?.website ?? '',
   })
@@ -615,8 +619,9 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
         <div className="flex flex-col gap-3">
           {[
             { key: 'twitter', icon: XIcon, label: 'X', placeholder: '@username' },
-            { key: 'instagram', icon: AtSign, label: 'Instagram', placeholder: '@username' },
-            { key: 'github', icon: GitFork, label: 'GitHub', placeholder: 'username' },
+            { key: 'instagram', icon: InstagramIcon, label: 'Instagram', placeholder: '@username' },
+            { key: 'tiktok', icon: TikTokIcon, label: 'TikTok', placeholder: '@username' },
+            { key: 'github', icon: GitHubIcon, label: 'GitHub', placeholder: 'username' },
             { key: 'website', icon: Globe, label: 'Website', placeholder: 'https://...' },
           ].map(({ key, icon: Icon, label, placeholder }) => (
             <div key={key} className="flex items-center gap-3">
