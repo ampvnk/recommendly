@@ -252,7 +252,8 @@ export default function RecommendForm({
 
         {/* ── Dropdown results ── */}
         {!selected && !dismissed && query.trim().length >= 2 && (results.length > 0 || !searching) && (
-          <div className="absolute top-full left-0 right-0 z-20 mt-2 bg-[#0a1033]/98 backdrop-blur-2xl shadow-2xl shadow-black/70 rounded-2xl overflow-hidden border border-white/15 max-h-80 overflow-y-auto modal-scroll">
+          <div className="absolute top-full left-0 right-0 z-20 mt-2 bg-[#0a1033]/98 backdrop-blur-2xl shadow-2xl shadow-black/70 rounded-2xl overflow-hidden border border-white/15">
+            <div className="max-h-64 overflow-y-auto modal-scroll">
             {results.map((r, i) => (
               <button
                 key={i}
@@ -289,12 +290,14 @@ export default function RecommendForm({
                 </div>
               </button>
             ))}
+            </div>
 
-            {/* Free-text entry — the API doesn't know everything */}
+            {/* Free-text entry: the API doesn't know everything. Sits outside the
+                scroller so a full result list can never push it out of reach. */}
             <button
               type="button"
               onClick={() => { setSelected({ title: query.trim(), metadata: {} }); setResults([]) }}
-              className={`w-full flex items-center gap-3.5 px-4 py-3.5 hover:bg-white/10 transition-colors text-left ${results.length > 0 ? 'border-t border-white/10' : ''}`}
+              className={`w-full flex items-center gap-3.5 px-4 py-3.5 hover:bg-white/10 transition-colors text-left ${results.length > 0 ? 'border-t border-white/15 bg-white/[0.04]' : ''}`}
             >
               <div className="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0 border border-dashed"
                 style={{ borderColor: `${cfg.color}55` }}>
@@ -312,11 +315,6 @@ export default function RecommendForm({
           </div>
         )}
 
-        {!selected && !dismissed && query.length >= 2 && !searching && results.length === 0 && (
-          <div className="absolute top-full left-0 right-0 z-20 mt-2 bg-[#0a1033]/98 backdrop-blur-2xl shadow-2xl shadow-black/70 rounded-2xl px-4 py-3.5 border border-white/15">
-            <p className="text-sm text-slate-400">Nothing found. Try a different title.</p>
-          </div>
-        )}
       </div>
 
       {/* ── Step 2 — who's it from (auto-filled when signed in) ── */}

@@ -36,34 +36,71 @@ async function searchTMDB(
   }))
 }
 
-async function searchBooks(query: string): Promise<SearchResult[]> {
-  // Google Books is ~10x faster than OpenLibrary; fall back if it fails.
+// Apple Books via the iTunes Search API. Measured at 0.2-0.7s and consistently
+// available, which is why it leads: keyless Google Books runs on a shared
+// anonymous quota that is routinely exhausted (HTTP 429), and OpenLibrary's
+// search.json has been observed taking anywhere from 5s to 70s for the same
+// query. Both are kept behind it so obscure titles still resolve.
+async function searchITunesBooks(query: string, country: string): Promise<SearchResult[]> {
+  try {
+    const res = await fetch(
+      `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=ebook&limit=5&country=${country}`,
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000) }
+    )
+    if (!res.ok) return []
+    const data = await res.json()
+    return (data.results ?? []).map((item: Record<string, unknown>) => ({
+      title: item.trackName as string,
+      metadata: {
+        poster_url: (item.artworkUrl100 as string | undefined)?.replace('100x100bb', '300x300bb'),
+        year: (item.releaseDate as string | undefined)?.slice(0, 4),
+        author: item.artistName as string | undefined,
+      },
+    })).filter((r: SearchResult) => r.title)
+  } catch {
+    return []
+  }
+}
+
+async function searchGoogleBooks(query: string): Promise<SearchResult[]> {
   try {
     const res = await fetch(
       `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=5&printType=books&fields=items(volumeInfo(title,authors,publishedDate,imageLinks))`,
-      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000) }
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(3000) }
     )
-    if (res.ok) {
-      const data = await res.json()
-      const items = (data.items ?? []) as { volumeInfo: Record<string, unknown> }[]
-      if (items.length > 0) {
-        return items.map(({ volumeInfo: v }) => ({
-          title: v.title as string,
-          metadata: {
-            poster_url: (v.imageLinks as { thumbnail?: string } | undefined)?.thumbnail
-              ?.replace('http://', 'https://'),
-            year: (v.publishedDate as string | undefined)?.slice(0, 4),
-            author: (v.authors as string[] | undefined)?.[0],
-          },
-        }))
-      }
-    }
-  } catch { /* fall through to OpenLibrary */ }
+    if (!res.ok) return []   // 429 when the shared anonymous quota is spent
+    const data = await res.json()
+    return ((data.items ?? []) as { volumeInfo: Record<string, unknown> }[]).map(({ volumeInfo: v }) => ({
+      title: v.title as string,
+      metadata: {
+        poster_url: (v.imageLinks as { thumbnail?: string } | undefined)?.thumbnail
+          ?.replace('http://', 'https://'),
+        year: (v.publishedDate as string | undefined)?.slice(0, 4),
+        author: (v.authors as string[] | undefined)?.[0],
+      },
+    })).filter(r => r.title)
+  } catch {
+    return []
+  }
+}
 
+async function searchBooks(query: string, country: string): Promise<SearchResult[]> {
+  // Raced, not chained: the old code paid Google's timeout before even starting
+  // OpenLibrary, so a miss cost several seconds. Now the two fast sources run
+  // together and the slow one is only reached when both come back empty.
+  const [apple, google] = await Promise.all([
+    searchITunesBooks(query, country),
+    searchGoogleBooks(query),
+  ])
+  if (apple.length > 0) return apple
+  if (google.length > 0) return google
+
+  // Last resort. Capped tight: it is frequently slower than this and an empty
+  // dropdown beats a form that looks frozen.
   try {
     const res = await fetch(
       `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=5&fields=title,author_name,first_publish_year,cover_i`,
-      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) }
+      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(3000) }
     )
     if (!res.ok) return []
     const data = await res.json()
@@ -506,7 +543,7 @@ export async function GET(request: NextRequest) {
   switch (category) {
     case 'movies': results = await searchTMDB(q, 'movie', country.tmdbRegion, country.tmdbLang); break
     case 'series': results = await searchTMDB(q, 'tv', country.tmdbRegion, country.tmdbLang); break
-    case 'books': results = await searchBooks(q); break
+    case 'books': results = await searchBooks(q, country.code); break
     case 'music': results = await searchMusic(q, country.code); break
     case 'games': results = await searchGames(q); break
     case 'podcasts': results = await searchPodcasts(q, country.code); break

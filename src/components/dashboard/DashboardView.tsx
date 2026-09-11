@@ -2,11 +2,9 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  Copy, Check, Plus, ExternalLink,
-  Inbox, Trash2, ArchiveRestore, ChevronDown,
-  Search, SlidersHorizontal, X, Heart, CheckSquare, Trophy,
-  Users, Eye, User, LayoutGrid, List as ListIcon, Grid3X3, Share2, Pencil, BookMarked,
-  BarChart3, Lock,
+  Copy, Check, Plus, ExternalLink, Inbox, Trash2, ArchiveRestore,
+  ChevronDown, Search, SlidersHorizontal, X, CheckSquare, Trophy, Eye, User,
+  LayoutGrid, List as ListIcon, Grid3X3, Share2, Pencil, BookMarked, Lock
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { Profile, RecommendationList, Recommendation, Category, LibraryItem } from '@/types'
@@ -121,17 +119,6 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
     if (openCreate && localLists.length === 0) setShowCreate(true)
   }
 
-  // Stats panel visibility, persisted
-  const [showStats, setShowStats] = useState(true)
-  useEffect(() => {
-    if (localStorage.getItem('rcmndly-stats') === 'off') setShowStats(false)
-  }, [])
-  function toggleStats() {
-    setShowStats(s => {
-      localStorage.setItem('rcmndly-stats', s ? 'off' : 'on')
-      return !s
-    })
-  }
   // Filter & search
   const [searchQ, setSearchQ] = useState('')
   const [filterRating, setFilterRating] = useState(0)
@@ -178,31 +165,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
   const badgeStats = computeBadgeStats(profile, localLists)
   const badgeEarnedCount = BADGES.filter(b => isEarned(b, badgeStats)).length
 
-  // Stats for selected list
-  const statsTotal = allRecs.length
-  const statsSeen = allRecs.filter(r => r.status !== 'new').length
-  const statsNew = allRecs.filter(r => r.status === 'new').length
-  const statsRated = allRecs.filter(r => r.rating)
-  const statsAvgRating = statsRated.length
-    ? (statsRated.reduce((s, r) => s + (r.rating ?? 0), 0) / statsRated.length).toFixed(1)
-    : null
-  const statsWeek = allRecs.filter(r => Date.now() - new Date(r.created_at).getTime() < 7 * 86_400_000).length
-  const activityDays = (() => {
-    const days = Array(14).fill(0) as number[]
-    const today = new Date(); today.setHours(0, 0, 0, 0)
-    for (const r of allRecs) {
-      const d = new Date(r.created_at); d.setHours(0, 0, 0, 0)
-      const diff = Math.round((today.getTime() - d.getTime()) / 86_400_000)
-      if (diff >= 0 && diff < 14) days[13 - diff]++
-    }
-    return days
-  })()
-  const topRecommender = (() => {
-    const counts: Record<string, number> = {}
-    allRecs.forEach(r => { if (r.recommender_name) counts[r.recommender_name] = (counts[r.recommender_name] ?? 0) + 1 })
-    const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]
-    return top ? { name: top[0], count: top[1] } : null
-  })()
+  const hasRecs = allRecs.length > 0
 
   async function handleToggleRecsPublic(listId: string, next: boolean) {
     const supabase = createClient()
@@ -629,105 +592,11 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 )}
-                {statsTotal > 0 && (
-                  <button
-                    data-tour="stats"
-                    onClick={toggleStats}
-                    title={showStats ? 'Hide stats' : 'Show stats'}
-                    className={cn(
-                      'w-8 h-8 rounded-full border flex items-center justify-center transition-all hover:-translate-y-0.5',
-                      showStats
-                        ? 'bg-blue-500/10 border-blue-500/30 text-blue-400'
-                        : 'bg-white/5 border-white/10 text-slate-400 hover:text-white hover:bg-white/10'
-                    )}
-                  >
-                    <BarChart3 className="w-3.5 h-3.5" />
-                  </button>
-                )}
               </div>
             </div>
 
-            {/* ── Stats panel (user-toggleable) ── */}
-            {statsTotal > 0 && showStats && (() => {
-              const accent = CATEGORY_CONFIG[selectedList.category].color
-              const caughtUp = Math.round((statsSeen / statsTotal) * 100)
-              const maxDay = Math.max(1, ...activityDays)
-              const avgRounded = statsAvgRating ? Math.round(Number(statsAvgRating)) : 0
-              return (
-                <div className="frost rounded-2xl overflow-hidden">
-                  <div className="grid grid-cols-2 lg:grid-cols-4">
-
-                    {/* Total */}
-                    <div className="p-3.5">
-                      <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-1.5">Total</p>
-                      <p className="text-2xl font-black text-white leading-none">{statsTotal}</p>
-                      <p className="text-[10px] text-slate-500 mt-1.5">
-                        {statsWeek > 0 ? <span style={{ color: accent }}>+{statsWeek} this week</span> : 'recommendations'}
-                      </p>
-                    </div>
-
-                    {/* Caught up */}
-                    <div className="p-3.5 border-l border-white/6">
-                      <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-1.5">Caught up</p>
-                      <p className="text-2xl font-black leading-none" style={{ color: accent }}>{caughtUp}%</p>
-                      <div className="h-1 rounded-full bg-white/8 overflow-hidden mt-2">
-                        <div className="h-full rounded-full transition-all duration-500"
-                          style={{ width: `${caughtUp}%`, background: accent }} />
-                      </div>
-                      <p className="text-[10px] text-slate-500 mt-1">
-                        {statsSeen} seen{statsNew > 0 && <span className="text-blue-400"> · {statsNew} new</span>}
-                      </p>
-                    </div>
-
-                    {/* Avg rating */}
-                    <div className="p-3.5 border-t lg:border-t-0 lg:border-l border-white/6">
-                      <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-1.5">Avg. rating</p>
-                      <div className="flex items-center gap-2">
-                        <p className="text-2xl font-black text-rose-400 leading-none">{statsAvgRating ?? '—'}</p>
-                        <div className="flex gap-px">
-                          {[1, 2, 3, 4, 5].map(h => (
-                            <Heart key={h} className="w-2.5 h-2.5"
-                              style={h <= avgRounded
-                                ? { color: '#fb7185', fill: '#fb7185' }
-                                : { color: 'rgba(255,255,255,0.15)' }} />
-                          ))}
-                        </div>
-                      </div>
-                      <p className="text-[10px] text-slate-500 mt-1.5">{statsRated.length} rated</p>
-                    </div>
-
-                    {/* 14-day activity */}
-                    <div className="p-3.5 border-t border-l lg:border-t-0 border-white/6">
-                      <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-1.5">Activity</p>
-                      <div className="flex items-end gap-[3px] h-7">
-                        {activityDays.map((n, i) => (
-                          <div key={i} className="flex-1 rounded-[2px] transition-all"
-                            style={{
-                              height: `${n > 0 ? Math.max(22, (n / maxDay) * 100) : 10}%`,
-                              background: n > 0 ? accent : 'rgba(255,255,255,0.07)',
-                              opacity: n > 0 ? 0.45 + 0.55 * (n / maxDay) : 1,
-                            }} />
-                        ))}
-                      </div>
-                      <p className="text-[10px] text-slate-500 mt-1.5">last 14 days</p>
-                    </div>
-                  </div>
-
-                  {topRecommender && (
-                    <div className="flex items-center gap-2 px-3.5 py-2 border-t border-white/6 bg-white/[0.02]">
-                      <Users className="w-3 h-3 text-blue-400 flex-shrink-0" />
-                      <p className="text-[11px] text-slate-400">
-                        Top recommender: <span className="text-blue-400 font-medium">{topRecommender.name}</span>
-                        <span className="text-slate-600 ml-1">({topRecommender.count}×)</span>
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )
-            })()}
-
             {/* ── Search + filter bar ── */}
-            {statsTotal > 0 && (
+            {hasRecs && (
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   <div className="relative flex-1 min-w-[180px]">
@@ -1046,7 +915,6 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
           { target: 'new-list', title: 'Create lists', desc: 'One list per topic: movies to watch, cafés to try. Each list gets its own short share link.' },
           { target: 'tabs', title: 'Your shelves', desc: 'Switch between your lists here, and open your Library, the things you’ve already watched, read or played.' },
           { target: 'share', title: 'Share & control', desc: 'Copy the list link for friends (they don’t need an account), share it as an Instagram story, or make the recs public on your profile.' },
-          { target: 'stats', title: 'Stats on demand', desc: 'Totals, ratings and a 14-day activity chart for this list. Toggle it off if you like it minimal.' },
           { target: 'badges', title: 'Earn badges', desc: 'Over 100 badges for collecting, rating and finishing recommendations. This counter keeps score.' },
           { target: 'account', title: 'Your account', desc: 'Your public profile, settings and sign-out live under your avatar.' },
           { title: 'That’s it, you’re ready', desc: 'Create a list, share the link, and watch the recommendations roll in.' },
