@@ -25,8 +25,6 @@ async function searchTMDB(
   const data = await res.json()
   const items = (data.results ?? []).slice(0, 5)
 
-  // Providers are fetched lazily via /api/providers once the user picks a result —
-  // searching stays a single TMDB call instead of six.
   return items.map((item: Record<string, unknown>) => ({
     title: (item.title || item.name) as string,
     metadata: {

@@ -1,10 +1,9 @@
 'use client'
-import { useState, useEffect, useRef } from 'react'
-import Link from 'next/link'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  Copy, Check, Plus, Settings, LogOut, ExternalLink,
-  LayoutDashboard, Inbox, Trash2, ArchiveRestore, ChevronDown,
+  Copy, Check, Plus, ExternalLink,
+  Inbox, Trash2, ArchiveRestore, ChevronDown,
   Search, SlidersHorizontal, X, Heart, CheckSquare, Trophy,
   Users, Eye, User, LayoutGrid, List as ListIcon, Grid3X3, Share2, Pencil, BookMarked,
   BarChart3, Lock,
@@ -19,9 +18,8 @@ import BadgesModal from './BadgesModal'
 import LibraryView from './library/LibraryView'
 import OnboardingTour, { type TourStep } from './OnboardingTour'
 import InviteModal from './InviteModal'
+import SiteNav from '@/components/SiteNav'
 import AddLibraryModal from './library/AddLibraryModal'
-import Avatar from '@/components/ui/Avatar'
-import BetaBadge from '@/components/ui/BetaBadge'
 import { cn } from '@/lib/utils'
 import { toast } from '@/components/ui/Toaster'
 import { CATEGORY_ICON, CATEGORY_BLOBS, CATEGORY_DONE } from '@/lib/categories'
@@ -54,13 +52,20 @@ function CopyBtn({ url, size = 'md' }: { url: string; size?: 'sm' | 'md' }) {
   )
 }
 
+export interface RecommenderProfile {
+  username: string
+  display_name: string | null
+  avatar_url: string | null
+}
+
 // ── Main DashboardView ───────────────────────────────────────────
-export default function DashboardView({ profile, lists, library = [], earnedDates = {}, newBadges = [], shelfLimit = 2, referralCount = 0 }: {
+export default function DashboardView({ profile, lists, library = [], earnedDates = {}, newBadges = [], recommenders = {}, shelfLimit = 2, referralCount = 0 }: {
   profile: Profile
   lists: RecommendationList[]
   library?: LibraryItem[]
   earnedDates?: Record<string, string>
   newBadges?: string[]
+  recommenders?: Record<string, RecommenderProfile>
   shelfLimit?: number
   referralCount?: number
 }) {
@@ -79,20 +84,8 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
   const [showShare, setShowShare] = useState(false)
   const [showEdit, setShowEdit] = useState(false)
   const [origin, setOrigin] = useState('')
-  const [menuOpen, setMenuOpen] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => { setOrigin(window.location.origin) }, [])
-
-  // Close avatar dropdown on outside click
-  useEffect(() => {
-    if (!menuOpen) return
-    function onClick(e: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false)
-    }
-    document.addEventListener('mousedown', onClick)
-    return () => document.removeEventListener('mousedown', onClick)
-  }, [menuOpen])
 
   // Sync when server refreshes (e.g. after creating a new list)
   useEffect(() => {
@@ -210,13 +203,6 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
     const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]
     return top ? { name: top[0], count: top[1] } : null
   })()
-
-  async function handleLogout() {
-    const supabase = createClient()
-    try { await supabase.auth.signOut() } catch { /* offline */ }
-    router.push('/auth/login')
-    router.refresh()
-  }
 
   async function handleToggleRecsPublic(listId: string, next: boolean) {
     const supabase = createClient()
@@ -444,79 +430,28 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
         )
       })()}
 
-      {/* ── Pill navbar ── */}
-      <header className="sticky top-0 z-50 flex justify-center pt-4 pb-2 px-4">
-        <nav className="frost flex items-center gap-1 px-2 py-1.5 rounded-full shadow-xl shadow-black/30">
-          <Link href="/" className="flex items-center gap-2 px-3 py-1.5 mr-1">
-            <span className="w-6 h-6 rounded-md flex items-center justify-center text-white text-xs font-black bg-brand">R</span>
-            <span className="text-sm font-bold tracking-tight text-white hidden sm:inline">Recommendly</span>
-            <BetaBadge />
-          </Link>
-          <div className="w-px h-4 bg-white/10" />
-          <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-white/12 text-white">
-            <LayoutDashboard className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Dashboard</span>
-          </span>
-          {/* Avatar + dropdown */}
-          <div className="relative ml-1" ref={menuRef}>
-            <button
-              data-tour="account"
-              onClick={() => setMenuOpen(o => !o)}
-              className="flex items-center gap-1 pl-1 pr-1.5 py-1 rounded-full hover:bg-white/8 transition-all"
-            >
-              <div className="w-7 h-7 rounded-full overflow-hidden bg-white/10 border border-white/20 flex-shrink-0">
-                <Avatar src={profile.avatar_url} seed={profile.username} size={28} />
-              </div>
-              <ChevronDown className={cn('w-3 h-3 text-slate-400 transition-transform', menuOpen && 'rotate-180')} />
-            </button>
-
-            {menuOpen && (
-              <div className="frost-strong absolute right-0 top-full mt-2 w-52 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden animate-pop-in">
-                <div className="px-4 py-3 border-b border-white/8">
-                  <p className="text-sm font-semibold text-white truncate">{profile.display_name || profile.username}</p>
-                  <p className="text-xs text-slate-500 truncate">@{profile.username}</p>
-                </div>
-                <div className="p-1.5 flex flex-col">
-                  <Link
-                    href={`/u/${profile.username}`}
-                    target="_blank"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-white/8 transition-all"
-                  >
-                    <User className="w-4 h-4" /> My profile
-                  </Link>
-                  <Link
-                    href="/dashboard/settings"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-white/8 transition-all"
-                  >
-                    <Settings className="w-4 h-4" /> Settings
-                  </Link>
-                  <button
-                    onClick={handleLogout}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-slate-300 hover:text-red-400 hover:bg-red-500/10 transition-all text-left"
-                  >
-                    <LogOut className="w-4 h-4" /> Sign out
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </nav>
-      </header>
+      <SiteNav initialProfile={profile} />
 
       <main className="relative z-10 flex-1 max-w-6xl mx-auto w-full px-4 py-6 flex flex-col gap-6">
 
-        {/* ── Greeting + stats ── */}
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+        {/* ── Header card — greeting, your link, quick actions ── */}
+        <div className="frost-strong rounded-3xl p-5 sm:p-6 shadow-xl shadow-black/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="font-black tracking-tight text-white leading-tight"
+              style={{ fontSize: 'clamp(1.6rem, 4vw, 2.25rem)' }}>
               Hey, <span className="text-brand">{profile.display_name || profile.username}</span> 👋
             </h1>
-            <p className="text-slate-400 text-sm mt-1">
+            <p className="text-slate-300 text-sm mt-1.5">
               {totalAll === 0
-                ? 'No recommendations yet — share a link!'
-                : <>{totalAll} recommendation{totalAll !== 1 ? 's' : ''}{totalNew > 0 && <span className="text-blue-400 ml-1">· {totalNew} new</span>}</>
+                ? 'No recommendations yet — share a link to get your first!'
+                : <>
+                    <strong className="text-white font-bold">{totalAll}</strong> recommendation{totalAll !== 1 ? 's' : ''}
+                    {totalNew > 0 && (
+                      <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[11px] font-bold">
+                        {totalNew} new
+                      </span>
+                    )}
+                  </>
               }
             </p>
             {/* Direct, visible route to your public profile — no digging in the menu */}
@@ -524,7 +459,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
               href={`/u/${profile.username}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="frost inline-flex items-center gap-1.5 mt-2.5 h-7 pl-2.5 pr-3 rounded-full text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition-all hover:-translate-y-0.5"
+              className="inline-flex items-center gap-1.5 mt-3 h-8 pl-2.5 pr-3 rounded-xl border border-white/10 bg-white/5 text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition-all hover:-translate-y-0.5"
             >
               <User className="w-3.5 h-3.5 text-blue-400" />
               <span className="text-slate-500">rcmndly.com/u/</span><span className="text-white">{profile.username}</span>
@@ -576,10 +511,10 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
             <button
               onClick={() => setSelectedId('library')}
               className={cn(
-                'flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all flex-shrink-0 border',
+                'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold whitespace-nowrap transition-all flex-shrink-0 border-2 hover:-translate-y-0.5',
                 selectedId === 'library'
-                  ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
-                  : 'frost text-slate-400 hover:bg-white/10 hover:text-white border-transparent'
+                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/40 shadow-lg shadow-amber-900/20'
+                  : 'bg-white/[0.06] text-slate-400 border-white/12 hover:bg-white/10 hover:text-white hover:border-white/25'
               )}
             >
               <BookMarked className="w-3.5 h-3.5" />
@@ -600,10 +535,10 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                   key={list.id}
                   onClick={() => setSelectedId(list.id)}
                   className={cn(
-                    'flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all flex-shrink-0 border',
+                    'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold whitespace-nowrap transition-all flex-shrink-0 border-2 hover:-translate-y-0.5',
                     isActive
-                      ? `${c.bgColor} ${c.textColor} ${c.borderColor}`
-                      : 'frost text-slate-400 hover:bg-white/10 hover:text-white border-transparent'
+                      ? `${c.bgColor} ${c.textColor} ${c.borderColor} shadow-lg shadow-black/30`
+                      : 'bg-white/[0.06] text-slate-400 border-white/12 hover:bg-white/10 hover:text-white hover:border-white/25'
                   )}
                 >
                   <TabIcon className="w-3.5 h-3.5" />
@@ -636,10 +571,10 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="font-bold text-white">{selectedList.title}</h2>
+                  <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">{selectedList.title}</h2>
                   <span className={cn('text-xs font-semibold px-2 py-0.5 rounded-full', cfg?.bgColor, cfg?.textColor)}>{cfg?.label}</span>
                 </div>
-                {selectedList.description && <p className="text-slate-500 text-xs mt-0.5">{selectedList.description}</p>}
+                {selectedList.description && <p className="text-slate-400 text-sm mt-1">{selectedList.description}</p>}
               </div>
               <div data-tour="share" className="flex items-center gap-2 flex-shrink-0">
                 <button
@@ -928,7 +863,13 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
               <div className="flex flex-col gap-6">
                 {newRecs.length > 0 && (
                   <div>
-                    <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">New · {groupRecs(newRecs).length}</p>
+                    <div className="flex items-center gap-2.5 mb-3.5">
+                      <span className="w-1.5 h-5 rounded-full bg-brand" />
+                      <h3 className="text-base font-black text-white tracking-tight">New</h3>
+                      <span className="px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[11px] font-black">
+                        {groupRecs(newRecs).length}
+                      </span>
+                    </div>
                     <div className={cn(
                       viewMode === 'cards'   && 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4',
                       viewMode === 'list'    && 'flex flex-col gap-2',
@@ -947,27 +888,36 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                           selectMode,
                           groupCount: g.all.length,
                         }
-                        if (viewMode === 'list')    return <RecRow key={g.primary.id} {...common} country={profile.country ?? 'US'} />
+                        if (viewMode === 'list')    return <RecRow key={g.primary.id} {...common} recommenders={recommenders} />
                         if (viewMode === 'posters') return <PosterTile key={g.primary.id} {...common} />
-                        return <RecCard key={g.primary.id} {...common} country={profile.country ?? 'US'} groupNotes={notes} />
+                        return <RecCard key={g.primary.id} {...common} groupNotes={notes} recommenders={recommenders} />
                       })}
                     </div>
                   </div>
                 )}
                 {newRecs.length === 0 && (doneRecs.length > 0 || archivedRecs.length > 0) && (
-                  <div className="flex flex-col items-center py-8 gap-2">
-                    <Check className="w-8 h-8 text-green-400/40" />
-                    <p className="text-slate-600 text-sm">All caught up!</p>
+                  <div className="flex flex-col items-center py-10 gap-2.5">
+                    <span className="w-14 h-14 rounded-2xl bg-green-500/10 border border-green-500/25 flex items-center justify-center">
+                      <Check className="w-7 h-7 text-green-400" />
+                    </span>
+                    <p className="text-white font-bold">All caught up!</p>
+                    <p className="text-slate-500 text-sm">Nothing new waiting for you.</p>
                   </div>
                 )}
 
                 {/* ── Done — marked watched/read/played ── */}
                 {doneRecs.length > 0 && (
                   <div>
-                    <p className="flex items-center gap-2 text-xs font-bold text-green-500/70 uppercase tracking-widest mb-3">
-                      <Check className="w-3.5 h-3.5" />
-                      {CATEGORY_DONE[selectedList.category].done} · {groupRecs(doneRecs).length}
-                    </p>
+                    <div className="flex items-center gap-2.5 mb-3.5">
+                      <span className="w-1.5 h-5 rounded-full bg-green-500" />
+                      <h3 className="flex items-center gap-1.5 text-base font-black text-white tracking-tight">
+                        <Check className="w-4 h-4 text-green-400" />
+                        {CATEGORY_DONE[selectedList.category].done}
+                      </h3>
+                      <span className="px-2 py-0.5 rounded-full bg-green-500/15 border border-green-500/30 text-green-300 text-[11px] font-black">
+                        {groupRecs(doneRecs).length}
+                      </span>
+                    </div>
                     <div className={cn(
                       viewMode === 'cards'   && 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4',
                       viewMode === 'list'    && 'flex flex-col gap-2',
@@ -986,9 +936,9 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                           selectMode,
                           groupCount: g.all.length,
                         }
-                        if (viewMode === 'list')    return <RecRow key={g.primary.id} {...common} country={profile.country ?? 'US'} />
+                        if (viewMode === 'list')    return <RecRow key={g.primary.id} {...common} recommenders={recommenders} />
                         if (viewMode === 'posters') return <PosterTile key={g.primary.id} {...common} />
-                        return <RecCard key={g.primary.id} {...common} country={profile.country ?? 'US'} groupNotes={notes} />
+                        return <RecCard key={g.primary.id} {...common} groupNotes={notes} recommenders={recommenders} />
                       })}
                     </div>
                   </div>
@@ -996,10 +946,16 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 {archivedRecs.length > 0 && (
                   <div>
                     <button onClick={() => setArchiveOpen(o => !o)}
-                      className="flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-400 uppercase tracking-widest mb-3 transition-colors">
-                      <ArchiveRestore className="w-3.5 h-3.5" />
-                      Archive · {groupRecs(archivedRecs).length}
-                      <ChevronDown className={cn('w-3.5 h-3.5 transition-transform', archiveOpen && 'rotate-180')} />
+                      className="flex items-center gap-2.5 mb-3.5 group/arch transition-colors">
+                      <span className="w-1.5 h-5 rounded-full bg-slate-700" />
+                      <h3 className="flex items-center gap-1.5 text-base font-black text-slate-400 group-hover/arch:text-white tracking-tight transition-colors">
+                        <ArchiveRestore className="w-4 h-4" />
+                        Archive
+                      </h3>
+                      <span className="px-2 py-0.5 rounded-full bg-white/8 border border-white/10 text-slate-400 text-[11px] font-black">
+                        {groupRecs(archivedRecs).length}
+                      </span>
+                      <ChevronDown className={cn('w-4 h-4 text-slate-500 transition-transform', archiveOpen && 'rotate-180')} />
                     </button>
                     {archiveOpen && (
                       <div className={cn('opacity-70',
@@ -1020,9 +976,9 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                           selectMode,
                           groupCount: g.all.length,
                         }
-                        if (viewMode === 'list')    return <RecRow key={g.primary.id} {...common} country={profile.country ?? 'US'} />
+                        if (viewMode === 'list')    return <RecRow key={g.primary.id} {...common} recommenders={recommenders} />
                         if (viewMode === 'posters') return <PosterTile key={g.primary.id} {...common} />
-                        return <RecCard key={g.primary.id} {...common} country={profile.country ?? 'US'} groupNotes={notes} />
+                        return <RecCard key={g.primary.id} {...common} groupNotes={notes} recommenders={recommenders} />
                       })}
                       </div>
                     )}

@@ -186,31 +186,39 @@ body > * { position: relative; z-index: 2; }
   -webkit-text-fill-color: transparent;
 }
 
-.frost {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-}
-.frost-strong {
-  background: rgba(10, 16, 48, 0.55);
-  backdrop-filter: blur(32px) saturate(180%);
-  -webkit-backdrop-filter: blur(32px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+/* In @layer components so Tailwind utilities can override them. Unlayered
+   rules beat every layered one, so a bare `.frost` silently won over
+   `border-*` / `hover:bg-*` written on the same element — the utility looked
+   applied in the markup but never rendered. */
+@layer components {
+  .frost {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+  }
+  .frost-strong {
+    background: rgba(10, 16, 48, 0.55);
+    backdrop-filter: blur(32px) saturate(180%);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
 }
 
 /* Mobile: heavy backdrop-blur is GPU-expensive. Lighten it and make the
    frost backgrounds more opaque so readability holds without big blur. */
 @media (max-width: 768px) {
-  .frost {
-    background: rgba(20, 26, 56, 0.75);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-  }
-  .frost-strong {
-    background: rgba(10, 16, 48, 0.88);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+  @layer components {
+    .frost {
+      background: rgba(20, 26, 56, 0.75);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .frost-strong {
+      background: rgba(10, 16, 48, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
   }
 
   /* Cap the giant background-blob blurs (blur-[120px]–[200px]) — these are the

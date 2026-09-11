@@ -94,6 +94,13 @@ export default function PrivacyPage() {
         immediately</strong> — there is no retention period or backup restoration of deleted
         accounts on our side.
       </p>
+      <p>
+        <strong>Inactive accounts</strong> are subject to the same deletion: if you do not sign
+        in for <strong>2 years</strong>, your account and all data listed above are deleted
+        automatically and permanently. This is our data-retention limit under the storage
+        limitation principle (Art. 5(1)(e) GDPR) — we do not keep personal data of users who
+        no longer use the Service.
+      </p>
 
       <h2>8. Your rights</h2>
       <p>Under the GDPR you have the right to:</p>

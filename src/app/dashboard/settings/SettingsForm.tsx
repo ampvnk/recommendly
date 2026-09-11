@@ -4,7 +4,8 @@ import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   User, Mail, Lock, Image as ImageIcon, Link as LinkIcon,
-  AtSign, Globe, GitFork, Check, AlertCircle, Camera, Loader2, Trash2, ShieldAlert, Sparkles
+  AtSign, Globe, GitFork, Check, AlertCircle, Camera, Loader2, Trash2, ShieldAlert, Sparkles,
+  BellRing, BellOff,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { Profile, SocialLinks, Favorites } from '@/types'
@@ -22,13 +23,14 @@ import { cn, safeHttpUrl } from '@/lib/utils'
 
 type Toast = { type: 'success' | 'error'; message: string }
 
-type TabKey = 'profile' | 'photo' | 'taste' | 'social' | 'email' | 'password' | 'danger'
+type TabKey = 'profile' | 'photo' | 'taste' | 'social' | 'notifications' | 'email' | 'password' | 'danger'
 
 const TABS: { key: TabKey; label: string; icon: React.ElementType; accent: string; desc: string }[] = [
   { key: 'profile',  label: 'Personal info',   icon: User,      accent: '#818cf8', desc: 'Name, username, country, bio' },
   { key: 'photo',    label: 'Profile photo',   icon: Camera,    accent: '#60a5fa', desc: 'Upload or remove your photo' },
   { key: 'taste',    label: 'Taste',           icon: Sparkles,  accent: '#22c55e', desc: 'Genres & favorites on your profile' },
   { key: 'social',   label: 'Social links',    icon: LinkIcon,  accent: '#a78bfa', desc: 'X, Instagram, GitHub, website' },
+  { key: 'notifications', label: 'Notifications', icon: BellRing, accent: '#2dd4bf', desc: 'Daily digest of new recommendations' },
   { key: 'email',    label: 'Email',           icon: Mail,      accent: '#f59e0b', desc: 'Change your email address' },
   { key: 'password', label: 'Password',        icon: Lock,      accent: '#f87171', desc: 'Change your password' },
   { key: 'danger',   label: 'Delete account',  icon: ShieldAlert, accent: '#ef4444', desc: 'Permanently remove everything' },
@@ -112,10 +114,29 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
   const [avatarToast, setAvatarToast] = useState<Toast | null>(null)
   const [emailToast, setEmailToast] = useState<Toast | null>(null)
   const [passwordToast, setPasswordToast] = useState<Toast | null>(null)
+  const [digestToast, setDigestToast] = useState<Toast | null>(null)
+
+  // Daily digest opt-in/out (migration 020)
+  const [digest, setDigest] = useState(profile.email_digest ?? true)
+  const [digestSaving, setDigestSaving] = useState(false)
 
   function showToast(set: (t: Toast | null) => void, toast: Toast) {
     set(toast)
     setTimeout(() => set(null), 4000)
+  }
+
+  async function toggleDigest() {
+    const next = !digest
+    setDigestSaving(true)
+    const supabase = createClient()
+    const { error } = await supabase.from('profiles').update({ email_digest: next }).eq('id', profile.id)
+    setDigestSaving(false)
+    if (error) {
+      showToast(setDigestToast, { type: 'error', message: 'Could not save — try again.' })
+    } else {
+      setDigest(next)
+      showToast(setDigestToast, { type: 'success', message: next ? 'Daily digest is on.' : 'Daily digest turned off.' })
+    }
   }
 
   // ── Avatar upload ──────────────────────────────────────────────
@@ -575,6 +596,37 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
           ))}
           <p className="text-xs text-slate-600 mt-1">Social links will appear on your public profile.</p>
         </div>
+      </Section>
+      )}
+
+      {/* ── Notifications ── */}
+      {activeTab === 'notifications' && (
+      <Section title="Notifications" icon={BellRing} accent="#2dd4bf">
+        <button
+          type="button"
+          onClick={toggleDigest}
+          disabled={digestSaving}
+          className={cn(
+            'w-full flex items-start gap-3 p-4 rounded-2xl border text-left transition-all disabled:opacity-60',
+            digest
+              ? 'bg-teal-500/8 border-teal-500/25'
+              : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06]'
+          )}
+        >
+          {digest
+            ? <BellRing className="w-4 h-4 text-teal-400 flex-shrink-0 mt-0.5" />
+            : <BellOff className="w-4 h-4 text-slate-500 flex-shrink-0 mt-0.5" />}
+          <span className="min-w-0">
+            <span className={cn('block text-sm font-semibold', digest ? 'text-teal-300' : 'text-slate-300')}>
+              Daily recommendation digest {digest ? '— on' : '— off'}
+            </span>
+            <span className="block text-xs text-slate-500 leading-relaxed mt-0.5">
+              One email around 16:00 on days when friends sent you something new —
+              a single rec in full, busier days summarized. Never sent on quiet days.
+            </span>
+          </span>
+        </button>
+        {digestToast && <ToastMsg toast={digestToast} />}
       </Section>
       )}
 

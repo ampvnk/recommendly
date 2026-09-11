@@ -44,7 +44,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${outfit.variable} h-full antialiased`}>
+    // The inline script below stamps a `js` class onto <html> before React
+    // hydrates, so the server HTML and the live DOM differ by design.
+    // suppressHydrationWarning applies to this element's own attributes only —
+    // real mismatches inside the tree are still reported.
+    <html lang="en" className={`${outfit.variable} h-full antialiased`} suppressHydrationWarning>
       <body className={`min-h-full ${outfit.className}`}>
         {/* Progressive enhancement flag: scroll-reveal CSS only hides content
             when JS actually runs — if a bundle ever fails, everything stays visible. */}

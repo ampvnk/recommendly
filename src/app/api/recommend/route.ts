@@ -27,8 +27,6 @@ function sanitizeMetadata(input: unknown): ItemMetadata | null {
   if (str(m.artist)) out.artist = str(m.artist, 200)
   if (typeof m.tmdb_id === 'number' && Number.isFinite(m.tmdb_id)) out.tmdb_id = m.tmdb_id
   if (Array.isArray(m.genres)) out.genres = m.genres.filter(g => typeof g === 'string').slice(0, 5) as string[]
-  // `providers` are only ever populated later from our own /api/providers call,
-  // never trusted from the submitter — drop anything sent here.
   return Object.keys(out).length > 0 ? out : null
 }
 
@@ -74,14 +72,33 @@ export async function POST(request: NextRequest) {
   }
 
   const supabase = await createClient()
-  const { error } = await supabase.from('recommendations').insert({
+
+  // Identity comes from the session, never from the request body — that's what
+  // makes the link on the owner's dashboard trustworthy. Anonymous submitters
+  // simply get null (RLS enforces the same rule at the DB level).
+  const { data: { user } } = await supabase.auth.getUser()
+
+  const row = {
     list_id: body.list_id,
     item_title: title,
     item_metadata: sanitizeMetadata(body.item_metadata),
     recommender_name: body.recommender_name?.trim().slice(0, 80) || null,
     recommender_note: body.recommender_note?.trim().slice(0, 500) || null,
     status: 'new',
+  }
+
+  let { error } = await supabase.from('recommendations').insert({
+    ...row,
+    recommender_id: user?.id ?? null,
   })
+
+  // Migration 022 not applied yet → save it the old way rather than losing
+  // someone's recommendation over a missing column. PostgREST reports an
+  // unknown column as PGRST204 (schema cache), Postgres itself as 42703.
+  if (error?.code === 'PGRST204' || error?.code === '42703') {
+    const retry = await supabase.from('recommendations').insert(row)
+    error = retry.error
+  }
 
   if (error) {
     return NextResponse.json({ error: 'Could not save recommendation' }, { status: 400 })

@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
-import Navbar from '@/components/dashboard/Navbar'
+import SiteNav from '@/components/SiteNav'
 import SettingsForm from './SettingsForm'
 
 export const metadata: Metadata = { robots: { index: false, follow: false } }
@@ -31,7 +31,7 @@ export default async function SettingsPage() {
           style={{ background: 'rgba(29,78,216,0.16)' }} />
       </div>
 
-      <Navbar profile={profile} />
+      <SiteNav initialProfile={profile} />
       <main className="relative z-10 max-w-5xl mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-2xl font-black tracking-tight text-white">Settings</h1>

@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import type { RecommendationList, Profile, LibraryItem } from '@/types'
 import { computeBadgeStats, earnedIds } from '@/lib/badges'
-import DashboardView from '@/components/dashboard/DashboardView'
+import DashboardView, { type RecommenderProfile } from '@/components/dashboard/DashboardView'
 
 export const metadata: Metadata = { robots: { index: false, follow: false } }
 
@@ -23,7 +23,7 @@ export default async function DashboardPage() {
   // show_on_profile needs migration 018 — fall back to the legacy column set until it runs
   let { data: lists } = await supabase
     .from('recommendation_lists')
-    .select('id, user_id, category, title, description, token, is_public, recs_public, show_on_profile, created_at, recommendations(id, list_id, recommender_name, recommender_note, item_title, item_metadata, status, rating, user_note, created_at)')
+    .select('id, user_id, category, title, description, token, is_public, recs_public, show_on_profile, created_at, recommendations(id, list_id, recommender_name, recommender_note, recommender_id, item_title, item_metadata, status, rating, user_note, created_at)')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
     .order('created_at', { referencedTable: 'recommendations', ascending: false })
@@ -41,6 +41,25 @@ export default async function DashboardPage() {
 
   const typedProfile = profile as Profile
   const typedLists = (lists ?? []) as RecommendationList[]
+
+  // Verified recommenders — map account ids to public profiles so cards can
+  // show a real avatar + link instead of a typed-in name. Degrades to an empty
+  // map until migration 022 has run.
+  const recommenderIds = [...new Set(
+    typedLists.flatMap(l => (l.recommendations ?? []).map(r => r.recommender_id).filter(Boolean))
+  )] as string[]
+  let recommenders: Record<string, RecommenderProfile> = {}
+  if (recommenderIds.length > 0) {
+    const { data: people } = await supabase
+      .from('public_profiles')
+      .select('id, username, display_name, avatar_url')
+      .in('id', recommenderIds)
+    if (people) {
+      recommenders = Object.fromEntries(
+        (people as (RecommenderProfile & { id: string })[]).map(pp => [pp.id, pp])
+      )
+    }
+  }
 
   // Shelf allowance (base 2 + referrals). Degrades to base 2 if migration 017
   // hasn't run yet.
@@ -92,6 +111,7 @@ export default async function DashboardPage() {
       library={(libraryRows ?? []) as LibraryItem[]}
       earnedDates={earnedDates}
       newBadges={newBadges}
+      recommenders={recommenders}
       shelfLimit={shelfLimit}
       referralCount={referralCount}
     />

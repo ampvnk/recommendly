@@ -5,7 +5,6 @@ import Image from 'next/image'
 import { AtSign, GitFork, Globe, ArrowRight, Inbox, Heart } from 'lucide-react'
 import Avatar from '@/components/ui/Avatar'
 import XIcon from '@/components/ui/XIcon'
-import BetaBadge from '@/components/ui/BetaBadge'
 import MiniFooter from '@/components/MiniFooter'
 import { createClient } from '@/lib/supabase/server'
 import type { RecommendationList, Recommendation, Profile, Category } from '@/types'
@@ -14,6 +13,7 @@ import { safeHttpUrl } from '@/lib/utils'
 import { BADGES } from '@/lib/badges'
 import { groupRecs } from '@/lib/recommendations'
 import ProfileBadges from './ProfileBadges'
+import SiteNav from '@/components/SiteNav'
 
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
   const { username } = await params
@@ -42,9 +42,12 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
   }
 }
 
-function Eyebrow({ children }: { children: React.ReactNode }) {
+function SectionHead({ children, hint }: { children: React.ReactNode; hint?: string }) {
   return (
-    <p className="text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-3">{children}</p>
+    <div className="flex items-baseline justify-between gap-3 mb-4">
+      <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">{children}</h2>
+      {hint && <span className="hidden sm:block text-xs font-semibold text-slate-500 flex-shrink-0">{hint}</span>}
+    </div>
   )
 }
 
@@ -139,6 +142,8 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     .filter(x => x.list.recs_public && x.groups.length > 0)
     .map(x => ({ ...x, groups: [...x.groups].sort((a, b) => (b.primary.rating ?? 0) - (a.primary.rating ?? 0)).slice(0, 12) }))
 
+  const publicPicks = showcaseLists.reduce((n, x) => n + x.groups.length, 0)
+
   return (
     <div className="relative min-h-screen">
       {/* Background blobs */}
@@ -149,71 +154,95 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           style={{ background: 'rgba(124,58,237,0.13)' }} />
       </div>
 
-      <header className="sticky top-0 z-20 flex justify-center pt-4 px-4">
-        <nav className="frost flex items-center gap-2 px-4 py-2 rounded-full shadow-xl shadow-black/30">
-          <Link href="/" className="flex items-center gap-2 group">
-            <span className="w-5 h-5 rounded-md flex items-center justify-center text-white text-[10px] font-black transition-transform group-hover:scale-110 group-hover:-rotate-6 bg-brand">R</span>
-            <span className="text-xs font-bold tracking-tight text-white">Recommendly</span>
-            <BetaBadge />
-          </Link>
-        </nav>
-      </header>
+      <SiteNav />
 
-      <main className="relative z-10 max-w-xl mx-auto px-4 py-10">
+      <main className="relative z-10 max-w-4xl mx-auto px-4 py-8 sm:py-10">
 
-        {/* ══ Profile — centered, calm ══ */}
-        <section className="flex flex-col items-center text-center mb-12">
-          <div className="p-[3px] rounded-full bg-brand shadow-[0_10px_40px_rgba(59,130,246,0.35)] mb-4">
-            <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-[#04071a]">
-              <Avatar src={typedProfile.avatar_url} seed={typedProfile.username} size={96} />
+        {/* ══ Profile hero — photo, name, bio, at-a-glance numbers ══ */}
+        <section className="frost-strong rounded-3xl p-6 sm:p-8 mb-8 shadow-2xl shadow-black/40">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-7 text-center sm:text-left">
+            <div className="relative flex-shrink-0">
+              <div aria-hidden className="absolute -inset-3 rounded-full blur-2xl bg-brand opacity-30" />
+              <div className="relative p-[3px] rounded-full bg-brand shadow-[0_10px_40px_rgba(59,130,246,0.4)]">
+                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-[#04071a]">
+                  <Avatar src={typedProfile.avatar_url} seed={typedProfile.username} size={112} />
+                </div>
+              </div>
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <h1 className="font-black tracking-tight text-white leading-tight"
+                style={{ fontSize: 'clamp(1.75rem, 5vw, 2.5rem)' }}>
+                {displayName}
+              </h1>
+              <p className="text-slate-500 text-sm font-medium mt-0.5">@{typedProfile.username}</p>
+              {typedProfile.bio && (
+                <p className="text-slate-300 text-sm sm:text-[15px] mt-3 leading-relaxed">{typedProfile.bio}</p>
+              )}
+
+              {/* Numbers — makes the profile feel alive */}
+              <div className="flex items-center justify-center sm:justify-start gap-5 mt-4">
+                {[
+                  { n: typedLists.length, label: typedLists.length === 1 ? 'list' : 'lists' },
+                  ...(publicPicks > 0 ? [{ n: publicPicks, label: publicPicks === 1 ? 'pick' : 'picks' }] : []),
+                  ...(earnedBadges.length > 0 ? [{ n: earnedBadges.length, label: 'badges' }] : []),
+                ].map(s => (
+                  <div key={s.label} className="text-center sm:text-left">
+                    <p className="text-xl font-black text-white leading-none">{s.n}</p>
+                    <p className="text-[10px] uppercase tracking-widest font-bold text-slate-500 mt-1">{s.label}</p>
+                  </div>
+                ))}
+              </div>
+
+              {socialLinks.length > 0 && (
+                <div className="flex items-center justify-center sm:justify-start gap-2 mt-4">
+                  {socialLinks.map(({ key, icon: Icon, href, label }) => (
+                    <a key={key} href={href!} target="_blank" rel="noopener noreferrer" title={label}
+                      className="w-9 h-9 rounded-xl bg-white/6 hover:bg-white/12 flex items-center justify-center text-slate-400 hover:text-white transition-all border border-white/10 hover:-translate-y-0.5">
+                      <Icon className="w-4 h-4" />
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">{displayName}</h1>
-          <p className="text-slate-500 text-sm mt-0.5">@{typedProfile.username}</p>
-          {typedProfile.bio && (
-            <p className="text-slate-300 text-sm mt-3 leading-relaxed max-w-sm">{typedProfile.bio}</p>
-          )}
-          {socialLinks.length > 0 && (
-            <div className="flex items-center gap-2 mt-4">
-              {socialLinks.map(({ key, icon: Icon, href, label }) => (
-                <a key={key} href={href!} target="_blank" rel="noopener noreferrer" title={label}
-                  className="w-8 h-8 rounded-full bg-white/6 hover:bg-white/12 flex items-center justify-center text-slate-400 hover:text-white transition-all border border-white/10 hover:-translate-y-0.5">
-                  <Icon className="w-3.5 h-3.5" />
-                </a>
-              ))}
-            </div>
-          )}
         </section>
 
-        {/* ══ The reason you're here — recommend something ══ */}
-        <section className="mb-12">
-          <Eyebrow>Recommend {displayName} something</Eyebrow>
+        {/* ══ The reason you're here — the big CTA ══ */}
+        <section className="mb-10">
+          <SectionHead hint={typedLists.length > 0 ? 'no account needed · 20 seconds' : undefined}>
+            Recommend {displayName} something
+          </SectionHead>
           {typedLists.length === 0 ? (
-            <div className="frost rounded-2xl py-12 flex flex-col items-center gap-3">
-              <Inbox className="w-7 h-7 text-slate-600" />
+            <div className="frost rounded-2xl py-14 flex flex-col items-center gap-3">
+              <Inbox className="w-8 h-8 text-slate-600" />
               <p className="text-slate-500 text-sm">No lists yet — check back soon</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {typedLists.map(list => {
                 const m = CATEGORY_META[list.category]
                 const count = (list.recommendations ?? []).length
                 return (
                   <Link key={list.id} href={`/r/${list.token}`}
-                    className="group frost-strong rounded-2xl p-4 flex flex-col gap-2.5 transition-all hover:-translate-y-1 hover:bg-white/8 border border-white/10">
-                    <span className="w-10 h-10 rounded-xl flex items-center justify-center border transition-transform group-hover:scale-110"
-                      style={{ background: `${m.accent}14`, borderColor: `${m.accent}35` }}>
-                      <m.Icon className="w-5 h-5" style={{ color: m.accent }} />
+                    className="group relative frost-strong rounded-2xl p-5 flex flex-col gap-3 transition-all hover:-translate-y-1 border-2 overflow-hidden"
+                    style={{ borderColor: `${m.accent}30` }}>
+                    {/* accent wash that lights up on hover */}
+                    <span aria-hidden className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                      style={{ background: `linear-gradient(150deg, ${m.accent}18, transparent 70%)` }} />
+                    <span className="relative w-12 h-12 rounded-2xl flex items-center justify-center border transition-transform group-hover:scale-110"
+                      style={{ background: `${m.accent}18`, borderColor: `${m.accent}40` }}>
+                      <m.Icon className="w-6 h-6" style={{ color: m.accent }} />
                     </span>
-                    <div className="min-w-0">
-                      <p className="font-bold text-white text-sm leading-snug line-clamp-1">{list.title}</p>
-                      <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
-                        {list.description || `${m.label} · 20 seconds`}
+                    <div className="relative min-w-0">
+                      <p className="font-black text-white text-base leading-snug line-clamp-1">{list.title}</p>
+                      <p className="text-xs text-slate-400 line-clamp-2 mt-1 leading-relaxed">
+                        {list.description || `Send ${displayName} a ${m.label.toLowerCase().replace(/s$/, '')} tip`}
                       </p>
                     </div>
-                    <div className="flex items-center justify-between mt-auto pt-1">
-                      <span className="text-[10px] font-bold text-slate-500">
-                        {count > 0 ? `${count} rec${count !== 1 ? 's' : ''}` : 'be first'}
+                    <div className="relative flex items-center justify-between mt-auto pt-1">
+                      <span className="text-[11px] font-bold" style={{ color: m.accent }}>
+                        {count > 0 ? `${count} rec${count !== 1 ? 's' : ''}` : 'Add yours'}
                       </span>
                       <ArrowRight className="w-4 h-4 transition-all group-hover:translate-x-1" style={{ color: m.accent }} />
                     </div>
@@ -224,33 +253,33 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           )}
         </section>
 
-        {/* ══ Taste — one light card ══ */}
+        {/* ══ Taste ══ */}
         {(tasteChips.length > 0 || tasteLines.length > 0) && (
-          <section className="mb-12">
-            <Eyebrow>Taste</Eyebrow>
-            <div className="frost rounded-2xl p-4 flex flex-col gap-3">
+          <section className="mb-10">
+            <SectionHead>Taste</SectionHead>
+            <div className="frost rounded-2xl p-5 flex flex-col gap-4">
               {tasteChips.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {tasteChips.map((c, i) => {
                     const m = CATEGORY_META[c.cat]
                     return (
                       <span key={`${c.label}-${i}`}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold"
-                        style={{ background: `${m.accent}0d`, borderColor: `${m.accent}30`, color: m.accent }}>
-                        <m.Icon className="w-3 h-3" />{c.label}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold"
+                        style={{ background: `${m.accent}12`, borderColor: `${m.accent}35`, color: m.accent }}>
+                        <m.Icon className="w-3.5 h-3.5" />{c.label}
                       </span>
                     )
                   })}
                 </div>
               )}
               {tasteLines.length > 0 && (
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500">
-                  <span className="font-semibold">Loves:</span>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm border-t border-white/8 pt-4">
+                  <span className="text-xs font-bold uppercase tracking-widest text-slate-500">Loves</span>
                   {tasteLines.map((l, i) => {
                     const m = CATEGORY_META[l.cat]
                     return (
-                      <span key={i} className="inline-flex items-center gap-1.5 text-slate-300">
-                        <m.Icon className="w-3 h-3" style={{ color: m.accent }} />{l.text}
+                      <span key={i} className="inline-flex items-center gap-1.5 text-slate-200 font-medium">
+                        <m.Icon className="w-3.5 h-3.5" style={{ color: m.accent }} />{l.text}
                       </span>
                     )
                   })}
@@ -260,46 +289,51 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           </section>
         )}
 
-        {/* ══ Public inbox — what people already recommended ══ */}
+        {/* ══ Public inbox — bigger posters, easier to scan ══ */}
         {showcaseLists.length > 0 && (
-          <section className="mb-12">
-            <Eyebrow>In {displayName}&rsquo;s inbox</Eyebrow>
-            <div className="flex flex-col gap-6">
+          <section className="mb-10">
+            <SectionHead hint="what friends already sent">In {displayName}&rsquo;s inbox</SectionHead>
+            <div className="flex flex-col gap-7">
               {showcaseLists.map(({ list, groups }) => {
                 const m = CATEGORY_META[list.category]
                 return (
                   <div key={list.id}>
-                    <div className="flex items-center gap-2 mb-2.5">
-                      <m.Icon className="w-3.5 h-3.5" style={{ color: m.accent }} />
-                      <p className="text-xs font-bold text-slate-400">{list.title}</p>
-                      <span className="text-[10px] text-slate-600">· {groups.length}</span>
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0"
+                        style={{ background: `${m.accent}18` }}>
+                        <m.Icon className="w-3.5 h-3.5" style={{ color: m.accent }} />
+                      </span>
+                      <p className="text-sm font-bold text-white">{list.title}</p>
+                      <span className="text-xs text-slate-600">· {groups.length}</span>
                     </div>
-                    <div className="flex gap-2.5 overflow-x-auto pb-2 scrollbar-none">
+                    <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-none">
                       {groups.map(g => {
                         const meta = g.primary.item_metadata
                         const hasPoster = !!meta?.poster_url && list.category !== 'places'
                         return (
-                          <div key={g.primary.id} className="w-[76px] flex-shrink-0">
-                            <div className="relative w-[76px] h-[110px] rounded-lg overflow-hidden border border-white/10 bg-black/40">
+                          <div key={g.primary.id} className="w-[104px] flex-shrink-0 group/pick">
+                            <div className="relative w-[104px] h-[150px] rounded-xl overflow-hidden border border-white/10 bg-black/40 transition-transform group-hover/pick:-translate-y-1">
                               {hasPoster ? (
-                                <Image src={meta!.poster_url!} alt={g.primary.item_title} fill className="object-cover" sizes="76px" />
+                                <Image src={meta!.poster_url!} alt={g.primary.item_title} fill className="object-cover" sizes="104px" />
                               ) : (
-                                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 p-1.5 text-center"
-                                  style={{ background: `linear-gradient(160deg, ${m.accent}22, ${m.accent}05)` }}>
-                                  <m.Icon className="w-4 h-4" style={{ color: m.accent }} />
-                                  <p className="text-[8px] font-bold text-slate-300 leading-tight line-clamp-3">{g.primary.item_title}</p>
+                                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-2 text-center"
+                                  style={{ background: `linear-gradient(160deg, ${m.accent}28, ${m.accent}08)` }}>
+                                  <m.Icon className="w-5 h-5" style={{ color: m.accent }} />
+                                  <p className="text-[10px] font-bold text-slate-200 leading-tight line-clamp-3">{g.primary.item_title}</p>
                                 </div>
                               )}
                               {g.all.length > 1 && (
-                                <span className="absolute top-1 left-1 px-1 py-px rounded bg-amber-500/90 text-[8px] font-bold text-black">×{g.all.length}</span>
+                                <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-amber-500/95 text-[9px] font-black text-black">
+                                  ×{g.all.length}
+                                </span>
                               )}
                               {g.primary.rating ? (
-                                <span className="absolute bottom-1 right-1 flex items-center gap-0.5 px-1 py-px rounded bg-black/70 text-[9px] font-bold text-rose-400">
-                                  <Heart className="w-2 h-2" style={{ fill: '#fb7185' }} />{g.primary.rating}
+                                <span className="absolute bottom-1.5 right-1.5 flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-black/80 text-[10px] font-bold text-rose-400">
+                                  <Heart className="w-2.5 h-2.5" style={{ fill: '#fb7185' }} />{g.primary.rating}
                                 </span>
                               ) : null}
                             </div>
-                            <p className="text-[10px] text-slate-500 leading-tight mt-1 line-clamp-2">{g.primary.item_title}</p>
+                            <p className="text-[11px] text-slate-400 leading-tight mt-1.5 line-clamp-2">{g.primary.item_title}</p>
                           </div>
                         )
                       })}
@@ -311,25 +345,31 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           </section>
         )}
 
-        {/* ══ Badges — quiet icon row ══ */}
+        {/* ══ Badges ══ */}
         {earnedBadges.length > 0 && (
-          <section className="mb-12">
-            <Eyebrow>Badges · {earnedBadges.length}</Eyebrow>
+          <section className="mb-10">
+            <SectionHead hint={`${earnedBadges.length} earned`}>Badges</SectionHead>
             <ProfileBadges earnedIds={earnedBadges.map(b => b.id)} />
           </section>
         )}
 
-        {/* ══ Soft upsell + report ══ */}
-        <section className="text-center flex flex-col items-center gap-2.5">
-          <Link href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-300 transition-colors">
-            Want your own recommendation inbox?
-            <ArrowRight className="w-3 h-3" />
+        {/* ══ Upsell — an actual card, not grey fine print ══ */}
+        <section className="rounded-2xl px-6 py-7 text-center border border-white/10"
+          style={{ background: 'linear-gradient(120deg, rgba(37,99,235,0.16), rgba(124,58,237,0.16))' }}>
+          <p className="text-lg font-black text-white tracking-tight">Want your own inbox?</p>
+          <p className="text-sm text-slate-300/90 mt-1.5 max-w-sm mx-auto leading-relaxed">
+            Collect every tip your friends send you — behind one link that&rsquo;s yours.
+          </p>
+          <Link href="/auth/register"
+            className="inline-flex items-center gap-2 mt-5 px-6 py-3 rounded-xl text-white text-sm font-bold bg-brand transition-all hover:-translate-y-0.5 shadow-[0_12px_32px_rgba(59,130,246,0.4)]">
+            Get your link <ArrowRight className="w-4 h-4" />
           </Link>
-          <a href={`mailto:support@rcmndly.com?subject=${encodeURIComponent(`Report profile: @${typedProfile.username}`)}`}
-            className="text-[11px] text-slate-700 hover:text-slate-400 transition-colors">
-            Report this profile
-          </a>
+          <p className="mt-4">
+            <a href={`mailto:support@rcmndly.com?subject=${encodeURIComponent(`Report profile: @${typedProfile.username}`)}`}
+              className="text-[11px] text-slate-600 hover:text-slate-400 transition-colors">
+              Report this profile
+            </a>
+          </p>
         </section>
       </main>
       <MiniFooter />

@@ -86,6 +86,8 @@ export interface Profile {
   birth_date: string | null
   gender: Gender | null
   favorites: Favorites | null
+  /** daily new-recs digest email (default true; migration 020) */
+  email_digest?: boolean
   created_at: string
 }
 
@@ -109,6 +111,8 @@ export interface Recommendation {
   list_id: string
   recommender_name: string | null
   recommender_note: string | null
+  /** set when a signed-in user submitted it — verified link to their profile */
+  recommender_id?: string | null
   item_title: string
   item_metadata: ItemMetadata | null
   status: RecommendationStatus
@@ -128,14 +132,6 @@ export interface LibraryItem {
   created_at: string
 }
 
-export interface StreamingProvider {
-  provider_id: number
-  provider_name: string
-  logo_path: string   // e.g. /abc.jpg → https://image.tmdb.org/t/p/w45/abc.jpg
-  display_priority: number
-  type: 'flatrate' | 'rent' | 'buy' | 'free'
-}
-
 export interface ItemMetadata {
   poster_url?: string
   year?: string | number
@@ -145,6 +141,5 @@ export interface ItemMetadata {
   artist?: string
   tmdb_id?: number
   external_url?: string
-  providers?: StreamingProvider[]
-  providers_link?: string   // JustWatch link
+  providers_link?: string   // store/streaming link (iTunes, Apple Podcasts)
 }

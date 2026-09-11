@@ -9,6 +9,8 @@ import { CATEGORY_META } from '@/lib/categories'
 import { resolveFeedback, deleteFeedback } from './actions'
 import { toast } from '@/components/ui/Toaster'
 import AdminPanel from './AdminPanel'
+import UsersPanel from './UsersPanel'
+import { type AdminUserRow } from './actions'
 import { cn } from '@/lib/utils'
 
 export interface AdminStats {
@@ -42,12 +44,14 @@ function fmtDate(iso: string) {
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
 }
 
-type Tab = 'overview' | 'feedback' | 'maintenance'
+type Tab = 'overview' | 'users' | 'feedback' | 'maintenance'
 
-export default function AdminTabs({ stats, feedback, feedbackAvailable, maintenanceEnabled, maintenanceMode, maintenanceMessage }: {
+export default function AdminTabs({ stats, feedback, feedbackAvailable, users, usersAvailable, maintenanceEnabled, maintenanceMode, maintenanceMessage }: {
   stats: AdminStats | null
   feedback: FeedbackRow[]
   feedbackAvailable: boolean
+  users: AdminUserRow[]
+  usersAvailable: boolean
   maintenanceEnabled: boolean
   maintenanceMode: 'maintenance' | 'coming_soon'
   maintenanceMessage: string
@@ -72,6 +76,7 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, maintena
 
   const TABS: { key: Tab; label: string; Icon: React.ElementType; badge?: number }[] = [
     { key: 'overview',    label: 'Overview',    Icon: LayoutDashboard },
+    { key: 'users',       label: 'Users',       Icon: Users },
     { key: 'feedback',    label: 'Feedback',    Icon: MessageSquare, badge: unresolved },
     { key: 'maintenance', label: 'Maintenance', Icon: Wrench },
   ]
@@ -94,7 +99,7 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, maintena
               'flex items-center gap-2 h-9 px-3.5 rounded-full text-sm font-semibold whitespace-nowrap border transition-all flex-shrink-0',
               tab === t.key
                 ? 'bg-blue-600/15 border-blue-500/40 text-blue-300'
-                : 'frost text-slate-400 hover:text-white hover:bg-white/10 border-transparent'
+                : 'bg-white/[0.06] text-slate-400 border-white/12 hover:bg-white/10 hover:text-white hover:border-white/25'
             )}>
             <t.Icon className="w-3.5 h-3.5" />
             {t.label}
@@ -221,6 +226,11 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, maintena
             })}
           </div>
         )
+      )}
+
+      {/* ══ Users ══ */}
+      {tab === 'users' && (
+        <UsersPanel initialUsers={users} available={usersAvailable} />
       )}
 
       {/* ══ Maintenance ══ */}

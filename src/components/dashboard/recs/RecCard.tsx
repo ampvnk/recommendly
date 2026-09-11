@@ -1,13 +1,15 @@
 'use client'
 import { useState } from 'react'
 import Image from 'next/image'
-import { Check, Trash2, PenLine, Users, Archive, RotateCcw } from 'lucide-react'
+import { Check, Quote, Trash2, PenLine, Users, Archive, RotateCcw } from 'lucide-react'
 import type { Recommendation, Category } from '@/types'
 import { CATEGORY_CONFIG } from '@/types'
 import { CATEGORY_ICON, CATEGORY_DONE } from '@/lib/categories'
 import StarRating from '@/components/ui/StarRating'
-import AvailabilityLinks from './AvailabilityLinks'
+import DoneMark from './DoneMark'
 import { cn, desktopAutoFocus } from '@/lib/utils'
+import Avatar from '@/components/ui/Avatar'
+import type { RecommenderProfile } from '../DashboardView'
 
 // ── Personal note inline editor ──────────────────────────────────
 function PersonalNote({ value, onSave }: { value: string | null; onSave: (note: string) => void }) {
@@ -22,8 +24,8 @@ function PersonalNote({ value, onSave }: { value: string | null; onSave: (note: 
 
   if (!open && value) return (
     <div className="flex items-start gap-1.5 group/note">
-      <PenLine className="w-3 h-3 text-slate-600 mt-0.5 flex-shrink-0" />
-      <p className="text-xs text-slate-400 italic flex-1 leading-relaxed">"{value}"</p>
+      <PenLine className="w-3.5 h-3.5 text-slate-600 mt-0.5 flex-shrink-0" />
+      <p className="text-[13px] text-slate-300 italic flex-1 leading-relaxed">&ldquo;{value}&rdquo;</p>
       <button onClick={() => { setDraft(value); setOpen(true) }} className="opacity-0 group-hover/note:opacity-100 transition-opacity text-slate-600 hover:text-slate-300">
         <PenLine className="w-3 h-3" />
       </button>
@@ -61,8 +63,8 @@ function PersonalNote({ value, onSave }: { value: string | null; onSave: (note: 
 }
 
 // ── Recommendation card ──────────────────────────────────────────
-export default function RecCard({ rec, listCategory, country, onUpdate, onDelete, onDone, selected, onSelect, selectMode, groupCount = 1, groupNotes = [] }: {
-  rec: Recommendation; listCategory: Category; country: string
+export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone, selected, onSelect, selectMode, groupCount = 1, groupNotes = [], recommenders = {} }: {
+  rec: Recommendation; listCategory: Category
   onUpdate: (id: string, patch: Partial<Recommendation>) => void
   onDelete: (id: string) => void
   onDone: (id: string) => void
@@ -71,139 +73,163 @@ export default function RecCard({ rec, listCategory, country, onUpdate, onDelete
   selectMode: boolean
   groupCount?: number
   groupNotes?: { name: string | null; note: string }[]
+  recommenders?: Record<string, RecommenderProfile>
 }) {
   const meta = rec.item_metadata
   const isArchived = rec.status === 'archived'
   const isDone = rec.status === 'completed'
   const Icon = CATEGORY_ICON[listCategory]
   const doneCfg = CATEGORY_DONE[listCategory]
+  const from = rec.recommender_id ? recommenders[rec.recommender_id] : undefined
+
+  const accent = CATEGORY_CONFIG[listCategory].color
+  const notes = groupNotes.length > 0
+    ? groupNotes
+    : rec.recommender_note ? [{ name: rec.recommender_name, note: rec.recommender_note }] : []
 
   return (
     <div
       className={cn(
-        'p-4 rounded-2xl bg-white/4 backdrop-blur-xl border flex flex-col gap-3 shadow-md relative group transition-all duration-300 hover:-translate-y-1 hover:bg-white/6 hover:shadow-xl hover:shadow-black/40',
-        selected ? 'border-blue-500/50 bg-blue-500/5' : 'border-white/10',
-        selectMode && 'cursor-pointer'
+        'relative group rounded-2xl border-2 backdrop-blur-xl flex flex-col overflow-hidden shadow-lg shadow-black/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/50',
+        selected ? 'border-blue-500/60 bg-blue-500/8' : 'border-white/10 bg-white/[0.04] hover:border-white/20',
+        selectMode && 'cursor-pointer',
+        isArchived && 'opacity-70'
       )}
       onClick={selectMode ? () => onSelect(rec.id) : undefined}
     >
-      {/* Select checkbox (visible in selectMode or on hover) */}
-      <div className={cn(
-        'absolute top-2.5 left-2.5 z-10 transition-opacity',
-        selectMode ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-      )}>
-        <button onClick={e => { e.stopPropagation(); onSelect(rec.id) }}
-          className={cn('w-5 h-5 rounded flex items-center justify-center border transition-all',
-            selected ? 'bg-blue-600 border-blue-500' : 'bg-black/50 border-white/20 hover:border-white/40'
-          )}>
-          {selected && <Check className="w-3 h-3 text-white" />}
-        </button>
-      </div>
+      {/* Category wash — subtle, lights up on hover */}
+      <span aria-hidden className="absolute inset-x-0 top-0 h-24 opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none"
+        style={{ background: `linear-gradient(180deg, ${accent}14, transparent)` }} />
 
-      {/* Floating category icon */}
-      <div className="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-[#070c28] border border-white/10 flex items-center justify-center shadow-lg z-10 transition-transform group-hover:scale-110">
-        <Icon className={cn('w-3 h-3', CATEGORY_CONFIG[listCategory].textColor)} />
-      </div>
+      <div className="relative p-4 flex flex-col gap-3 flex-1">
 
-      {/* Multiple people recommended this — the strongest signal there is */}
-      {groupCount > 1 && (
-        <div className="flex">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 border border-amber-500/30 text-amber-300">
-            <Users className="w-3 h-3" /> {groupCount}× recommended
-          </span>
+        {/* Select checkbox */}
+        <div className={cn(
+          'absolute top-3 left-3 z-20 transition-opacity',
+          selectMode ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+        )}>
+          <button onClick={e => { e.stopPropagation(); onSelect(rec.id) }}
+            className={cn('w-5 h-5 rounded-md flex items-center justify-center border-2 transition-all',
+              selected ? 'bg-blue-600 border-blue-500' : 'bg-black/70 border-white/30 hover:border-white/60'
+            )}>
+            {selected && <Check className="w-3 h-3 text-white" />}
+          </button>
         </div>
-      )}
 
-      {/* Poster + title + actions */}
-      <div className="flex gap-3">
-        {listCategory === 'places' ? (
-          <div className="w-12 h-12 rounded-xl border flex-shrink-0 flex items-center justify-center"
-            style={{ background: `${CATEGORY_CONFIG.places.color}14`, borderColor: `${CATEGORY_CONFIG.places.color}30` }}>
-            <Icon className="w-5 h-5" style={{ color: CATEGORY_CONFIG.places.color }} />
-          </div>
-        ) : (
-          <div className="w-12 h-[68px] rounded-lg bg-black/50 border border-white/10 flex-shrink-0 overflow-hidden">
-            {meta?.poster_url
-              ? <Image src={meta.poster_url} alt={rec.item_title} width={48} height={68} className="w-full h-full object-cover" />
-              : <div className="w-full h-full flex items-center justify-center text-slate-700"><Icon className="w-5 h-5" /></div>
-            }
+        {/* Multiple people recommended this — the strongest signal there is */}
+        {groupCount > 1 && (
+          <div className="flex">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-500/20 border border-amber-500/40 text-amber-300">
+              <Users className="w-3.5 h-3.5" /> {groupCount}× recommended
+            </span>
           </div>
         )}
-        <div className="flex-1 min-w-0">
-          <h4 className="font-semibold text-sm leading-snug text-white pr-3">{rec.item_title}</h4>
-          {(meta?.author || meta?.artist) && <p className="text-slate-400 text-xs mt-0.5">{meta.author || meta.artist}</p>}
-          {listCategory === 'places'
-            ? meta?.description && <p className="text-slate-400 text-xs mt-0.5">{meta.description}</p>
-            : meta?.year && <p className="text-slate-600 text-xs">{meta.year}</p>}
+
+        {/* Poster + title + rating */}
+        <div className="flex gap-3.5">
+          {listCategory === 'places' ? (
+            <div className="w-16 h-16 rounded-xl border-2 flex-shrink-0 flex items-center justify-center"
+              style={{ background: `${accent}1a`, borderColor: `${accent}40` }}>
+              <Icon className="w-7 h-7" style={{ color: accent }} />
+            </div>
+          ) : (
+            <div className="w-16 h-[92px] rounded-xl bg-black/50 border border-white/10 flex-shrink-0 overflow-hidden shadow-lg">
+              {meta?.poster_url
+                ? <Image src={meta.poster_url} alt={rec.item_title} width={64} height={92} className="w-full h-full object-cover" />
+                : <div className="w-full h-full flex items-center justify-center" style={{ background: `${accent}18` }}>
+                    <Icon className="w-6 h-6" style={{ color: accent }} />
+                  </div>
+              }
+            </div>
+          )}
+          <div className="flex-1 min-w-0 flex flex-col">
+            <h4 className="font-black text-[15px] leading-tight text-white line-clamp-2">{rec.item_title}</h4>
+            <p className="text-xs text-slate-400 mt-1 truncate">
+              {[meta?.year, meta?.author || meta?.artist, listCategory === 'places' ? meta?.description : null]
+                .filter(Boolean).join(' · ') || CATEGORY_CONFIG[listCategory].label}
+            </p>
+            <div className="mt-auto pt-2" onClick={e => e.stopPropagation()}>
+              <StarRating value={rec.rating} onChange={v => onUpdate(rec.id, { rating: v })} accent={accent} />
+            </div>
+          </div>
+        </div>
+
+        {/* Why they recommended it — the most valuable part of the card */}
+        {notes.map((n, i) => (
+          <div key={i} className="relative rounded-xl px-3.5 py-2.5 bg-white/[0.05] border border-white/10">
+            <Quote aria-hidden className="absolute top-2 right-2.5 w-4 h-4 opacity-20" style={{ color: accent }} />
+            <p className="text-[13px] text-slate-200 italic leading-relaxed pr-5">{n.note}</p>
+            {groupCount > 1 && n.name && (
+              <p className="text-[11px] text-slate-500 mt-1 not-italic">— {n.name}</p>
+            )}
+          </div>
+        ))}
+
+        {/* Personal note */}
+        <div onClick={e => e.stopPropagation()}>
+          <PersonalNote
+            value={rec.user_note ?? null}
+            onSave={note => onUpdate(rec.id, { user_note: note || null })}
+          />
+        </div>
+
+        {/* ── Actions ── */}
+        <div className="flex items-center gap-1.5 mt-auto pt-1" onClick={e => e.stopPropagation()}>
+          <button
+            onClick={() => onDone(rec.id)}
+            title={isDone ? 'Undo — move back to inbox' : `${doneCfg.verb} — saves it to your library`}
+            className={cn(
+              'group/done flex items-center gap-1.5 h-9 px-3.5 rounded-xl border text-xs font-bold transition-all hover:-translate-y-0.5',
+              isDone
+                ? 'bg-green-500/25 border-green-500/50 text-green-300'
+                : 'bg-white/5 border-white/12 text-slate-300 hover:bg-white/10 hover:border-white/25 hover:text-white'
+            )}
+          >
+            <DoneMark done={isDone} className="w-4 h-4" />
+            {isDone ? doneCfg.done : doneCfg.verb}
+          </button>
+          <button
+            onClick={() => onUpdate(rec.id, { status: isArchived ? 'new' : 'archived' })}
+            title={isArchived ? 'Move back to inbox' : 'Tuck away without marking it done'}
+            className="flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white/5 border border-white/10 text-slate-400 text-xs font-bold transition-all hover:text-white hover:bg-white/10 hover:-translate-y-0.5"
+          >
+            {isArchived ? <><RotateCcw className="w-4 h-4" /> Restore</> : <><Archive className="w-4 h-4" /> Archive</>}
+          </button>
+          <button
+            onClick={() => onDelete(rec.id)}
+            title="Delete"
+            className="ml-auto w-9 h-9 rounded-xl flex items-center justify-center text-slate-600 hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/25 transition-all"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
         </div>
       </div>
 
-      {/* Star rating */}
-      <div onClick={e => e.stopPropagation()}>
-        <StarRating value={rec.rating} onChange={v => onUpdate(rec.id, { rating: v })} accent={CATEGORY_CONFIG[listCategory].color} />
-      </div>
-
-      {/* Recommender note(s) */}
-      {(groupNotes.length > 0
-        ? groupNotes
-        : rec.recommender_note ? [{ name: rec.recommender_name, note: rec.recommender_note }] : []
-      ).map((n, i) => (
-        <p key={i} className="text-slate-400 text-xs italic leading-relaxed bg-white/4 rounded-xl px-3 py-2 border border-white/6">
-          "{n.note}"{groupCount > 1 && n.name ? <span className="not-italic text-slate-600"> — {n.name}</span> : null}
-        </p>
-      ))}
-
-      {/* Personal note */}
-      <div onClick={e => e.stopPropagation()} className="border-t border-white/6 pt-2">
-        <PersonalNote
-          value={rec.user_note ?? null}
-          onSave={note => onUpdate(rec.id, { user_note: note || null })}
-        />
-      </div>
-
-      {/* ── Actions — say what they do ── */}
-      <div className="flex items-center gap-1.5 mt-auto" onClick={e => e.stopPropagation()}>
-        {isDone ? (
-          <button
-            onClick={() => onDone(rec.id)}
-            title="Undo — move back to inbox"
-            className="flex items-center gap-1.5 h-8 px-3 rounded-full bg-green-500/15 border border-green-500/35 text-green-400 text-xs font-bold transition-all hover:-translate-y-0.5"
-          >
-            <Check className="w-3.5 h-3.5" /> {doneCfg.done}
-          </button>
+      {/* Footer — who sent it, with a face */}
+      <div className="relative flex items-center gap-2 px-4 py-2.5 border-t border-white/8 bg-black/20">
+        {from ? (
+          <a href={`/u/${from.username}`} target="_blank" rel="noopener noreferrer"
+            onClick={e => e.stopPropagation()}
+            title={`@${from.username} — verified account`}
+            className="flex items-center gap-2 min-w-0 group/from">
+            <span className="w-6 h-6 rounded-full overflow-hidden flex-shrink-0 border border-white/20">
+              <Avatar src={from.avatar_url} seed={from.username} size={24} className="w-full h-full object-cover" />
+            </span>
+            <span className="text-xs font-bold text-blue-400 group-hover/from:text-blue-300 truncate transition-colors">
+              {from.display_name || from.username}
+            </span>
+            <span className="text-[10px] text-slate-600 flex-shrink-0">· verified</span>
+          </a>
+        ) : rec.recommender_name ? (
+          <>
+            <span className="w-6 h-6 rounded-full overflow-hidden flex-shrink-0 border border-white/15 opacity-80">
+              <Avatar seed={rec.recommender_name} size={24} className="w-full h-full object-cover" />
+            </span>
+            <span className="text-xs font-semibold text-slate-300 truncate">{rec.recommender_name}</span>
+          </>
         ) : (
-          <button
-            onClick={() => onDone(rec.id)}
-            title={`${doneCfg.verb} — saves it to your library`}
-            className="flex items-center gap-1.5 h-8 px-3 rounded-full bg-green-500/10 border border-green-500/25 text-green-400 text-xs font-bold transition-all hover:bg-green-500/20 hover:-translate-y-0.5"
-          >
-            <Check className="w-3.5 h-3.5" /> {doneCfg.verb}
-          </button>
+          <span className="text-xs text-slate-600">Anonymous</span>
         )}
-        <button
-          onClick={() => onUpdate(rec.id, { status: isArchived ? 'new' : 'archived' })}
-          title={isArchived ? 'Move back to inbox' : 'Tuck away without marking it done'}
-          className="flex items-center gap-1.5 h-8 px-3 rounded-full bg-white/5 border border-white/10 text-slate-400 text-xs font-semibold transition-all hover:text-white hover:bg-white/10 hover:-translate-y-0.5"
-        >
-          {isArchived ? <><RotateCcw className="w-3.5 h-3.5" /> Restore</> : <><Archive className="w-3.5 h-3.5" /> Archive</>}
-        </button>
-        <button
-          onClick={() => onDelete(rec.id)}
-          title="Delete"
-          className="ml-auto w-8 h-8 rounded-full flex items-center justify-center text-slate-600 hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all"
-        >
-          <Trash2 className="w-3.5 h-3.5" />
-        </button>
-      </div>
-
-      {/* Footer */}
-      <div className="flex items-center justify-between gap-2 border-t border-white/6 pt-1">
-        <span className="text-[11px] text-slate-600">
-          {rec.recommender_name
-            ? <><span className="text-slate-500">from </span><span className="text-blue-400">{rec.recommender_name}</span></>
-            : <span className="text-slate-700">Anonymous</span>}
-        </span>
-        <AvailabilityLinks rec={rec} country={country} category={listCategory} />
       </div>
     </div>
   )

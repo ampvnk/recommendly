@@ -42,6 +42,8 @@ export default function TermsPage() {
         <li>You are responsible for keeping your login credentials secure and for activity on your account.</li>
         <li>One person may not register multiple accounts for abusive purposes.</li>
         <li>Usernames are first-come, first-served; we may reclaim usernames that impersonate people or brands, infringe trademarks, or are inactive and abusive.</li>
+        <li><strong>Usernames and display names must not contain</strong> vulgar, obscene, hateful, racist or otherwise offensive language, in any language or disguised spelling. This is enforced by an automated filter and by manual review.</li>
+        <li>Accounts registered with an inappropriate name in breach of the rule above may be renamed or <strong>deleted without prior notice</strong>.</li>
       </ul>
 
       <h2>4. Your content</h2>
@@ -77,8 +79,8 @@ export default function TermsPage() {
 
       <h2>6. Third-party content & services</h2>
       <p>
-        Title metadata, posters, cover art and streaming availability come from third-party
-        services (TMDB, Apple iTunes Search, Google Books, OpenLibrary, RAWG, Steam, Wikipedia, OpenStreetMap, JustWatch and others). We don&apos;t
+        Title metadata, posters and cover art come from third-party
+        services (TMDB, Apple iTunes Search, Google Books, OpenLibrary, RAWG, Steam, Wikipedia, OpenStreetMap and others). We don&apos;t
         guarantee their accuracy or availability. All movie, series, book and music titles,
         artwork and trademarks belong to their respective owners.
       </p>
@@ -103,6 +105,13 @@ export default function TermsPage() {
         permanently removes your data. We may suspend or terminate accounts that violate these
         Terms, with notice where reasonable. We may also discontinue the Service; in that case
         we will give reasonable advance notice so you can export what you need.
+      </p>
+      <p>
+        <strong>Inactive accounts.</strong> If you do not sign in to your account for
+        <strong> 2 years</strong>, your account is considered inactive and is{' '}
+        <strong>deleted automatically</strong>, together with all associated data (profile,
+        lists, received recommendations, library and badges). This deletion is permanent and
+        cannot be undone. Signing in at any time resets the inactivity clock.
       </p>
 
       <h2>9. Changes to these Terms</h2>

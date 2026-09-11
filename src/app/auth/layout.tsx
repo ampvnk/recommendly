@@ -1,6 +1,4 @@
-import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
-import BetaBadge from '@/components/ui/BetaBadge'
+import SiteNav from '@/components/SiteNav'
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -12,23 +10,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="absolute top-[35%] left-[45%] w-[25%] h-[30%] bg-blue-600/10 rounded-full blur-[100px]" />
       </div>
 
-      <header className="sticky top-0 z-20 flex justify-center pt-4 px-4">
-        <nav className="frost flex items-center gap-1 px-2 py-1.5 rounded-full shadow-xl shadow-black/30">
-          <Link
-            href="/"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm text-slate-400 hover:text-white hover:bg-white/8 transition-all"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back</span>
-          </Link>
-          <div className="w-px h-4 bg-white/10" />
-          <Link href="/" className="flex items-center gap-2 px-3 py-1.5 group">
-            <span className="w-5 h-5 rounded-md flex items-center justify-center text-white text-[10px] font-black transition-transform group-hover:scale-110 group-hover:-rotate-6 bg-brand">R</span>
-            <span className="text-xs font-bold tracking-tight text-white">Recommendly</span>
-            <BetaBadge />
-          </Link>
-        </nav>
-      </header>
+      <SiteNav back />
 
       <div className="relative z-10">{children}</div>
     </div>

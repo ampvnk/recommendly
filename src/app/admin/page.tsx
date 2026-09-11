@@ -1,10 +1,10 @@
 import { notFound, redirect } from 'next/navigation'
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { CircleCheck, TriangleAlert, Rocket } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
-import BetaBadge from '@/components/ui/BetaBadge'
 import AdminTabs, { type AdminStats, type FeedbackRow } from './AdminTabs'
+import { type AdminUserRow } from './actions'
+import SiteNav from '@/components/SiteNav'
 
 export const metadata: Metadata = {
   title: 'Admin',
@@ -42,6 +42,10 @@ export default async function AdminPage() {
     .order('created_at', { ascending: false })
     .limit(100)
 
+  // Users — needs migration 021 (admin_list_users RPC)
+  const { data: userRows, error: usersError } = await supabase
+    .rpc('admin_list_users', { search: null, lim: 100 })
+
   return (
     <div className="relative min-h-screen">
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
@@ -51,16 +55,7 @@ export default async function AdminPage() {
           style={{ background: 'rgba(124,58,237,0.13)' }} />
       </div>
 
-      <header className="sticky top-0 z-20 flex justify-center pt-4 px-4">
-        <nav className="frost flex items-center gap-2 px-4 py-2 rounded-full shadow-xl shadow-black/30">
-          <Link href="/dashboard" className="flex items-center gap-2 group">
-            <span className="w-5 h-5 rounded-md flex items-center justify-center text-white text-[10px] font-black transition-transform group-hover:scale-110 group-hover:-rotate-6 bg-brand">R</span>
-            <span className="text-xs font-bold tracking-tight text-white">Recommendly</span>
-            <BetaBadge />
-          </Link>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-amber-400 border-l border-white/10 pl-2 ml-1">Admin</span>
-        </nav>
-      </header>
+      <SiteNav />
 
       <main className="relative z-10 max-w-xl mx-auto px-4 py-10">
         {/* Title + always-visible site status */}
@@ -86,6 +81,8 @@ export default async function AdminPage() {
           stats={stats}
           feedback={(feedbackRows ?? []) as FeedbackRow[]}
           feedbackAvailable={!feedbackError}
+          users={(userRows ?? []) as AdminUserRow[]}
+          usersAvailable={!usersError}
           maintenanceEnabled={!!mnt.enabled}
           maintenanceMode={mnt.mode === 'coming_soon' ? 'coming_soon' : 'maintenance'}
           maintenanceMessage={mnt.message ?? ''}

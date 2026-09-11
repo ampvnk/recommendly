@@ -86,3 +86,87 @@ export async function deleteFeedback(id: string): Promise<{ ok?: true; error?: s
   return error ? { error: 'Failed to delete' } : { ok: true }
 }
 
+// ── User management (Terms §3/§5 enforcement; migration 021) ─────
+export interface AdminUserRow {
+  id: string
+  username: string
+  display_name: string | null
+  email: string
+  created_at: string
+  list_count: number
+  rec_count: number
+}
+
+export async function adminListUsers(search: string): Promise<{ users?: AdminUserRow[]; error?: string }> {
+  const supabase = await requireAdmin()
+  if (!supabase) return { error: 'Unauthorized' }
+  const { data, error } = await supabase.rpc('admin_list_users', { search: search.trim() || null, lim: 100 })
+  if (error) return { error: 'Failed to load users — is migration 021 applied?' }
+  return { users: (data ?? []) as AdminUserRow[] }
+}
+
+export async function adminRenameUser(target: string, newUsername: string): Promise<{ ok?: true; error?: string }> {
+  const supabase = await requireAdmin()
+  if (!supabase) return { error: 'Unauthorized' }
+  const { error } = await supabase.rpc('admin_rename_user', { target, new_username: newUsername })
+  if (error) {
+    if (error.message?.includes('duplicate') || error.code === '23505') return { error: 'That username is taken' }
+    return { error: error.message?.includes('admin') ? 'Cannot modify an admin account' : 'Rename failed' }
+  }
+  return { ok: true }
+}
+
+export async function adminDeleteUser(target: string): Promise<{ ok?: true; error?: string }> {
+  const supabase = await requireAdmin()
+  if (!supabase) return { error: 'Unauthorized' }
+  const { error } = await supabase.rpc('admin_delete_user', { target })
+  if (error) {
+    return { error: error.message?.includes('admin') ? 'Cannot delete an admin account' : 'Delete failed' }
+  }
+  return { ok: true }
+}
+
+// AI second opinion on usernames/display names — catches what the wordlist
+// can't (obfuscation, foreign slurs, innuendo). Uses OpenAI's free moderation
+// endpoint; returns the ids the model flags.
+export async function adminAiScanUsernames(
+  users: { id: string; username: string; display_name: string | null }[]
+): Promise<{ flagged?: { id: string; reason: string }[]; error?: string }> {
+  const supabase = await requireAdmin()
+  if (!supabase) return { error: 'Unauthorized' }
+  const apiKey = process.env.OPENAI_API_KEY
+  if (!apiKey) return { error: 'OPENAI_API_KEY is not configured' }
+
+  const flagged: { id: string; reason: string }[] = []
+  const CHUNK = 30
+  for (let i = 0; i < users.length; i += CHUNK) {
+    const chunk = users.slice(i, i + CHUNK)
+    try {
+      const res = await fetch('https://api.openai.com/v1/moderations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+        signal: AbortSignal.timeout(10_000),
+        body: JSON.stringify({
+          model: 'omni-moderation-latest',
+          input: chunk.map(u => `${u.username} ${u.display_name ?? ''}`.trim().slice(0, 100)),
+        }),
+      })
+      if (!res.ok) return { error: `Moderation API error (${res.status})` }
+      const data: { results?: { flagged: boolean; categories?: Record<string, boolean>; category_scores?: Record<string, number> }[] } = await res.json()
+      for (let j = 0; j < chunk.length; j++) {
+        const r = data.results?.[j]
+        if (!r) continue
+        const s = r.category_scores ?? {}
+        const suspicious = r.flagged || (s['harassment'] ?? 0) > 0.4 || (s['hate'] ?? 0) > 0.3 || (s['sexual'] ?? 0) > 0.5
+        if (suspicious) {
+          const top = Object.entries(s).sort((a, b) => b[1] - a[1])[0]
+          flagged.push({ id: chunk[j].id, reason: top ? top[0] : 'flagged' })
+        }
+      }
+    } catch {
+      return { error: 'Moderation API timed out' }
+    }
+  }
+  return { flagged }
+}
+

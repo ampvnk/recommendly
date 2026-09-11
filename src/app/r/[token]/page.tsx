@@ -5,8 +5,8 @@ import { Film, Tv, BookOpen, Music, Gamepad2, Podcast, MapPin } from 'lucide-rea
 import { createClient } from '@/lib/supabase/server'
 import type { RecommendationList, Profile, Category } from '@/types'
 import RecommendForm from './RecommendForm'
-import BetaBadge from '@/components/ui/BetaBadge'
-import MiniFooter from '@/components/MiniFooter'
+import Avatar from '@/components/ui/Avatar'
+import SiteNav from '@/components/SiteNav'
 
 // Per-category visual config — vivid accents, calm backgrounds
 const CAT_BG: Record<Category, {
@@ -131,12 +131,31 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
   // Owner info via the safe public view (profiles table is no longer publicly readable)
   const { data: owner } = await supabase
     .from('public_profiles')
-    .select('username, display_name, country')
+    .select('username, display_name, country, avatar_url')
     .eq('id', typedList.user_id)
     .single()
 
-  const typedOwner = (owner ?? { username: '', display_name: null, country: 'US' }) as
-    Pick<Profile, 'username' | 'display_name' | 'country'>
+  const typedOwner = (owner ?? { username: '', display_name: null, country: 'US', avatar_url: null }) as
+    Pick<Profile, 'username' | 'display_name' | 'country' | 'avatar_url'>
+
+  // Signed-in visitor → prefill who's recommending (no typing needed)
+  const { data: { user: viewerUser } } = await supabase.auth.getUser()
+  let viewer: { name: string; username: string; avatarUrl: string | null; isOwner: boolean } | null = null
+  if (viewerUser) {
+    const { data: me } = await supabase
+      .from('profiles')
+      .select('username, display_name, avatar_url')
+      .eq('id', viewerUser.id)
+      .single()
+    if (me) {
+      viewer = {
+        name: me.display_name || me.username,
+        username: me.username,
+        avatarUrl: me.avatar_url,
+        isOwner: viewerUser.id === typedList.user_id,
+      }
+    }
+  }
 
   const ownerCountry = typedOwner.country ?? 'US'
   const cfg = CAT_BG[typedList.category]
@@ -157,74 +176,109 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
       </div>
 
       {/* ── Mini navbar ── */}
-      <header className="relative z-20 flex justify-center pt-4">
-        <nav className="frost flex items-center gap-2 px-4 py-2 rounded-full shadow-xl shadow-black/30">
-          <Link href="/" className="flex items-center gap-2 group">
-            <span className="w-5 h-5 rounded-md flex items-center justify-center text-white text-[10px] font-black transition-transform group-hover:scale-110 group-hover:-rotate-6 bg-brand">R</span>
-            <span className="text-xs font-bold tracking-tight text-white">Recommendly</span>
-            <BetaBadge />
-          </Link>
-        </nav>
-      </header>
+      <SiteNav />
 
-      {/* ── Content ── */}
-      <main className="relative z-10 flex-1 flex items-center justify-center py-10">
-        <div className="w-full max-w-md">
+      {/* ── Content — two columns on desktop so nothing needs scrolling ── */}
+      <main className="relative z-10 flex-1 flex items-center justify-center py-3 lg:py-8">
+        <div className="w-full max-w-5xl lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12 lg:items-center">
 
-          {/* Header */}
-          <div className="text-center mb-7">
-            <div
-              className="frost w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5"
-              style={{ background: cfg.iconBg, borderColor: cfg.ring }}
-            >
-              <Icon className="w-7 h-7" style={{ color: cfg.accent }} />
+          {/* ── Left — who's asking. Photo beside the text on phones (wide,
+               not tall), stacked above it on desktop. ── */}
+          <div className="mb-5 lg:mb-0">
+           <div className="flex items-center gap-4 lg:block">
+            <div className="relative flex-shrink-0 lg:inline-block lg:mb-5">
+              <div aria-hidden className="absolute -inset-3 rounded-full blur-2xl"
+                style={{ background: cfg.iconBg }} />
+              <div className="relative w-14 h-14 lg:w-24 lg:h-24 rounded-full overflow-hidden border-2 shadow-2xl shadow-black/50"
+                style={{ borderColor: cfg.accent }}>
+                <Avatar src={typedOwner.avatar_url} seed={typedOwner.username || 'user'} size={96}
+                  className="w-full h-full object-cover" />
+              </div>
+              <span className="absolute -bottom-1 -right-1 w-6 h-6 lg:w-9 lg:h-9 rounded-full flex items-center justify-center border-2 shadow-lg"
+                style={{ background: '#070c28', borderColor: cfg.accent }}>
+                <Icon className="w-3 h-3 lg:w-4 lg:h-4" style={{ color: cfg.accent }} />
+              </span>
             </div>
 
-            <p className="text-slate-400 text-sm">
-              <span className="text-white font-semibold">{ownerName}</span>
-              {' '}is asking for a recommendation
-            </p>
-            <h1 className="font-black text-white tracking-tight mt-2 mb-3"
-              style={{ fontSize: 'clamp(1.6rem, 5vw, 2.2rem)' }}>
-              {typedList.title}
+            <div className="min-w-0 flex-1">
+            <h1 className="font-black text-white tracking-tight leading-[1.05]"
+              style={{ fontSize: 'clamp(1.25rem, 4.2vw, 2.75rem)' }}>
+              Recommend something to{' '}
+              <span style={{ color: cfg.accent }}>{ownerName}</span>
             </h1>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border"
-              style={{ color: cfg.accent, background: cfg.iconBg, borderColor: cfg.ring }}>
-              <Icon className="w-3 h-3" /> {cfg.label}
-            </span>
+
+            {/* The list itself */}
+            <div className="frost inline-flex items-center gap-2.5 mt-3 lg:mt-5 pl-2.5 pr-4 py-1.5 rounded-xl"
+              style={{ borderColor: cfg.ring }}>
+              <span className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0"
+                style={{ background: cfg.iconBg }}>
+                <Icon className="w-3 h-3" style={{ color: cfg.accent }} />
+              </span>
+              <span className="text-left min-w-0">
+                <span className="block text-[9px] uppercase tracking-widest font-bold text-slate-500 leading-none">
+                  {cfg.label} list
+                </span>
+                <span className="block text-[13px] font-bold text-white truncate mt-0.5">{typedList.title}</span>
+              </span>
+            </div>
+            </div>
+           </div>
+
+            {/* Owner's note */}
             {typedList.description && (
-              <p className="text-slate-300 text-sm mt-4 leading-relaxed max-w-sm mx-auto">
-                "{typedList.description}"
-              </p>
+              <div className="mt-3 lg:mt-5 mx-auto lg:mx-0 max-w-md rounded-xl px-4 py-3 border text-left"
+                style={{ background: cfg.iconBg, borderColor: cfg.ring }}>
+                <p className="text-slate-200 text-[13px] leading-relaxed italic">
+                  &ldquo;{typedList.description}&rdquo;
+                </p>
+                <p className="text-[11px] text-slate-500 mt-1.5">— {ownerName}</p>
+              </div>
             )}
+
+            {/* Upsell — sits in this column on desktop, saving vertical space */}
+            <p className="hidden lg:block text-sm text-slate-500 mt-6">
+              Want your own recommendation inbox?{' '}
+              <Link href="/" className="font-bold transition-colors hover:text-white"
+                style={{ color: cfg.accent }}>
+                Get yours &rarr;
+              </Link>
+            </p>
           </div>
 
-          {/* Form card */}
-          <div className="frost-strong rounded-3xl p-6 shadow-2xl shadow-black/50">
-            <RecommendForm
-              listId={typedList.id}
-              category={typedList.category}
-              ownerCountry={ownerCountry}
-            />
-          </div>
+          {/* ── Right — the form ── */}
+          <div>
+            <div className="frost-strong rounded-3xl p-4 sm:p-6 shadow-2xl shadow-black/50">
+              <RecommendForm
+                listId={typedList.id}
+                category={typedList.category}
+                ownerCountry={ownerCountry}
+                ownerName={ownerName}
+                viewer={viewer}
+              />
+            </div>
 
-          <p className="text-center text-xs text-slate-600 mt-6">
-            Want your own recommendation inbox?{' '}
-            <Link href="/" className="font-semibold transition-colors hover:text-white"
-              style={{ color: cfg.accent }}>
-              Get yours →
-            </Link>
-          </p>
-          <p className="text-center text-[10px] text-slate-700 mt-2">
-            The name and note you submit are shared with the list owner ·{' '}
-            <Link href="/privacy" className="underline hover:text-slate-400 transition-colors">Privacy</Link>
-            {' · '}
-            <a href={`mailto:support@rcmndly.com?subject=${encodeURIComponent(`Report list: ${token}`)}`}
-              className="underline hover:text-slate-400 transition-colors">Report</a>
-          </p>
+            <div className="mt-2 text-center lg:text-left">
+              <p className="lg:hidden text-[13px] text-slate-500">
+                Want your own inbox?{' '}
+                <Link href="/" className="font-bold transition-colors hover:text-white"
+                  style={{ color: cfg.accent }}>
+                  Get yours &rarr;
+                </Link>
+              </p>
+              <p className="text-[10px] text-slate-700 leading-relaxed mt-1">
+                Shared with {ownerName} &middot;{' '}
+                <Link href="/privacy" className="underline hover:text-slate-400 transition-colors">Privacy</Link>
+                {' · '}
+                <Link href="/terms" className="underline hover:text-slate-400 transition-colors">Terms</Link>
+                {' · '}
+                <a href={`mailto:support@rcmndly.com?subject=${encodeURIComponent(`Report list: ${token}`)}`}
+                  className="underline hover:text-slate-400 transition-colors">Report</a>
+                <span className="hidden sm:inline"> &middot; Uses the TMDB API — not endorsed or certified by TMDB.</span>
+              </p>
+            </div>
+          </div>
         </div>
       </main>
-      <MiniFooter />
     </div>
   )
 }

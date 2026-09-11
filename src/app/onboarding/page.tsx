@@ -9,6 +9,7 @@ import type { Favorites } from '@/types'
 import { cn, desktopAutoFocus } from '@/lib/utils'
 
 import { GENRES } from '@/lib/categories'
+import SiteNav from '@/components/SiteNav'
 
 const MOVIE_GENRES = GENRES.movies
 const SERIES_GENRES = GENRES.series
@@ -156,13 +157,7 @@ export default function OnboardingPage() {
       </div>
 
       {/* Brand pill — consistent with the rest of the app */}
-      <header className="relative z-10 flex justify-center mb-8">
-        <div className="frost flex items-center gap-2 px-4 py-2 rounded-full shadow-xl shadow-black/30">
-          <span className="w-5 h-5 rounded-md flex items-center justify-center text-white text-[10px] font-black bg-brand">R</span>
-          <span className="text-xs font-bold tracking-tight text-white">Recommendly</span>
-          <span className="px-1.5 py-0.5 rounded-md bg-blue-500/15 border border-blue-400/30 text-blue-300 text-[9px] font-bold tracking-wider uppercase leading-none">Beta</span>
-        </div>
-      </header>
+      <SiteNav />
 
       <div className="relative z-10 w-full max-w-xl">
 
