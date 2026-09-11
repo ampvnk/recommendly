@@ -219,33 +219,31 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
               <p className="text-slate-500 text-sm">No lists yet, check back soon</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {typedLists.map(list => {
                 const m = CATEGORY_META[list.category]
                 const count = (list.recommendations ?? []).length
                 return (
                   <Link key={list.id} href={`/r/${list.token}`}
-                    className="group relative frost-strong rounded-2xl p-5 flex flex-col gap-3 transition-all hover:-translate-y-1 border-2 overflow-hidden"
+                    className="group relative frost-strong rounded-2xl p-4 sm:p-5 flex items-center gap-4 transition-all hover:-translate-y-1 border-2 overflow-hidden"
                     style={{ borderColor: `${m.accent}30` }}>
                     {/* accent wash that lights up on hover */}
                     <span aria-hidden className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                      style={{ background: `linear-gradient(150deg, ${m.accent}18, transparent 70%)` }} />
-                    <span className="relative w-12 h-12 rounded-2xl flex items-center justify-center border transition-transform group-hover:scale-110"
+                      style={{ background: `linear-gradient(120deg, ${m.accent}20, transparent 70%)` }} />
+                    <span className="relative w-14 h-14 rounded-2xl flex items-center justify-center border-2 flex-shrink-0 transition-transform group-hover:scale-110"
                       style={{ background: `${m.accent}18`, borderColor: `${m.accent}40` }}>
-                      <m.Icon className="w-6 h-6" style={{ color: m.accent }} />
+                      <m.Icon className="w-7 h-7" style={{ color: m.accent }} />
                     </span>
-                    <div className="relative min-w-0">
-                      <p className="font-black text-white text-base leading-snug line-clamp-1">{list.title}</p>
-                      <p className="text-xs text-slate-400 line-clamp-2 mt-1 leading-relaxed">
+                    <div className="relative flex-1 min-w-0">
+                      <p className="font-black text-white text-[17px] leading-snug truncate">{list.title}</p>
+                      <p className="text-[13px] text-slate-400 truncate mt-0.5">
                         {list.description || `Send ${displayName} a ${m.label.toLowerCase().replace(/s$/, '')} tip`}
                       </p>
-                    </div>
-                    <div className="relative flex items-center justify-between mt-auto pt-1">
-                      <span className="text-[11px] font-bold" style={{ color: m.accent }}>
+                      <span className="inline-block text-[11px] font-black mt-1.5" style={{ color: m.accent }}>
                         {count > 0 ? `${count} rec${count !== 1 ? 's' : ''}` : 'Add yours'}
                       </span>
-                      <ArrowRight className="w-4 h-4 transition-all group-hover:translate-x-1" style={{ color: m.accent }} />
                     </div>
+                    <ArrowRight className="relative w-5 h-5 flex-shrink-0 transition-all group-hover:translate-x-1" style={{ color: m.accent }} />
                   </Link>
                 )
               })}

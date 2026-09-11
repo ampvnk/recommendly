@@ -1,10 +1,12 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import {
   Copy, Check, Plus, ExternalLink, Inbox, Trash2, ArchiveRestore,
   ChevronDown, Search, SlidersHorizontal, X, CheckSquare, Trophy, Eye, User,
-  LayoutGrid, List as ListIcon, Grid3X3, Share2, Pencil, BookMarked, Lock
+  LayoutGrid, List as ListIcon, Grid3X3, Share2, Pencil, BookMarked, Lock,
+  Settings, LogOut
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { Profile, RecommendationList, Recommendation, Category, LibraryItem } from '@/types'
@@ -166,6 +168,13 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
   const badgeEarnedCount = BADGES.filter(b => isEarned(b, badgeStats)).length
 
   const hasRecs = allRecs.length > 0
+
+  async function handleLogout() {
+    const supabase = createClient()
+    try { await supabase.auth.signOut() } catch { /* offline, clear locally anyway */ }
+    router.push('/')
+    router.refresh()
+  }
 
   async function handleToggleRecsPublic(listId: string, next: boolean) {
     const supabase = createClient()
@@ -446,6 +455,27 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 </span>
               )}
             </button>
+            <span data-tour="account" className="flex items-center gap-2">
+            <Link
+              href="/dashboard/settings"
+              title="Settings"
+              aria-label="Settings"
+              className="frost w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all hover:-translate-y-0.5"
+            >
+              <Settings className="w-4 h-4" />
+            </Link>
+            <button
+              onClick={handleLogout}
+              title="Sign out"
+              aria-label="Sign out"
+              className="frost w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-all hover:-translate-y-0.5"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+            </span>
+
+            <span className="w-px h-6 bg-white/10 mx-0.5" />
+
             {localLists.length >= shelfLimit ? (
               <button
                 data-tour="new-list"
@@ -916,7 +946,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
           { target: 'tabs', title: 'Your shelves', desc: 'Switch between your lists here, and open your Library, the things you’ve already watched, read or played.' },
           { target: 'share', title: 'Share & control', desc: 'Copy the list link for friends (they don’t need an account), share it as an Instagram story, or make the recs public on your profile.' },
           { target: 'badges', title: 'Earn badges', desc: 'Over 100 badges for collecting, rating and finishing recommendations. This counter keeps score.' },
-          { target: 'account', title: 'Your account', desc: 'Your public profile, settings and sign-out live under your avatar.' },
+          { target: 'account', title: 'Your account', desc: 'Settings and sign-out sit here. Your public profile link is the one just above, next to your name.' },
           { title: 'That’s it, you’re ready', desc: 'Create a list, share the link, and watch the recommendations roll in.' },
         ]
         return (
