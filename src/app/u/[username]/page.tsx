@@ -53,9 +53,15 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
       alternates: { canonical: `/u/${profile.username}` },
       openGraph: {
         type: 'profile',
+        siteName: 'Recommendly',
         title: `${name} (@${profile.username}) · Recommendly`,
         description: profile.bio ?? `Recommend something to ${name}. No account needed.`,
         url: `/u/${profile.username}`,
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: `${name} (@${profile.username}) · Recommendly`,
+        description: profile.bio ?? `Recommend something to ${name}. No account needed.`,
       },
     }
   } catch {
@@ -191,6 +197,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         name: `${displayName} (@${typedProfile.username})`,
         dateCreated: typedProfile.created_at,
         inLanguage: 'en',
+        primaryImageOfPage: `${profileUrl}/opengraph-image`,
         isPartOf: { '@type': 'WebSite', '@id': `${appUrl}/#website`, name: 'Recommendly' },
         mainEntity: {
           '@type': 'Person',

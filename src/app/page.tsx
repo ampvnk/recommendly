@@ -35,6 +35,7 @@ const JSONLD = [
     description:
       'One link collects every movie, series, book, game, podcast and place recommendation from your friends. No account needed on their side.',
     inLanguage: 'en',
+    image: `${APP_URL}/opengraph-image`,
   },
   {
     '@context': 'https://schema.org',
@@ -44,6 +45,8 @@ const JSONLD = [
     url: APP_URL,
     applicationCategory: 'LifestyleApplication',
     operatingSystem: 'Any',
+    image: `${APP_URL}/opengraph-image`,
+    screenshot: `${APP_URL}/opengraph-image`,
     browserRequirements: 'Requires JavaScript',
     description:
       'A personal recommendation inbox. Share one link and friends send you movies, series, books, music, games, podcasts and places without creating an account.',

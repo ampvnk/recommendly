@@ -103,6 +103,14 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
       description: list.description
         ?? `${name} is collecting recommendations for “${list.title}”. Add yours. No account needed, takes 20 seconds.`,
       openGraph: {
+        type: 'website',
+        siteName: 'Recommendly',
+        url: `/r/${token}`,
+        title: `Recommend something to ${name} · Recommendly`,
+        description: list.description ?? `Add a pick to “${list.title}”. No account needed.`,
+      },
+      twitter: {
+        card: 'summary_large_image',
         title: `Recommend something to ${name} · Recommendly`,
         description: list.description ?? `Add a pick to “${list.title}”. No account needed.`,
       },

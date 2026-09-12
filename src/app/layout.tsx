@@ -19,6 +19,20 @@ export const metadata: Metadata = {
   description:
     'One link collects every movie, series, book, game, podcast and place recommendation from your friends. No account needed on their side.',
   keywords: ['recommendations', 'movies', 'series', 'books', 'music', 'games', 'podcasts', 'places', 'watchlist', 'friends'],
+  // Without max-image-preview Google falls back to a small thumbnail or none.
+  // max-snippet:-1 lets it choose the snippet length instead of truncating.
+  // Pages that opt out set their own `robots`, which replaces this block.
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
   openGraph: {
     type: 'website',
     siteName: 'Recommendly',
