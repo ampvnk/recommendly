@@ -38,6 +38,10 @@ export default function PrivacyPage() {
         <li><strong>Profile data you choose to add:</strong> profile photo, bio, country, birth date, favorite genres and titles, social media links. All of these are optional. Birth date is used only to confirm you meet the minimum age (16).</li>
         <li><strong>Content:</strong> recommendation lists you create and recommendations submitted to them (title, optional name and note of the person recommending), and any titles you add to your personal library.</li>
         <li><strong>Feedback:</strong> if you send feedback through the in-app widget, we store your message, the page you were on, and (if you provide it) your email, so we can fix issues and reply. Providing an email is optional.</li>
+        <li><strong>Referrals:</strong> if you sign up through another user&rsquo;s invite link, we
+        store a permanent link between your account and theirs. It is used to count how many
+        people they invited, which unlocks additional shelves for them. They see the number,
+        never your email address or any other detail of your account.</li>
         <li><strong>Technical data:</strong> essential authentication cookies, and IP addresses processed transiently for rate limiting and abuse prevention. We do not keep IP-based browsing logs.</li>
       </ul>
       <p>
@@ -50,6 +54,7 @@ export default function PrivacyPage() {
         <li><strong>Providing the Service</strong> (account, lists, recommendations). Legal basis: performance of a contract (Art. 6(1)(b) GDPR).</li>
         <li><strong>Optional profile details</strong> (birth date, favorites, photo, bio). Legal basis: your consent (Art. 6(1)(a) GDPR). You can remove them at any time in Settings; that withdraws the consent.</li>
         <li><strong>Handling feedback you send</strong> and <strong>security, rate limiting and abuse prevention</strong>. Legal basis: legitimate interest (Art. 6(1)(f) GDPR) in fixing bugs and keeping the Service available and safe.</li>
+        <li><strong>Referrals</strong> (linking your account to whoever invited you). Legal basis: legitimate interest (Art. 6(1)(f) GDPR) in running the invite feature the referrer chose to use. Signing up through an invite link is always optional: the same form without the link creates an ordinary account.</li>
       </ul>
       <p>We do not use your data for profiling or automated decision-making, and we do not show ads.</p>
 
@@ -61,6 +66,11 @@ export default function PrivacyPage() {
         you receive are <strong>private by default</strong>. They appear on your public
         profile only if you explicitly enable &quot;Public recs&quot; for a list, and you can turn
         that off again at any time.
+      </p>
+      <p>
+        If you signed up through someone&rsquo;s invite link, that connection is visible to them
+        only as a count of how many invitations led to a confirmed account. Your username,
+        email address and profile are not surfaced to them by the referral itself.
       </p>
       <p>
         Your public profile is also listed in our sitemap, which means{' '}
