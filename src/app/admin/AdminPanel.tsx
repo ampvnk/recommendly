@@ -107,7 +107,7 @@ export default function AdminPanel({ initialEnabled, initialMode, initialMessage
               id="mnt-msg" rows={2} maxLength={200}
               value={message} onChange={e => setMessage(e.target.value)}
               placeholder="e.g. Upgrading the database, back within the hour."
-              className="w-full px-4 py-2.5 rounded-xl bg-sunken border border-line text-sm text-ink placeholder-ink-3 focus:outline-none focus:border-blue-500/40 transition-all resize-none"
+              className="w-full px-4 py-2.5 text-sm resize-none rounded-ui bg-surface border border-line-firm text-ink placeholder-ink-3 outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
             />
           </div>
         )}

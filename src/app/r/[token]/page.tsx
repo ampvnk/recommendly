@@ -1,80 +1,12 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Film, Tv, BookOpen, Music, Gamepad2, Podcast, MapPin } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
-import type { RecommendationList, Profile, Category } from '@/types'
+import type { RecommendationList, Profile } from '@/types'
+import { CATEGORY_META } from '@/lib/categories'
 import RecommendForm from './RecommendForm'
 import Avatar from '@/components/ui/Avatar'
 import SiteNav from '@/components/SiteNav'
-
-// Per-category visual config — vivid accents, calm backgrounds
-const CAT_BG: Record<Category, {
-  blobA: string; blobB: string
-  accent: string; ring: string; iconBg: string; label: string
-}> = {
-  movies: {
-    blobA: 'rgba(37,99,235,0.05)',
-    blobB: 'rgba(29,78,216,0.05)',
-    accent: '#3B82F6',
-    ring: 'rgba(59,130,246,0.20)',
-    iconBg: 'rgba(37,99,235,0.05)',
-    label: 'Movies',
-  },
-  series: {
-    blobA: 'rgba(124,58,237,0.05)',
-    blobB: 'rgba(109,40,217,0.18)',
-    accent: '#A78BFA',
-    ring: 'rgba(167,139,250,0.20)',
-    iconBg: 'rgba(124,58,237,0.05)',
-    label: 'Series',
-  },
-  books: {
-    blobA: 'rgba(234,88,12,0.22)',
-    blobB: 'rgba(194,65,12,0.16)',
-    accent: '#F97316',
-    ring: 'rgba(249,115,22,0.20)',
-    iconBg: 'rgba(234,88,12,0.15)',
-    label: 'Books',
-  },
-  music: {
-    blobA: 'rgba(22,163,74,0.22)',
-    blobB: 'rgba(21,128,61,0.16)',
-    accent: '#22C55E',
-    ring: 'rgba(34,197,94,0.20)',
-    iconBg: 'rgba(22,163,74,0.15)',
-    label: 'Music',
-  },
-  games: {
-    blobA: 'rgba(220,38,38,0.22)',
-    blobB: 'rgba(185,28,28,0.16)',
-    accent: '#EF4444',
-    ring: 'rgba(239,68,68,0.20)',
-    iconBg: 'rgba(220,38,38,0.15)',
-    label: 'Games',
-  },
-  podcasts: {
-    blobA: 'rgba(8,145,178,0.22)',
-    blobB: 'rgba(14,116,144,0.16)',
-    accent: '#06B6D4',
-    ring: 'rgba(6,182,212,0.20)',
-    iconBg: 'rgba(8,145,178,0.15)',
-    label: 'Podcasts',
-  },
-  places: {
-    blobA: 'rgba(219,39,119,0.22)',
-    blobB: 'rgba(190,24,93,0.16)',
-    accent: '#EC4899',
-    ring: 'rgba(236,72,153,0.20)',
-    iconBg: 'rgba(219,39,119,0.15)',
-    label: 'Places',
-  },
-}
-
-const CAT_ICON: Record<Category, React.ElementType> = {
-  movies: Film, series: Tv, books: BookOpen, music: Music,
-  games: Gamepad2, podcasts: Podcast, places: MapPin,
-}
 
 // Share-token pages stay out of search engines, but chat/social link
 // previews still deserve a proper title + description.
@@ -166,65 +98,44 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
   }
 
   const ownerCountry = typedOwner.country ?? 'US'
-  const cfg = CAT_BG[typedList.category]
-  const Icon = CAT_ICON[typedList.category]
+  const meta = CATEGORY_META[typedList.category]
+  const Icon = meta.Icon
+  const accent = meta.accent
   const ownerName = typedOwner.display_name || typedOwner.username
 
   return (
-    <div className="relative min-h-screen flex flex-col px-4">
-
-      {/* ── Background — static category-tinted blobs ── */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-[20%] -left-[15%] w-[60%] h-[60%] rounded-full blur-[160px]"
-          style={{ background: cfg.blobA }} />
-        <div className="absolute bottom-[-20%] right-[-15%] w-[55%] h-[55%] rounded-full blur-[150px]"
-          style={{ background: cfg.blobB }} />
-        <div className="absolute top-[35%] left-[45%] w-[35%] h-[35%] rounded-full blur-[130px]"
-          style={{ background: 'rgba(124,58,237,0.05)' }} />
-      </div>
-
-      {/* ── Mini navbar ── */}
+    <div className="min-h-screen flex flex-col px-4">
       <SiteNav />
 
       {/* ── Content — two columns on desktop so nothing needs scrolling ── */}
-      <main className="relative z-10 flex-1 flex items-center justify-center py-3 lg:py-8">
+      <main className="flex-1 flex items-center justify-center py-3 lg:py-8">
         <div className="w-full max-w-5xl lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12 lg:items-center">
 
           {/* ── Left — who's asking. Photo beside the text on phones (wide,
                not tall), stacked above it on desktop. ── */}
           <div className="mb-5 lg:mb-0">
            <div className="flex items-center gap-4 lg:block">
-            <div className="relative flex-shrink-0 lg:inline-block lg:mb-5">
-              <div aria-hidden className="absolute -inset-3 rounded-full blur-2xl"
-                style={{ background: cfg.iconBg }} />
-              <div className="relative w-14 h-14 lg:w-24 lg:h-24 rounded-full overflow-hidden border-2 shadow-card "
-                style={{ borderColor: cfg.accent }}>
-                <Avatar src={typedOwner.avatar_url} seed={typedOwner.username || 'user'} size={96}
-                  className="w-full h-full object-cover" />
-              </div>
-              <span className="absolute -bottom-1 -right-1 w-6 h-6 lg:w-9 lg:h-9 rounded-full flex items-center justify-center border-2 shadow-card"
-                style={{ background: '#070c28', borderColor: cfg.accent }}>
-                <Icon className="w-3 h-3 lg:w-4 lg:h-4" style={{ color: cfg.accent }} />
-              </span>
+            <div className="w-14 h-14 lg:w-24 lg:h-24 rounded-full overflow-hidden flex-shrink-0 shadow-card lg:inline-block lg:mb-5"
+              style={{ border: '3px solid var(--surface)' }}>
+              <Avatar src={typedOwner.avatar_url} seed={typedOwner.username || 'user'} size={96}
+                className="w-full h-full object-cover" />
             </div>
 
             <div className="min-w-0 flex-1">
-            <h1 className="font-black text-ink tracking-tight leading-[1.05]"
-              style={{ fontSize: 'clamp(1.25rem, 4.2vw, 2.75rem)' }}>
+            <h1 className="text-xl sm:text-3xl lg:text-4xl font-black text-ink tracking-tight leading-[1.1] text-balance">
               Recommend something to{' '}
-              <span style={{ color: cfg.accent }}>{ownerName}</span>
+              <span style={{ color: accent }}>{ownerName}</span>
             </h1>
 
             {/* The list itself */}
-            <div className="frost inline-flex items-center gap-2.5 mt-3 lg:mt-5 pl-2.5 pr-4 py-1.5 rounded-xl"
-              style={{ borderColor: cfg.ring }}>
-              <span className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0"
-                style={{ background: cfg.iconBg }}>
-                <Icon className="w-3 h-3" style={{ color: cfg.accent }} />
+            <div className="inline-flex items-center gap-2.5 mt-3 lg:mt-5 pl-2.5 pr-4 py-1.5 rounded-ui bg-surface border border-line">
+              <span className="w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0"
+                style={{ background: `color-mix(in srgb, ${accent} 12%, transparent)` }}>
+                <Icon className="w-3.5 h-3.5" style={{ color: accent }} />
               </span>
               <span className="text-left min-w-0">
                 <span className="block text-[9px] uppercase tracking-widest font-bold text-ink-3 leading-none">
-                  {cfg.label} list
+                  {meta.label} list
                 </span>
                 <span className="block text-[13px] font-bold text-ink truncate mt-0.5">{typedList.title}</span>
               </span>
@@ -234,8 +145,11 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
 
             {/* Owner's note */}
             {typedList.description && (
-              <div className="mt-3 lg:mt-5 mx-auto lg:mx-0 max-w-md rounded-xl px-4 py-3 border text-left"
-                style={{ background: cfg.iconBg, borderColor: cfg.ring }}>
+              <div className="mt-3 lg:mt-5 mx-auto lg:mx-0 max-w-md rounded-ui px-4 py-3 border text-left"
+                style={{
+                  background: `color-mix(in srgb, ${accent} 8%, transparent)`,
+                  borderColor: `color-mix(in srgb, ${accent} 25%, transparent)`,
+                }}>
                 <p className="text-ink text-[13px] leading-relaxed italic">
                   &ldquo;{typedList.description}&rdquo;
                 </p>
@@ -247,7 +161,7 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
             <p className="hidden lg:block text-sm text-ink-3 mt-6">
               Want your own recommendation inbox?{' '}
               <Link href="/" className="font-bold transition-colors hover:text-ink"
-                style={{ color: cfg.accent }}>
+                style={{ color: accent }}>
                 Get yours &rarr;
               </Link>
             </p>
@@ -255,7 +169,7 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
 
           {/* ── Right — the form ── */}
           <div>
-            <div className="frost-strong rounded-3xl p-4 sm:p-6 shadow-card ">
+            <div className="frost-strong rounded-card p-4 sm:p-6">
               <RecommendForm
                 listId={typedList.id}
                 category={typedList.category}
@@ -269,7 +183,7 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
               <p className="lg:hidden text-[13px] text-ink-3">
                 Want your own inbox?{' '}
                 <Link href="/" className="font-bold transition-colors hover:text-ink"
-                  style={{ color: cfg.accent }}>
+                  style={{ color: accent }}>
                   Get yours &rarr;
                 </Link>
               </p>

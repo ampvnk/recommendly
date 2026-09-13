@@ -1,4 +1,5 @@
 import { Film, Gamepad2, MapPin, Heart, Bell, Link as LinkIcon } from 'lucide-react'
+import Logo from '@/components/ui/Logo'
 
 // Static hero visual: the product itself — an inbox filling up with recs.
 // Pure CSS animations, no client JS.
@@ -42,7 +43,7 @@ export default function HeroShelf() {
         {/* Inbox header */}
         <div className="flex items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="w-5 h-5 rounded-md flex items-center justify-center text-white text-[10px] font-black flex-shrink-0 bg-brand">R</span>
+            <Logo size={20} />
             <p className="text-xs font-bold text-ink truncate">Your inbox</p>
             <span className="text-[10px] font-bold text-blue-700 bg-blue-500/10 border border-blue-500/25 px-1.5 py-0.5 rounded-full flex-shrink-0">3 new</span>
           </div>

@@ -185,7 +185,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   const profileUrl = `${appUrl}/u/${typedProfile.username}`
 
   return (
-    <div className="relative min-h-screen">
+    <div className="min-h-screen">
       {/* ProfilePage rather than plain Person: this page is *about* someone and
           its whole point is the "recommend to them" action, which is what the
           mainEntity + potentialAction pair expresses. */}
@@ -213,33 +213,26 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         } : {}),
       }} />
 
-      {/* Background blobs */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-[15%] -left-[10%] w-[55%] h-[55%] rounded-full blur-[150px]"
-          style={{ background: 'rgba(37,99,235,0.05)' }} />
-        <div className="absolute bottom-[-15%] right-[-10%] w-[50%] h-[50%] rounded-full blur-[140px]"
-          style={{ background: 'rgba(124,58,237,0.05)' }} />
-      </div>
-
       <SiteNav />
 
-      <main className="relative z-10 max-w-4xl mx-auto px-4 py-8 sm:py-10">
+      {/* Narrower than the dashboard on purpose. The manual reads this as a
+          link-in-bio page, judged in two seconds, and at 4xl the hero row left
+          a third of the card empty. 3xl still holds the two columns of shelf
+          cards the manual asks for. */}
+      <main className="max-w-3xl mx-auto px-4 py-8 sm:py-10">
 
         {/* ══ Profile hero — photo, name, bio, at-a-glance numbers ══ */}
-        <section className="frost-strong rounded-3xl p-6 sm:p-8 mb-8 shadow-card ">
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-7 text-center sm:text-left">
-            <div className="relative flex-shrink-0">
-              <div aria-hidden className="absolute -inset-3 rounded-full blur-2xl bg-brand opacity-30" />
-              <div className="relative p-[3px] rounded-full bg-brand shadow-[0_10px_40px_rgba(59,130,246,0.4)]">
-                <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-paper">
-                  <Avatar src={typedProfile.avatar_url} seed={typedProfile.username} size={112} />
-                </div>
-              </div>
+        {/* The photo is the photo. It had a blurred glow behind it and a
+            gradient ring around it, which is two pieces of decoration around
+            the one element that is already the focal point. */}
+        <section className="frost-strong rounded-card p-6 sm:p-7 mb-8">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6 text-center sm:text-left">
+            <div className="w-24 h-24 rounded-full overflow-hidden border border-line flex-shrink-0">
+              <Avatar src={typedProfile.avatar_url} seed={typedProfile.username} size={96} />
             </div>
 
             <div className="min-w-0 flex-1">
-              <h1 className="font-black tracking-tight text-ink leading-tight"
-                style={{ fontSize: 'clamp(1.75rem, 5vw, 2.5rem)' }}>
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-ink leading-tight text-balance">
                 {displayName}
               </h1>
               <p className="text-ink-3 text-sm font-medium mt-0.5">@{typedProfile.username}</p>
@@ -266,7 +259,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                   {socialLinks.map(({ key, icon: Icon, href, label }) => (
                     <a key={key} href={href!} target="_blank" rel="noopener noreferrer"
                       title={label} aria-label={label}
-                      className="w-10 h-10 rounded-xl bg-sunken border-2 border-line flex items-center justify-center text-ink-2 transition-all duration-200 hover:bg-sunken hover:border-line-firm hover:text-ink hover:-translate-y-0.5 hover:shadow-card hover:">
+                      className="w-10 h-10 rounded-ui bg-surface border border-line-firm flex items-center justify-center text-ink-2 transition-all hover:bg-sunken hover:text-ink hover:-translate-y-0.5">
                       <Icon className="w-[18px] h-[18px]" />
                     </a>
                   ))}
@@ -282,7 +275,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
             Recommend {displayName} something
           </SectionHead>
           {typedLists.length === 0 ? (
-            <div className="frost rounded-2xl py-14 flex flex-col items-center gap-3">
+            <div className="frost rounded-card py-14 flex flex-col items-center gap-3">
               <Inbox className="w-8 h-8 text-ink-3" />
               <p className="text-ink-3 text-sm">No lists yet, check back soon</p>
             </div>
@@ -293,25 +286,25 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                 const count = (list.recommendations ?? []).length
                 return (
                   <Link key={list.id} href={`/r/${list.token}`}
-                    className="group relative frost-strong rounded-2xl p-4 sm:p-5 flex items-center gap-4 transition-all hover:-translate-y-1 border-2 overflow-hidden"
-                    style={{ borderColor: `color-mix(in srgb, ${m.accent} 19%, transparent)` }}>
-                    {/* accent wash that lights up on hover */}
-                    <span aria-hidden className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                      style={{ background: `linear-gradient(120deg, color-mix(in srgb, ${m.accent} 13%, transparent), transparent 70%)` }} />
-                    <span className="relative w-14 h-14 rounded-2xl flex items-center justify-center border-2 flex-shrink-0 transition-transform group-hover:scale-110"
-                      style={{ background: `color-mix(in srgb, ${m.accent} 9%, transparent)`, borderColor: `color-mix(in srgb, ${m.accent} 25%, transparent)` }}>
-                      <m.Icon className="w-7 h-7" style={{ color: m.accent }} />
+                    className="group bg-surface rounded-ui p-4 flex items-center gap-3.5 border transition-transform hover:-translate-y-0.5"
+                    style={{ borderColor: `color-mix(in srgb, ${m.accent} 20%, transparent)` }}>
+                    <span className="w-11 h-11 rounded-ui flex items-center justify-center border flex-shrink-0"
+                      style={{
+                        background: `color-mix(in srgb, ${m.accent} 12%, transparent)`,
+                        borderColor: `color-mix(in srgb, ${m.accent} 32%, transparent)`,
+                      }}>
+                      <m.Icon className="w-5 h-5" style={{ color: m.accent }} />
                     </span>
-                    <div className="relative flex-1 min-w-0">
-                      <p className="font-black text-ink text-[17px] leading-snug truncate">{list.title}</p>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-black text-ink text-[15px] leading-snug truncate">{list.title}</p>
                       <p className="text-[13px] text-ink-2 truncate mt-0.5">
-                        {list.description || `Send ${displayName} a ${m.label.toLowerCase().replace(/s$/, '')} tip`}
+                        {list.description || `Send ${displayName} a ${m.one} tip`}
                       </p>
-                      <span className="inline-block text-[11px] font-black mt-1.5" style={{ color: m.accent }}>
+                      <span className="inline-block text-[11px] font-black mt-1" style={{ color: m.accent }}>
                         {count > 0 ? `${count} rec${count !== 1 ? 's' : ''}` : 'Add yours'}
                       </span>
                     </div>
-                    <ArrowRight className="relative w-5 h-5 flex-shrink-0 transition-all group-hover:translate-x-1" style={{ color: m.accent }} />
+                    <ArrowRight className="w-4 h-4 flex-shrink-0 transition-transform group-hover:translate-x-0.5" style={{ color: m.accent }} />
                   </Link>
                 )
               })}
@@ -323,15 +316,15 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         {(tasteChips.length > 0 || tasteLines.length > 0) && (
           <section className="mb-10">
             <SectionHead>Taste</SectionHead>
-            <div className="frost rounded-2xl p-5 flex flex-col gap-4">
+            <div className="frost rounded-card p-5 flex flex-col gap-4">
               {tasteChips.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {tasteChips.map((c, i) => {
                     const m = CATEGORY_META[c.cat]
                     return (
                       <span key={`${c.label}-${i}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold"
-                        style={{ background: `color-mix(in srgb, ${m.accent} 7%, transparent)`, borderColor: `color-mix(in srgb, ${m.accent} 21%, transparent)`, color: m.accent }}>
+                        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-ui border text-[13px] font-bold"
+                        style={{ background: `color-mix(in srgb, ${m.accent} 12%, transparent)`, borderColor: `color-mix(in srgb, ${m.accent} 32%, transparent)`, color: m.accent }}>
                         <m.Icon className="w-3.5 h-3.5" />{c.label}
                       </span>
                     )
@@ -389,13 +382,15 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                                 </div>
                               )}
                               {g.all.length > 1 && (
-                                <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-amber-500/95 text-[9px] font-black text-black">
+                                <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[9px] font-black text-white"
+                                  style={{ background: 'var(--brand)' }}>
                                   ×{g.all.length}
                                 </span>
                               )}
                               {g.primary.rating ? (
-                                <span className="absolute bottom-1.5 right-1.5 flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-sunken text-[10px] font-bold text-rose-700">
-                                  <Heart className="w-2.5 h-2.5" style={{ fill: '#fb7185' }} />{g.primary.rating}
+                                <span className="absolute bottom-1.5 right-1.5 flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-surface border border-line text-[10px] font-bold"
+                                  style={{ color: 'var(--cat-places)' }}>
+                                  <Heart className="w-2.5 h-2.5" style={{ fill: 'var(--cat-places)' }} />{g.primary.rating}
                                 </span>
                               ) : null}
                             </div>
@@ -420,14 +415,14 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         )}
 
         {/* ══ Upsell — an actual card, not grey fine print ══ */}
-        <section className="rounded-2xl px-6 py-7 text-center border border-line"
-          style={{ background: 'linear-gradient(120deg, rgba(37,99,235,0.05), rgba(124,58,237,0.05))' }}>
+        <section className="rounded-card px-6 py-7 text-center border border-line"
+          style={{ background: 'var(--brand-wash)' }}>
           <p className="text-lg font-black text-ink tracking-tight">Want your own inbox?</p>
-          <p className="text-sm text-ink-2/90 mt-1.5 max-w-sm mx-auto leading-relaxed">
+          <p className="text-sm text-ink-2 mt-1.5 max-w-sm mx-auto leading-relaxed">
             Collect every tip your friends send you, behind one link that&rsquo;s yours.
           </p>
           <Link href="/auth/register"
-            className="inline-flex items-center gap-2 mt-5 px-6 py-3 rounded-xl text-white text-sm font-bold bg-brand transition-all hover:-translate-y-0.5 shadow-[0_12px_32px_rgba(59,130,246,0.4)]">
+            className="inline-flex items-center gap-2 mt-5 h-11 px-5 rounded-ui text-white text-sm font-bold bg-brand shadow-lift transition-transform hover:-translate-y-0.5">
             Get your link <ArrowRight className="w-4 h-4" />
           </Link>
           <p className="mt-4">

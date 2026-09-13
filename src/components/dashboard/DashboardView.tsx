@@ -44,8 +44,8 @@ function CopyBtn({ url, size = 'md' }: { url: string; size?: 'sm' | 'md' }) {
       'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card hover:',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40',
       copied
-        ? 'bg-green-500/20 border-green-500/50 text-green-700'
-        : 'bg-blue-500/12 border-blue-500/35 text-blue-700 hover:bg-blue-500/20 hover:border-blue-500/50',
+        ? 'bg-green-500/15 border-green-500/40 text-green-700'
+        : 'bg-surface border-line-firm text-ink-2 hover:text-ink hover:bg-sunken hover:border-line-firm',
       size === 'sm' ? 'h-8 px-3 text-xs' : 'h-9 px-3.5 text-[13px]'
     )}>
       {copied
@@ -81,7 +81,7 @@ function ActionBtn({
   icon: React.ElementType
   label: string
   tip: string
-  tone?: 'neutral' | 'green' | 'blue' | 'pink' | 'red'
+  tone?: 'neutral' | 'green' | 'red'
   active?: boolean
   onClick?: () => void
   href?: string
@@ -90,10 +90,8 @@ function ActionBtn({
   tipAlign?: 'center' | 'right'
 }) {
   const TONES = {
-    neutral: 'bg-sunken border-line text-ink-2 hover:text-ink hover:bg-sunken hover:border-line-firm',
+    neutral: 'bg-surface border-line-firm text-ink-2 hover:text-ink hover:bg-sunken',
     green:   'bg-green-500/12 border-green-500/35 text-green-700 hover:bg-green-500/20 hover:border-green-500/50',
-    blue:    'bg-blue-500/12 border-blue-500/35 text-blue-700 hover:bg-blue-500/20 hover:border-blue-500/50',
-    pink:    'bg-pink-500/12 border-pink-500/35 text-pink-700 hover:bg-pink-500/20 hover:border-pink-500/50',
     red:     'bg-sunken border-line text-ink-2 hover:text-red-700 hover:bg-red-500/15 hover:border-red-500/40',
   }
   const cls = cn(
@@ -508,7 +506,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap sm:flex-shrink-0">
             <button
               onClick={() => { setShowBadges(true); setUnseenBadges(0) }}
-              data-tour="badges account"
+              data-tour="badges"
               title={unseenBadges > 0
                 ? `${unseenBadges} new badge${unseenBadges !== 1 ? 's' : ''}, tap to see`
                 : `Badges · ${badgeEarnedCount}/${BADGES.length} earned`}
@@ -527,7 +525,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 data-tour="new-list"
                 onClick={() => setShowInvite(true)}
                 title={`You've used all ${shelfLimit} shelves. Invite friends to unlock more`}
-                className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-semibold rounded-full transition-all hover:-translate-y-0.5 shadow-[0_10px_30px_rgba(99,102,241,0.35)] bg-gradient-to-r from-indigo-600 to-violet-600"
+                className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-bold rounded-full bg-brand shadow-lift transition-transform hover:-translate-y-0.5"
               >
                 <Lock className="w-3.5 h-3.5" /> Unlock more
               </button>
@@ -536,10 +534,10 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 data-tour="new-list"
                 onClick={() => setShowCreate(true)}
                 title={`${localLists.length}/${shelfLimit} shelves used`}
-                className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-semibold rounded-full transition-all hover:-translate-y-0.5 shadow-[0_10px_30px_rgba(59,130,246,0.35)] hover:shadow-[0_14px_36px_rgba(59,130,246,0.45)] bg-brand"
+                className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-bold rounded-full bg-brand shadow-lift transition-transform hover:-translate-y-0.5"
               >
                 <Plus className="w-4 h-4" /> New list
-                <span className="text-[11px] font-bold text-ink/70">{localLists.length}/{shelfLimit}</span>
+                <span className="text-[11px] font-bold text-white/70">{localLists.length}/{shelfLimit}</span>
               </button>
             )}
           </div>
@@ -607,7 +605,10 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
           <div className="frost-strong rounded-3xl p-4 sm:p-6 shadow-card  flex flex-col gap-4">
 
             {/* List header */}
-            <div className="flex items-center justify-between gap-3 flex-wrap">
+            {/* relative + z-20 so the action tooltips, which hang below the row,
+                paint over the search bar instead of behind it. A z-index on the
+                tooltip alone does nothing: it only ranks inside this parent. */}
+            <div className="relative z-20 flex items-center justify-between gap-3 flex-wrap">
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-lg sm:text-xl font-black text-ink tracking-tight">{selectedList.title}</h2>
@@ -639,7 +640,6 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                   <ActionBtn
                     icon={Share2}
                     label="Story"
-                    tone="pink"
                     tip="Generate a ready-made image for your Instagram story, with a spot for the link sticker."
                     onClick={() => setShowShare(true)}
                     iconMotion="group-hover/act:scale-110 group-hover/act:-rotate-12"
@@ -669,7 +669,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                     <input
                       type="text" value={searchQ} onChange={e => setSearchQ(e.target.value)}
                       placeholder="Search by title, author, name..."
-                      className="w-full h-9 pl-9 pr-8 rounded-full bg-sunken border border-line text-sm text-ink placeholder-ink-3 focus:outline-none focus:border-blue-500/40 focus:bg-sunken transition-all"
+                      className="w-full h-9 pl-9 pr-8 rounded-full bg-surface border border-line-firm text-sm text-ink placeholder-ink-3 outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
                     />
                     {searchQ && (
                       <button onClick={() => setSearchQ('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-3 hover:text-ink">

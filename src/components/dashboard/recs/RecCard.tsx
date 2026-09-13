@@ -40,7 +40,7 @@ function PersonalNote({ value, onSave }: { value: string | null; onSave: (note: 
         onChange={e => setDraft(e.target.value)}
         placeholder="Your note after watching..."
         ref={desktopAutoFocus}
-        className="w-full px-2.5 py-1.5 rounded-lg bg-sunken border border-line text-xs text-ink placeholder-ink-3 focus:outline-none focus:border-blue-500/40 resize-none"
+        className="w-full px-2.5 py-1.5 text-xs resize-none rounded-ui bg-surface border border-line-firm text-ink placeholder-ink-3 outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
       />
       <div className="flex gap-1.5">
         <button onClick={() => { onSave(draft); setOpen(false) }}

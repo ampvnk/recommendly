@@ -18,7 +18,7 @@ export default async function AppleIcon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(120deg, #2563eb, #7c3aed)',
+          background: 'linear-gradient(120deg, #4F46E5, #7C3AED)',
           color: '#fff',
           fontSize: 110,
           fontWeight: 900,

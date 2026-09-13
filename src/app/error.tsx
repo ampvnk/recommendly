@@ -1,41 +1,61 @@
 'use client'
-import { RefreshCw, ArrowLeft } from 'lucide-react'
+import { useEffect } from 'react'
 import Link from 'next/link'
+import { RefreshCw } from 'lucide-react'
+import DeadEnd, { deadEndAction, DeadEndArrow } from '@/components/states/DeadEnd'
 
-export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+/**
+ * Route-level error boundary.
+ *
+ * Next 16 passes `unstable_retry`, which re-fetches and re-renders the
+ * boundary's children; `reset` only clears the error state, so a server-side
+ * failure would come straight back. Retry is what "Try again" has to mean
+ * here, with `reset` kept as the fallback for when the prefix is dropped.
+ *
+ * No SiteNav on purpose: if the nav is what threw, rendering it again inside
+ * the fallback would throw a second time and bounce the user to global-error.
+ */
+export default function Error({
+  error,
+  unstable_retry,
+  reset,
+}: {
+  error: Error & { digest?: string }
+  unstable_retry?: () => void
+  reset?: () => void
+}) {
+  useEffect(() => {
+    console.error(error)
+  }, [error])
+
+  const retry = unstable_retry ?? reset
+
   return (
-    <div className="relative min-h-screen flex flex-col items-center justify-center px-4 text-center overflow-hidden">
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-[15%] -left-[10%] w-[55%] h-[55%] rounded-full blur-[150px]"
-          style={{ background: 'rgba(37,99,235,0.05)' }} />
-        <div className="absolute bottom-[-15%] right-[-10%] w-[50%] h-[50%] rounded-full blur-[140px]"
-          style={{ background: 'rgba(220,38,38,0.10)' }} />
-      </div>
-
-      <div className="relative z-10 max-w-md">
-        <p className="font-black leading-none select-none text-brand"
-          style={{ fontSize: 'clamp(5rem, 18vw, 9rem)' }}>
-          Oops
-        </p>
-        <h1 className="text-xl sm:text-2xl font-black text-ink tracking-tight mt-2 mb-3">
-          Something went wrong.
-        </h1>
-        <p className="text-ink-2 text-sm leading-relaxed mb-8">
-          An unexpected error occurred. It&apos;s on us. Try again,
-          and if it keeps happening, come back in a bit.
-        </p>
-
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button onClick={reset}
-            className="flex items-center gap-2 px-6 py-3 text-white text-sm font-bold rounded-xl transition-all hover:-translate-y-0.5 shadow-[0_10px_30px_rgba(59,130,246,0.35)] bg-brand">
-            <RefreshCw className="w-4 h-4" /> Try again
-          </button>
-          <Link href="/"
-            className="frost flex items-center gap-2 px-6 py-3 text-ink-2 hover:text-ink text-sm font-semibold rounded-xl transition-all hover:bg-sunken">
-            <ArrowLeft className="w-4 h-4" /> Back to home
-          </Link>
-        </div>
-      </div>
+    <div className="min-h-screen flex items-center justify-center px-4 py-12">
+      <DeadEnd
+        icon={RefreshCw}
+        tone="var(--cat-games)"
+        title="Something went wrong"
+        body="It’s on us. Try again, and tell us if it keeps happening."
+        footer={
+          <div className="flex flex-col items-center gap-3">
+            <Link href="/" className="text-xs text-ink-3 hover:text-ink-2 transition-colors">
+              Back to home
+            </Link>
+            {/* The digest is the only handle we and the user share on one
+                specific failure, so it is worth showing rather than hiding. */}
+            {error.digest && (
+              <p className="text-[11px] text-ink-3">
+                Reference <code className="font-mono text-ink-2">{error.digest}</code>
+              </p>
+            )}
+          </div>
+        }
+      >
+        <button type="button" onClick={() => retry?.()} className={deadEndAction}>
+          Try again <DeadEndArrow />
+        </button>
+      </DeadEnd>
     </div>
   )
 }

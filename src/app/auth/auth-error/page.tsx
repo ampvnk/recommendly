@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { AlertCircle } from 'lucide-react'
+import { MailWarning } from 'lucide-react'
+import DeadEnd, { DeadEndLink } from '@/components/states/DeadEnd'
 
 export const metadata: Metadata = {
   title: 'Link expired',
@@ -8,32 +9,25 @@ export const metadata: Metadata = {
 }
 
 // Where /auth/confirm sends users when a token is missing, already used, or
-// expired. Email confirmation links are one-time and short-lived.
+// expired. Email confirmation and password links are one-time and short-lived,
+// so the only useful action is asking for a fresh one.
 export default function AuthErrorPage() {
+  // No nav here: the auth layout already supplies one.
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-sm">
-        <div className="glass rounded-2xl p-8 text-center">
-          <div className="frost w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5"
-            style={{ background: 'rgba(245,158,11,0.14)', borderColor: 'rgba(245,158,11,0.30)' }}>
-            <AlertCircle className="w-7 h-7 text-amber-700" />
-          </div>
-          <h1 className="text-xl font-black text-ink tracking-tight mb-2">This link didn&rsquo;t work</h1>
-          <p className="text-ink-2 text-sm leading-relaxed">
-            The link may have expired or already been used. Confirmation links work once
-            and only for a short time.
-          </p>
-          <div className="flex flex-col gap-2 mt-6">
-            <Link href="/auth/login"
-              className="w-full py-2.5 rounded-xl text-white text-sm font-semibold bg-brand transition-all hover:-translate-y-0.5 shadow-[0_10px_30px_rgba(59,130,246,0.35)]">
-              Go to sign in
-            </Link>
-            <Link href="/auth/forgot-password" className="text-xs text-ink-3 hover:text-ink-2 transition-colors">
-              Need a new password reset link?
-            </Link>
-          </div>
-        </div>
-      </div>
+    <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center px-4 py-12">
+      <DeadEnd
+        icon={MailWarning}
+        tone="var(--cat-books)"
+        title="This link has expired"
+        body="Confirmation links work once and time out. Ask for a fresh one and it will be in your inbox in a minute."
+        footer={
+          <Link href="/auth/login" className="text-xs text-ink-3 hover:text-ink-2 transition-colors">
+            Go to sign in
+          </Link>
+        }
+      >
+        <DeadEndLink href="/auth/forgot-password">Send a new link</DeadEndLink>
+      </DeadEnd>
     </div>
   )
 }

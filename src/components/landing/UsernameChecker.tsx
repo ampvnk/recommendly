@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { Check, X, Loader2, ArrowRight } from 'lucide-react'
+import { Check, X, Loader2 } from 'lucide-react'
 
 type Status = 'idle' | 'checking' | 'available' | 'taken' | 'invalid'
 
@@ -46,61 +46,60 @@ export default function UsernameChecker() {
     router.push(`/auth/register?username=${encodeURIComponent(username)}`)
   }
 
-  return (
-    <div className="w-full max-w-md mx-auto">
-      {/* Soft glow below card */}
-      <div className="relative">
-      <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-3/4 h-10 bg-blue-500/15 rounded-full blur-2xl pointer-events-none" />
-      <div className="glass rounded-2xl p-6 relative">
-        <p className="text-sm font-medium text-ink-2 mb-3 text-center">
-          Check if your username is available
-        </p>
+  const ready = status === 'available'
 
-        <div className="relative">
-          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-3 text-sm font-medium pointer-events-none">
+  return (
+    <div className="w-full">
+      {/* One row, no card and no label: the placeholder already says what the
+          field is for, and the manual keeps the ask to a single gesture. */}
+      <form
+        onSubmit={e => { e.preventDefault(); handleClaim() }}
+        className="flex gap-2"
+      >
+        <div className="relative flex-1 min-w-0">
+          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-3 text-sm font-medium pointer-events-none select-none">
             <span className="hidden sm:inline">rcmndly.com</span>/u/
           </span>
           <input
             type="text"
             value={username}
             onChange={e => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
+            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleClaim() } }}
             placeholder="yourname"
             maxLength={30}
-            className="w-full pl-[3.4rem] sm:pl-[7.5rem] pr-10 py-3 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 focus:outline-none focus:border-blue-500/40 transition-all font-medium"
+            aria-label="Choose your username"
+            spellCheck={false}
+            autoCapitalize="none"
+            className="w-full h-12 pl-[3.4rem] sm:pl-[7.5rem] pr-10 rounded-xl bg-surface border-2 border-line-firm text-ink placeholder-ink-3 font-medium focus:outline-none focus:border-brand transition-all"
           />
-          <div className="absolute right-3 top-1/2 -translate-y-1/2">
-            {status === 'checking' && <Loader2 className="w-4 h-4 text-ink-2 animate-spin" />}
+          <span className="absolute right-3 top-1/2 -translate-y-1/2">
+            {status === 'checking' && <Loader2 className="w-4 h-4 text-ink-3 animate-spin" />}
             {status === 'available' && <Check className="w-4 h-4 text-green-700" />}
             {status === 'taken' && <X className="w-4 h-4 text-red-700" />}
-          </div>
+          </span>
         </div>
 
-        {/* Status message */}
-        <div className="mt-2 min-h-[20px]">
-          {status === 'available' && (
-            <p className="text-xs text-green-700 text-center">✓ Available!</p>
-          )}
-          {status === 'taken' && (
-            <p className="text-xs text-red-700 text-center">Already taken. Try another.</p>
-          )}
-          {status === 'invalid' && username.length > 0 && (
-            <p className="text-xs text-ink-3 text-center">
-              Min. 3 chars · only letters, numbers and _
-            </p>
-          )}
-        </div>
+        <button
+          type="submit"
+          disabled={!ready}
+          className="h-12 px-5 rounded-xl text-white font-bold text-sm flex-shrink-0 bg-brand transition-all
+            enabled:hover:-translate-y-0.5 enabled:shadow-card disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Claim it
+        </button>
+      </form>
 
-        {/* CTA when available */}
+      {/* Fixed height so the layout does not jump as the status changes */}
+      <div className="min-h-[20px] mt-2 text-left">
         {status === 'available' && (
-          <button
-            onClick={handleClaim}
-            className="mt-3 w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-xl transition-all text-sm shadow-card shadow-blue-900/30"
-          >
-            Claim <span className="font-bold">@{username}</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+          <p className="text-xs font-semibold text-green-700">@{username} is free. Take it.</p>
         )}
-      </div>
+        {status === 'taken' && (
+          <p className="text-xs font-semibold text-red-700">Already taken. Try another.</p>
+        )}
+        {status === 'invalid' && username.length > 0 && (
+          <p className="text-xs text-ink-3">Min. 3 characters · letters, numbers and _ only</p>
+        )}
       </div>
     </div>
   )

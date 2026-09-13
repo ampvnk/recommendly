@@ -10,6 +10,7 @@ import BetaBadge from '@/components/ui/BetaBadge'
 import ThemeToggle from '@/components/ThemeToggle'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
+import Logo from '@/components/ui/Logo'
 
 export interface NavProfile {
   username: string
@@ -100,30 +101,32 @@ export default function SiteNav({
   const linkCls = 'px-3 py-2 rounded-full text-sm font-medium text-ink-2 hover:text-ink hover:bg-sunken transition-all'
 
   return (
-    <header className="sticky top-0 z-50 flex justify-center pt-3 sm:pt-4 px-3 pb-2">
-      <nav className="frost flex items-center gap-1 px-2 py-1.5 rounded-full shadow-card  max-w-[calc(100vw-1.5rem)]">
+    // A bar, not a floating pill: it sits on the page rather than hovering
+    // over it, and a single hairline does the separating that a shadow and a
+    // blurred capsule were doing before.
+    <header className="sticky top-0 z-50 bg-surface border-b border-line">
+      <nav className="max-w-5xl mx-auto flex items-center gap-1 px-4 h-14">
 
         {back && (
           <>
-            <Link href="/" className={cn(linkCls, 'flex items-center gap-1.5 flex-shrink-0')}>
-              <ArrowLeft className="w-3.5 h-3.5" />
+            <Link href="/" className={cn(linkCls, 'flex items-center gap-1.5 flex-shrink-0 -ml-2')}>
+              <ArrowLeft className="w-4 h-4" />
               <span className="hidden sm:inline">Back</span>
             </Link>
-            <span className="w-px h-4 bg-sunken" />
+            <span className="w-px h-4 bg-line mx-1" />
           </>
         )}
 
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 group flex-shrink-0">
-          <span className="w-6 h-6 rounded-md flex items-center justify-center text-white text-xs font-black transition-transform group-hover:scale-110 group-hover:-rotate-6 bg-brand">R</span>
-          <span className="text-sm font-bold tracking-tight text-ink hidden sm:inline">Recommendly</span>
+        <Link href="/" className="flex items-center gap-2 pr-3 group flex-shrink-0">
+          <Logo size={28} className="transition-transform group-hover:-rotate-6" />
+          <span className="text-[15px] font-bold tracking-tight text-ink hidden sm:inline">Recommendly</span>
           <BetaBadge />
         </Link>
 
         {/* Section links — landing only, desktop */}
         {sections && (
           <>
-            <span className="hidden md:block w-px h-4 bg-sunken" />
             {SECTIONS.map(s => (
               <a key={s.href} href={s.href} className={cn(linkCls, 'hidden md:block')}>{s.label}</a>
             ))}
@@ -131,22 +134,41 @@ export default function SiteNav({
         )}
 
         {/* Dashboard — always one tap away while signed in, on every page and
-            every screen size. Label collapses to the icon when space is tight. */}
+            every screen size. Label collapses to the icon when space is tight.
+
+            The one coloured thing among the links, because it is the only one
+            that leads anywhere a signed-in person wants to go; wearing the
+            same grey as "FAQ" it disappeared. Still a wash and not the brand
+            gradient: the gradient belongs to the primary CTA alone. On the
+            dashboard itself it drops to a plain current-page chip, since a
+            button pointing at the page you are on is noise. */}
         {profile && (
-          <>
-            <span className="w-px h-4 bg-sunken flex-shrink-0" />
-            <Link href="/dashboard" aria-label="Dashboard"
-              className={cn(linkCls, 'flex items-center gap-1.5 flex-shrink-0',
-                pathname === '/dashboard' && 'bg-sunken text-ink')}>
-              <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
-              <span className="hidden sm:inline">Dashboard</span>
-            </Link>
-          </>
+          <Link
+            href="/dashboard"
+            aria-label="Dashboard"
+            aria-current={pathname === '/dashboard' ? 'page' : undefined}
+            className={cn(
+              'flex items-center gap-1.5 flex-shrink-0 px-3 py-1.5 rounded-ui border',
+              'text-sm font-bold transition-colors',
+              pathname === '/dashboard'
+                ? 'bg-sunken border-line text-ink-2'
+                : 'hover:brightness-95'
+            )}
+            style={pathname === '/dashboard' ? undefined : {
+              background: 'var(--brand-wash)',
+              borderColor: 'color-mix(in srgb, var(--brand) 32%, transparent)',
+              color: 'var(--brand-ink)',
+            }}
+          >
+            <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
+            <span className="hidden sm:inline">Dashboard</span>
+          </Link>
         )}
 
-        <span className="w-px h-4 bg-sunken flex-shrink-0" />
+        {/* Push the account cluster to the far edge */}
+        <span className="flex-1" />
 
-        <span className="hidden sm:block flex-shrink-0"><ThemeToggle /></span>
+        <span className="hidden sm:block flex-shrink-0 mr-1"><ThemeToggle /></span>
 
         {/* ── Right side ── */}
         {profile ? (
@@ -168,7 +190,7 @@ export default function SiteNav({
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 top-full mt-2 w-56 rounded-2xl overflow-hidden animate-pop-in
+              <div className="absolute right-0 top-full mt-2 w-56 rounded-xl overflow-hidden animate-pop-in
                 bg-surface border border-line-firm shadow-lift">
                 <div className="flex items-center gap-2.5 px-4 py-3 border-b border-line">
                   <span className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 border border-line block">
@@ -198,40 +220,54 @@ export default function SiteNav({
           </div>
         ) : loaded ? (
           <>
-            <Link href="/auth/login"
-              className="px-2.5 sm:px-3 py-2 rounded-full text-sm font-medium text-ink hover:text-ink hover:bg-sunken transition-all flex-shrink-0">
+            <Link href="/auth/login" className={cn(linkCls, 'flex-shrink-0 hidden sm:block')}>
               Sign in
             </Link>
             <Link href="/auth/register"
-              className="group flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-sm font-bold text-white transition-all hover:-translate-y-px shadow-[0_8px_24px_rgba(59,130,246,0.4)] flex-shrink-0 bg-brand">
+              className="group flex items-center gap-1.5 h-9 px-4 rounded-xl text-sm font-bold text-white transition-all hover:-translate-y-0.5 shadow-card flex-shrink-0 bg-brand ml-1">
               Get started
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </>
         ) : (
-          /* keep the pill from jumping while the session resolves */
+          /* reserve the width so the bar does not jump while the session resolves */
           <div className="w-[8.5rem] h-9" />
         )}
 
-        {/* Mobile hamburger — section links only */}
-        {sections && (
-          <div className="relative md:hidden flex-shrink-0" ref={navRef}>
-            <button onClick={() => setNavOpen(o => !o)} aria-label="Menu"
-              className="flex items-center justify-center w-9 h-9 rounded-full text-ink hover:text-ink hover:bg-sunken transition-all">
-              {navOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-            {navOpen && (
-              <div className="frost-strong absolute right-0 top-full mt-2 w-52 rounded-2xl shadow-card  overflow-hidden animate-pop-in p-1.5 flex flex-col">
-                {SECTIONS.map(s => (
-                  <a key={s.href} href={s.href} onClick={() => setNavOpen(false)}
-                    className="px-3 py-2.5 rounded-xl text-sm font-medium text-ink-2 active:bg-sunken hover:text-ink hover:bg-sunken transition-all">
-                    {s.label}
-                  </a>
-                ))}
+        {/* Mobile menu — the only place a phone can reach the theme switch,
+            so it is not limited to the landing page. */}
+        <div className="relative sm:hidden flex-shrink-0 ml-1" ref={navRef}>
+          <button onClick={() => setNavOpen(o => !o)} aria-label="Menu" aria-expanded={navOpen}
+            className="flex items-center justify-center w-9 h-9 rounded-lg text-ink-2 hover:text-ink hover:bg-sunken transition-all">
+            {navOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+          {navOpen && (
+            <div className="absolute right-0 top-full mt-2 w-56 rounded-xl bg-surface border border-line-firm shadow-lift overflow-hidden animate-pop-in flex flex-col">
+              {sections && (
+                <div className="p-1.5 flex flex-col border-b border-line">
+                  {SECTIONS.map(x => (
+                    <a key={x.href} href={x.href} onClick={() => setNavOpen(false)}
+                      className="px-3 py-2.5 rounded-lg text-sm font-medium text-ink-2 active:bg-sunken hover:text-ink hover:bg-sunken transition-all">
+                      {x.label}
+                    </a>
+                  ))}
+                </div>
+              )}
+              {!profile && loaded && (
+                <div className="p-1.5 border-b border-line">
+                  <Link href="/auth/login" onClick={() => setNavOpen(false)}
+                    className="block px-3 py-2.5 rounded-lg text-sm font-medium text-ink-2 hover:text-ink hover:bg-sunken transition-all">
+                    Sign in
+                  </Link>
+                </div>
+              )}
+              <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+                <span className="text-sm font-medium text-ink-2">Theme</span>
+                <ThemeToggle />
               </div>
-            )}
-          </div>
-        )}
+            </div>
+          )}
+        </div>
       </nav>
     </header>
   )

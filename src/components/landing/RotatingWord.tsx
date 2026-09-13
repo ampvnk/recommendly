@@ -1,18 +1,29 @@
 'use client'
 import { useEffect, useState } from 'react'
 
-const GRADIENT = {
-  background: 'linear-gradient(120deg, #60a5fa, #a78bfa)',
-  WebkitBackgroundClip: 'text',
-  backgroundClip: 'text',
-  WebkitTextFillColor: 'transparent',
-} as const
-
-export default function RotatingWord({ words, intervalMs = 2200 }: { words: string[]; intervalMs?: number }) {
+/**
+ * The hero's rotating line, from the original design.
+ *
+ * Solid brand ink, not the gradient it used to be: gradient text needs
+ * background-clip and goes unreadable the moment it is small, which is the
+ * same reason .text-brand stopped being a gradient. The manual keeps the
+ * gradient for the primary CTA alone.
+ *
+ * A word that swaps itself every two seconds is motion, so it holds on the
+ * first word for anyone who asked the system for less of it.
+ */
+export default function RotatingWord({
+  words,
+  intervalMs = 2200,
+}: {
+  words: string[]
+  intervalMs?: number
+}) {
   const [idx, setIdx] = useState(0)
   const [leaving, setLeaving] = useState(false)
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const t = setInterval(() => {
       setLeaving(true)
       setTimeout(() => {
@@ -25,9 +36,9 @@ export default function RotatingWord({ words, intervalMs = 2200 }: { words: stri
 
   return (
     <span
-      className="inline-block transition-all duration-250"
+      className="inline-block"
       style={{
-        ...GRADIENT,
+        color: 'var(--brand-ink)',
         opacity: leaving ? 0 : 1,
         transform: leaving ? 'translateY(0.18em)' : 'translateY(0)',
         transition: 'opacity 0.25s ease, transform 0.25s ease',

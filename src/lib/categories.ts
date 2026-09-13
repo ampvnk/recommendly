@@ -6,14 +6,17 @@ import type { Category } from '@/types'
 
 export const BRAND_GRADIENT = 'linear-gradient(120deg, #4F46E5, #7C3AED)'
 
-export const CATEGORY_META: Record<Category, { label: string; Icon: React.ElementType; accent: string }> = {
-  movies: { label: 'Movies', Icon: Film,     accent: 'var(--cat-movies)' },
-  series: { label: 'Series', Icon: Tv,       accent: 'var(--cat-series)' },
-  books:  { label: 'Books',  Icon: BookOpen, accent: 'var(--cat-books)' },
-  music:  { label: 'Music',  Icon: Music,    accent: 'var(--cat-music)' },
-  games:    { label: 'Games',    Icon: Gamepad2, accent: 'var(--cat-games)' },
-  podcasts: { label: 'Podcasts', Icon: Podcast,  accent: 'var(--cat-podcasts)' },
-  places:   { label: 'Places',   Icon: MapPin,   accent: 'var(--cat-places)' },
+// `one` is the singular the copy actually needs. Trimming the plural label
+// was producing "Pick a serie" and "Send them a serie tip", and there is no
+// rule that turns Series into Show or Music into Song either.
+export const CATEGORY_META: Record<Category, { label: string; one: string; Icon: React.ElementType; accent: string }> = {
+  movies: { label: 'Movies', one: 'movie', Icon: Film,     accent: 'var(--cat-movies)' },
+  series: { label: 'Series', one: 'show',  Icon: Tv,       accent: 'var(--cat-series)' },
+  books:  { label: 'Books',  one: 'book',  Icon: BookOpen, accent: 'var(--cat-books)' },
+  music:  { label: 'Music',  one: 'song',  Icon: Music,    accent: 'var(--cat-music)' },
+  games:    { label: 'Games',    one: 'game',    Icon: Gamepad2, accent: 'var(--cat-games)' },
+  podcasts: { label: 'Podcasts', one: 'podcast', Icon: Podcast,  accent: 'var(--cat-podcasts)' },
+  places:   { label: 'Places',   one: 'place',   Icon: MapPin,   accent: 'var(--cat-places)' },
 }
 
 export const CATEGORY_ICON: Record<Category, React.ElementType> = {

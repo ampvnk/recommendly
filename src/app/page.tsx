@@ -4,11 +4,13 @@ import { CATEGORY_META } from '@/lib/categories'
 import UsernameChecker from '@/components/landing/UsernameChecker'
 import SiteNav from '@/components/SiteNav'
 import ScrollReveal from '@/components/landing/ScrollReveal'
+import RotatingWord from '@/components/landing/RotatingWord'
 import Faq from '@/components/landing/Faq'
 import type { Category } from '@/types'
 import type { Metadata } from 'next'
 import JsonLd from '@/components/JsonLd'
 import { FAQ_ITEMS } from '@/lib/faq'
+import Logo from '@/components/ui/Logo'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL?.startsWith('https')
   ? process.env.NEXT_PUBLIC_APP_URL
@@ -84,8 +86,16 @@ export default function LandingPage() {
 
         {/* ══ 1 · The claim, and the ask. Nothing else above the fold. ══ */}
         <Section id="claim" className="pt-14 pb-16 sm:pt-20 sm:pb-20 text-center">
+          {/* The line a friend actually says, in their voice, before the page
+              says anything in its own. */}
+          <p className="animate-fade-in-up font-black tracking-tighter leading-[1.1] text-ink mb-4"
+            style={{ fontSize: 'clamp(1.5rem, 3.6vw, 2.25rem)' }}>
+            &ldquo;You have to{' '}
+            <RotatingWord words={['watch this.', 'read this.', 'play this.', 'hear this.', 'go there.']} />
+            &rdquo;
+          </p>
           <h1 className="animate-fade-in-up font-black tracking-tighter leading-[1.06] mx-auto max-w-3xl text-balance text-ink"
-            style={{ fontSize: 'clamp(2.4rem, 6.5vw, 4rem)' }}>
+            style={{ fontSize: 'clamp(2.4rem, 6.5vw, 4rem)', animationDelay: '0.08s' }}>
             Your friends&rsquo; best recommendations are buried in your chats.
           </h1>
           <p className="animate-fade-in-up text-ink-2 text-lg sm:text-xl max-w-lg mx-auto leading-relaxed mt-6 text-pretty"
@@ -93,9 +103,9 @@ export default function LandingPage() {
             Recommendly gives you one link that collects them instead.
           </p>
 
-          <div className="animate-fade-in-up max-w-md mx-auto mt-9" style={{ animationDelay: '0.25s' }}>
+          <div className="animate-fade-in-up max-w-md mx-auto mt-9 text-left" style={{ animationDelay: '0.25s' }}>
             <UsernameChecker />
-            <p className="text-xs text-ink-3 mt-3">Free. Your friends never need an account.</p>
+            <p className="text-xs text-ink-3 mt-1">Free. Your friends never need an account.</p>
           </div>
         </Section>
 
@@ -172,7 +182,7 @@ export default function LandingPage() {
                 style={{ fontSize: 'clamp(1.8rem, 4.2vw, 2.6rem)' }}>
                 Take your name before someone else does.
               </h2>
-              <div className="max-w-md mx-auto mt-7">
+              <div className="max-w-md mx-auto mt-7 text-left">
                 <UsernameChecker />
               </div>
               <Link href="/auth/register"
@@ -193,16 +203,20 @@ export default function LandingPage() {
         </Section>
 
         {/* ── Footer ── */}
-        <footer className="border-t border-line px-4 py-9">
-          <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-sm font-black bg-brand">R</span>
+        {/* Full-bleed: the footer is the floor of the page, so it spans the
+            viewport and only its padding holds the content off the edges. */}
+        <footer className="border-t border-line bg-surface">
+          <div className="w-full px-5 sm:px-8 py-9 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2 shrink-0">
+              <Logo size={28} />
               <span className="text-base font-bold text-ink">Recommendly</span>
             </div>
             <p className="text-xs text-ink-3 text-center">
               © 2026 Recommendly · This product uses the TMDB API but is not endorsed or certified by TMDB.
             </p>
-            <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+            {/* shrink-0 so the long attribution line cannot squeeze the links
+                into two rows before the copyright itself wraps. */}
+            <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 shrink-0">
               <a href="mailto:hello@rcmndly.com" className="text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">Contact</a>
               <Link href="/privacy"       className="text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">Privacy</Link>
               <Link href="/terms"         className="text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">Terms</Link>

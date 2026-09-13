@@ -36,7 +36,7 @@ function page(message: string, ok: boolean): string {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Recommendly</title></head>
 <body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#04071a;font-family:'Outfit','Segoe UI',Arial,sans-serif;">
   <div style="text-align:center;max-width:360px;padding:24px;">
-    <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(120deg,#2563eb,#7c3aed);color:#fff;font-weight:900;font-size:22px;line-height:44px;margin:0 auto 16px;">R</div>
+    <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(120deg,#4F46E5,#7C3AED);color:#fff;font-weight:900;font-size:22px;line-height:44px;margin:0 auto 16px;">R</div>
     <p style="color:${ok ? '#4ade80' : '#f87171'};font-size:15px;font-weight:700;margin:0 0 6px;">${ok ? 'Done' : 'Oops'}</p>
     <p style="color:#94a3b8;font-size:14px;line-height:1.6;margin:0 0 20px;">${message}</p>
     <a href="/" style="color:#60a5fa;font-size:13px;text-decoration:none;">← Back to Recommendly</a>
