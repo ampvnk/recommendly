@@ -4,6 +4,7 @@ import {
   Film, Tv, BookOpen, Music, Gamepad2, Podcast, MapPin, Check, Circle, Copy,
   Share2, Pencil, ExternalLink, Search, Heart, Sun, Moon
 } from 'lucide-react'
+import Screens from './Screens'
 
 /**
  * Proposed light design system for Recommendly.
@@ -382,8 +383,14 @@ export default function DesignManual() {
             </div>
           </Section>
 
-          {/* ── 05 Dark ── */}
-          <Section n="05" title="Dark is not the light one inverted"
+          {/* ── 05 Screens ── */}
+          <Section n="05" title="The screens"
+            lede="Components are easy to make look good in isolation. These are the four places they actually have to work together, rendered live so the theme toggle reaches them too.">
+            <Screens dark={dark} hue={hue} />
+          </Section>
+
+          {/* ── 06 Dark ── */}
+          <Section n="06" title="Dark is not the light one inverted"
             lede="Flip the toggle at the top of the page and every component above re-tints. Four things change that a colour inversion would get wrong.">
             <div className="dm-card overflow-hidden mb-4">
               {[
@@ -442,7 +449,7 @@ export default function DesignManual() {
           </Section>
 
           {/* ── 06 Rules ── */}
-          <Section n="06" title="The rules that keep it clean"
+          <Section n="07" title="The rules that keep it clean"
             lede="A palette does not stay tidy on its own. These five are what stop it drifting back.">
             <div className="dm-card overflow-hidden">
               {[
