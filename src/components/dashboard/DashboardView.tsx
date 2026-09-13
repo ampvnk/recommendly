@@ -506,7 +506,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap sm:flex-shrink-0">
             <button
               onClick={() => { setShowBadges(true); setUnseenBadges(0) }}
-              data-tour="badges account"
+              data-tour="badges"
               title={unseenBadges > 0
                 ? `${unseenBadges} new badge${unseenBadges !== 1 ? 's' : ''}, tap to see`
                 : `Badges · ${badgeEarnedCount}/${BADGES.length} earned`}
