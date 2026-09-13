@@ -58,17 +58,17 @@ export default function AdminPanel({ initialEnabled, initialMode, initialMessage
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-xl flex items-center justify-center border"
             style={{ background: 'rgba(96,165,250,0.08)', borderColor: 'rgba(96,165,250,0.3)' }}>
-            <active.Icon className="w-4 h-4 text-blue-400" />
+            <active.Icon className="w-4 h-4 text-blue-700" />
           </div>
           <h2 className="text-sm font-bold text-ink">Site status</h2>
         </div>
         <span className={cn(
           'flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full border',
           !enabled
-            ? 'bg-green-500/10 border-green-500/30 text-green-400'
+            ? 'bg-green-500/10 border-green-500/30 text-green-700'
             : appliedMode === 'coming_soon'
-              ? 'bg-violet-500/10 border-violet-500/30 text-violet-400'
-              : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+              ? 'bg-violet-500/10 border-violet-500/30 text-violet-700'
+              : 'bg-amber-500/10 border-amber-500/30 text-amber-700'
         )}>
           {!enabled
             ? <><CircleCheck className="w-3 h-3" /> Live</>

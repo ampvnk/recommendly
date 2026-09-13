@@ -34,14 +34,14 @@ export default function InviteModal({ username, used, limit, referrals, onClose 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-sunken " onClick={onClose}>
       <div className="relative frost-strong rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-card  animate-pop-in" onClick={e => e.stopPropagation()}>
         <div aria-hidden className="absolute -top-28 left-1/2 -translate-x-1/2 w-72 h-52 rounded-full blur-[90px] pointer-events-none" style={{ background: '#6366f1', opacity: 0.16 }} />
 
         {/* Header */}
         <div className="relative shrink-0 flex items-center justify-between px-5 sm:px-6 pt-5 sm:pt-6 pb-4">
           <div className="flex items-center gap-2">
-            <Gift className="w-4 h-4 text-indigo-400" />
+            <Gift className="w-4 h-4 text-indigo-700" />
             <h2 className="text-lg font-bold text-ink">Unlock more shelves</h2>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg text-ink-3 hover:text-ink hover:bg-sunken transition-colors" aria-label="Close">
@@ -54,7 +54,7 @@ export default function InviteModal({ username, used, limit, referrals, onClose 
           <div className="rounded-2xl border border-line bg-sunken p-4">
             <div className="flex items-baseline justify-between mb-2">
               <span className="text-sm font-semibold text-ink-2">Shelves</span>
-              <span className={atLimit ? 'text-sm font-black text-amber-400' : 'text-sm font-black text-ink'}>{used} / {limit}</span>
+              <span className={atLimit ? 'text-sm font-black text-amber-700' : 'text-sm font-black text-ink'}>{used} / {limit}</span>
             </div>
             <div className="h-2 rounded-full bg-sunken overflow-hidden">
               <div className="h-full rounded-full transition-all duration-500"

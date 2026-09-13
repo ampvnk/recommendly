@@ -16,7 +16,7 @@ export default function AuthErrorPage() {
         <div className="glass rounded-2xl p-8 text-center">
           <div className="frost w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5"
             style={{ background: 'rgba(245,158,11,0.14)', borderColor: 'rgba(245,158,11,0.30)' }}>
-            <AlertCircle className="w-7 h-7 text-amber-400" />
+            <AlertCircle className="w-7 h-7 text-amber-700" />
           </div>
           <h1 className="text-xl font-black text-ink tracking-tight mb-2">This link didn&rsquo;t work</h1>
           <p className="text-ink-2 text-sm leading-relaxed">

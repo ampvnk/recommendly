@@ -66,8 +66,8 @@ function ToastMsg({ toast }: { toast: Toast }) {
     <div className={cn(
       'flex items-center gap-2 text-sm px-4 py-2.5 rounded-xl border',
       toast.type === 'success'
-        ? 'bg-green-500/10 border-green-500/20 text-green-400'
-        : 'bg-red-500/10 border-red-500/20 text-red-400'
+        ? 'bg-green-500/10 border-green-500/20 text-green-700'
+        : 'bg-red-500/10 border-red-500/20 text-red-700'
     )}>
       {toast.type === 'success' ? <Check className="w-4 h-4 flex-shrink-0" /> : <AlertCircle className="w-4 h-4 flex-shrink-0" />}
       {toast.message}
@@ -430,7 +430,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
               <Avatar src={avatarPreview} seed={profile.username} size={80} />
             </div>
             {avatarLoading && (
-              <div className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center">
+              <div className="absolute inset-0 rounded-full bg-sunken flex items-center justify-center">
                 <Loader2 className="w-5 h-5 text-ink animate-spin" />
               </div>
             )}
@@ -484,7 +484,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
 
           {username !== profile.username && username.length >= 3 && (
             <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl bg-amber-500/8 border border-amber-500/20">
-              <AlertCircle className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-3.5 h-3.5 text-amber-700 flex-shrink-0 mt-0.5" />
               <p className="text-xs text-ink-2 leading-relaxed">
                 Changing your username breaks your old profile link
                 (<span className="text-ink-2">/u/{profile.username}</span>) and any story images
@@ -537,10 +537,10 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
             )}
           >
             {indexable
-              ? <Globe className="w-4 h-4 text-indigo-400 flex-shrink-0 mt-0.5" />
+              ? <Globe className="w-4 h-4 text-indigo-700 flex-shrink-0 mt-0.5" />
               : <EyeOff className="w-4 h-4 text-ink-3 flex-shrink-0 mt-0.5" />}
             <span className="min-w-0">
-              <span className={cn('block text-sm font-semibold', indexable ? 'text-indigo-300' : 'text-ink-2')}>
+              <span className={cn('block text-sm font-semibold', indexable ? 'text-indigo-700' : 'text-ink-2')}>
                 Show my profile in search engines {indexable ? '· on' : '· off'}
               </span>
               <span className="block text-xs text-ink-3 leading-relaxed mt-0.5">
@@ -659,10 +659,10 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
           )}
         >
           {digest
-            ? <BellRing className="w-4 h-4 text-teal-400 flex-shrink-0 mt-0.5" />
+            ? <BellRing className="w-4 h-4 text-teal-700 flex-shrink-0 mt-0.5" />
             : <BellOff className="w-4 h-4 text-ink-3 flex-shrink-0 mt-0.5" />}
           <span className="min-w-0">
-            <span className={cn('block text-sm font-semibold', digest ? 'text-teal-300' : 'text-ink-2')}>
+            <span className={cn('block text-sm font-semibold', digest ? 'text-teal-700' : 'text-ink-2')}>
               Daily recommendation digest {digest ? '· on' : '· off'}
             </span>
             <span className="block text-xs text-ink-3 leading-relaxed mt-0.5">
@@ -727,9 +727,9 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
       <Section title="Delete account" icon={ShieldAlert} accent="#ef4444">
         <form onSubmit={handleDeleteAccount} className="flex flex-col gap-4">
           <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-red-500/8 border border-red-500/20">
-            <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-red-700 flex-shrink-0 mt-0.5" />
             <div className="text-xs text-ink-2 leading-relaxed">
-              <p className="font-semibold text-red-300 mb-1">This cannot be undone.</p>
+              <p className="font-semibold text-red-700 mb-1">This cannot be undone.</p>
               <p>Your profile, all your lists and every recommendation you received will be permanently deleted. Your username will become available to others.</p>
             </div>
           </div>

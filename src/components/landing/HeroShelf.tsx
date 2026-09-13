@@ -44,10 +44,10 @@ export default function HeroShelf() {
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-5 h-5 rounded-md flex items-center justify-center text-white text-[10px] font-black flex-shrink-0 bg-brand">R</span>
             <p className="text-xs font-bold text-ink truncate">Your inbox</p>
-            <span className="text-[10px] font-bold text-blue-400 bg-blue-500/10 border border-blue-500/25 px-1.5 py-0.5 rounded-full flex-shrink-0">3 new</span>
+            <span className="text-[10px] font-bold text-blue-700 bg-blue-500/10 border border-blue-500/25 px-1.5 py-0.5 rounded-full flex-shrink-0">3 new</span>
           </div>
           <div className="frost flex items-center gap-1.5 px-2.5 py-1.5 rounded-full flex-shrink-0">
-            <LinkIcon className="w-3 h-3 text-blue-400" />
+            <LinkIcon className="w-3 h-3 text-blue-700" />
             <p className="text-[11px] font-semibold text-ink-2">rcmndly.com/u/<span className="text-ink">you</span></p>
           </div>
         </div>

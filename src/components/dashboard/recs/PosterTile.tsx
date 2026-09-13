@@ -30,7 +30,7 @@ export default function PosterTile({ rec, listCategory, onUpdate, onDelete, onDo
   return (
     <div
       className={cn(
-        'relative rounded-2xl overflow-hidden border-2 bg-black/40 group transition-all aspect-[2/3] shadow-card  hover:-translate-y-1 hover:shadow-card hover:',
+        'relative rounded-2xl overflow-hidden border-2 bg-sunken group transition-all aspect-[2/3] shadow-card  hover:-translate-y-1 hover:shadow-card hover:',
         selected ? 'border-blue-500/70 ring-2 ring-blue-500/40' : 'border-line hover:border-line-firm',
         selectMode && 'cursor-pointer',
         isArchived && 'opacity-70'
@@ -55,7 +55,7 @@ export default function PosterTile({ rec, listCategory, onUpdate, onDelete, onDo
       {(selectMode || selected) && (
         <button onClick={e => { e.stopPropagation(); onSelect(rec.id) }}
           className={cn('absolute top-2 left-2 z-20 w-6 h-6 rounded-lg flex items-center justify-center border-2 transition-all',
-            selected ? 'bg-blue-600 border-blue-500' : 'bg-black/70 border-line-firm'
+            selected ? 'bg-blue-600 border-blue-500' : 'bg-sunken border-line-firm'
           )}>
           {selected && <Check className="w-3.5 h-3.5 text-ink" />}
         </button>
@@ -73,7 +73,7 @@ export default function PosterTile({ rec, listCategory, onUpdate, onDelete, onDo
       {/* Hover overlay — full detail + actions */}
       <div className="absolute inset-0 z-10 bg-gradient-to-t from-black via-black/85 to-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-3">
         <p className="text-[13px] font-black text-ink leading-tight line-clamp-2">{rec.item_title}</p>
-        {rec.recommender_name && <p className="text-[10px] text-blue-400 font-bold mt-0.5 truncate">from {rec.recommender_name}</p>}
+        {rec.recommender_name && <p className="text-[10px] text-blue-700 font-bold mt-0.5 truncate">from {rec.recommender_name}</p>}
         {rec.recommender_note && (
           <p className="text-[10px] text-ink-2 italic leading-snug line-clamp-2 mt-1">&ldquo;{rec.recommender_note}&rdquo;</p>
         )}
@@ -85,7 +85,7 @@ export default function PosterTile({ rec, listCategory, onUpdate, onDelete, onDo
             onClick={() => onDone(rec.id)}
             title={isDone ? 'Undo' : `${doneCfg.verb}, saves it to your library`}
             className={cn('group/done flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-bold transition-all',
-              isDone ? 'text-green-300 bg-green-500/30' : 'text-ink bg-sunken hover:bg-white/25')}
+              isDone ? 'text-green-700 bg-green-500/30' : 'text-ink bg-sunken hover:bg-sunken')}
           >
             <DoneMark done={isDone} className="w-3.5 h-3.5" />
             {isDone ? doneCfg.done : doneCfg.verb}
@@ -93,12 +93,12 @@ export default function PosterTile({ rec, listCategory, onUpdate, onDelete, onDo
           <button
             onClick={() => onUpdate(rec.id, { status: isArchived ? 'new' : 'archived' })}
             title={isArchived ? 'Restore' : 'Archive'}
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-ink-2 bg-sunken hover:bg-white/25 transition-all"
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-ink-2 bg-sunken hover:bg-sunken transition-all"
           >{isArchived ? <RotateCcw className="w-3.5 h-3.5" /> : <Archive className="w-3.5 h-3.5" />}</button>
           <button
             onClick={() => onDelete(rec.id)}
             title="Delete"
-            className="ml-auto w-7 h-7 rounded-lg flex items-center justify-center text-ink-2 bg-sunken hover:text-red-400 hover:bg-red-500/30 transition-all"
+            className="ml-auto w-7 h-7 rounded-lg flex items-center justify-center text-ink-2 bg-sunken hover:text-red-700 hover:bg-red-500/30 transition-all"
           ><Trash2 className="w-3.5 h-3.5" /></button>
         </div>
       </div>
@@ -113,7 +113,7 @@ export default function PosterTile({ rec, listCategory, onUpdate, onDelete, onDo
       {/* Rating badge (always visible if rated) */}
       {rec.rating ? (
         <span className={cn(
-          'absolute z-20 px-2 py-0.5 rounded-full bg-black/80 border border-line text-[10px] font-black text-rose-400 group-hover:opacity-0 transition-opacity',
+          'absolute z-20 px-2 py-0.5 rounded-full bg-sunken border border-line text-[10px] font-black text-rose-700 group-hover:opacity-0 transition-opacity',
           groupCount > 1 ? 'top-9 right-2' : 'top-2 right-2'
         )}>
           ♥ {rec.rating}

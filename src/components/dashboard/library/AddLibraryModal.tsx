@@ -68,7 +68,7 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-sunken " onClick={onClose}>
       <div
         className="relative frost-strong rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-card  animate-pop-in"
         onClick={e => e.stopPropagation()}
@@ -139,11 +139,11 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
                 {searching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-2 animate-spin" />}
 
                 {query.trim().length >= 2 && !searching && (
-                  <div className="absolute top-full left-0 right-0 z-10 mt-1 bg-surface/97 backdrop-blur-2xl shadow-card  rounded-xl overflow-hidden border border-line max-h-60 overflow-y-auto">
+                  <div className="absolute top-full left-0 right-0 z-10 mt-1 bg-surface/97  shadow-card  rounded-xl overflow-hidden border border-line max-h-60 overflow-y-auto">
                     {results.map((r, i) => (
                       <button key={i} type="button"
                         onClick={() => { setPicked(r); setResults([]) }}
-                        className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-sunken transition-colors text-left border-b border-white/5 last:border-0">
+                        className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-sunken transition-colors text-left border-b border-line last:border-0">
                         <div className="flex-1 min-w-0">
                           <p className="text-sm text-ink truncate">{r.title}</p>
                           <p className="text-xs text-ink-3 truncate">

@@ -56,7 +56,7 @@ export default function LiveDemo() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ink-3" />
           <div className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-sunken border border-line text-sm text-ink min-h-[40px] flex items-center">
             {phase === 'typing' ? (
-              <>{typed}<span className="animate-blink text-blue-400 ml-px">|</span></>
+              <>{typed}<span className="animate-blink text-blue-700 ml-px">|</span></>
             ) : (
               <span className="text-ink-3 text-xs">Search…</span>
             )}
@@ -105,7 +105,7 @@ export default function LiveDemo() {
             const d = DEMOS[idx]
             return (
               <div key={`${idx}-${pos}`}
-                className={`p-3 rounded-2xl bg-black/30 border flex gap-3 items-center ${pos === 0 && phase === 'landed' ? 'animate-pop-in' : ''}`}
+                className={`p-3 rounded-2xl bg-sunken border flex gap-3 items-center ${pos === 0 && phase === 'landed' ? 'animate-pop-in' : ''}`}
                 style={{ borderColor: `${d.accent}35` }}>
                 <d.Icon className="w-5 h-5" style={{ color: d.accent }} />
                 <div className="flex-1 min-w-0">
@@ -113,7 +113,7 @@ export default function LiveDemo() {
                   <p className="text-[10px] text-ink-3 truncate">from <span style={{ color: d.accent }}>{d.from}</span> · "{d.note}"</p>
                 </div>
                 <div className="flex gap-0.5 flex-shrink-0">
-                  {[1,2,3].map(s => <Heart key={s} className="w-2.5 h-2.5 fill-rose-400 text-rose-400" />)}
+                  {[1,2,3].map(s => <Heart key={s} className="w-2.5 h-2.5 fill-rose-400 text-rose-700" />)}
                 </div>
               </div>
             )

@@ -66,7 +66,7 @@ export default function EditListModal({ list, onClose, onDeleted, onSaved }: {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-sunken " onClick={onClose}>
       <div className="frost-strong rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-card  animate-pop-in" onClick={e => e.stopPropagation()}>
         {/* Fixed header — stays put while the form scrolls */}
         <div className="shrink-0 flex items-center justify-between px-6 pt-6 pb-5">
@@ -107,10 +107,10 @@ export default function EditListModal({ list, onClose, onDeleted, onSaved }: {
             )}
           >
             {showOnProfile
-              ? <Globe className="w-4 h-4 text-green-400 flex-shrink-0 mt-0.5" />
+              ? <Globe className="w-4 h-4 text-green-700 flex-shrink-0 mt-0.5" />
               : <EyeOff className="w-4 h-4 text-ink-3 flex-shrink-0 mt-0.5" />}
             <span className="min-w-0">
-              <span className={cn('block text-sm font-semibold', showOnProfile ? 'text-green-300' : 'text-ink-2')}>
+              <span className={cn('block text-sm font-semibold', showOnProfile ? 'text-green-700' : 'text-ink-2')}>
                 {showOnProfile ? 'Shown on your public profile' : 'Hidden from your public profile'}
               </span>
               <span className="block text-[11px] text-ink-3 leading-relaxed mt-0.5">
@@ -121,7 +121,7 @@ export default function EditListModal({ list, onClose, onDeleted, onSaved }: {
             </span>
           </button>
 
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && <p className="text-sm text-red-700">{error}</p>}
 
           <div className="flex gap-3">
             <Button type="button" variant="ghost" onClick={onClose} className="flex-1">Cancel</Button>
@@ -134,17 +134,17 @@ export default function EditListModal({ list, onClose, onDeleted, onSaved }: {
           {!confirmDelete ? (
             <button
               onClick={() => setConfirmDelete(true)}
-              className="flex items-center gap-2 text-sm text-red-400/70 hover:text-red-400 transition-colors"
+              className="flex items-center gap-2 text-sm text-red-700/70 hover:text-red-700 transition-colors"
             >
               <Trash2 className="w-4 h-4" /> Delete this list
             </button>
           ) : (
             <div className="flex flex-col gap-3">
               <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-red-500/8 border border-red-500/20">
-                <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-red-700 flex-shrink-0 mt-0.5" />
                 <p className="text-xs text-ink-2 leading-relaxed">
                   This permanently deletes the list
-                  {recCount > 0 && <> and all <strong className="text-red-300">{recCount} recommendation{recCount !== 1 ? 's' : ''}</strong> in it</>}.
+                  {recCount > 0 && <> and all <strong className="text-red-700">{recCount} recommendation{recCount !== 1 ? 's' : ''}</strong> in it</>}.
                   The share link stops working. This cannot be undone.
                 </p>
               </div>

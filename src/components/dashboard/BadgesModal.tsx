@@ -17,7 +17,7 @@ export default function BadgesModal({ stats, earnedDates, highlight, onClose }: 
   const groups = Object.keys(BADGE_GROUP_LABELS) as BadgeGroup[]
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-sunken " onClick={onClose}>
       <div className="frost-strong rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden shadow-card  animate-pop-in" onClick={e => e.stopPropagation()}>
 
         {/* Fixed header — stays put while the badge grid scrolls */}
@@ -34,7 +34,7 @@ export default function BadgesModal({ stats, earnedDates, highlight, onClose }: 
         <div className="overflow-y-auto modal-scroll px-5 sm:px-6 pt-4 pb-5 sm:pb-6">
         {highlight.length > 0 && (
           <div className="flex items-center gap-2 px-3.5 py-2.5 mb-4 rounded-xl bg-amber-500/10 border border-amber-500/25">
-            <Sparkles className="w-4 h-4 text-amber-400 flex-shrink-0" />
+            <Sparkles className="w-4 h-4 text-amber-700 flex-shrink-0" />
             <p className="text-sm text-amber-200 font-semibold">
               New badge{highlight.length > 1 ? 's' : ''} unlocked, nice going!
             </p>
@@ -63,7 +63,7 @@ export default function BadgesModal({ stats, earnedDates, highlight, onClose }: 
                       <div key={badge.id}
                         className={cn(
                           'relative flex flex-col items-center text-center gap-2 p-3.5 rounded-2xl border transition-all',
-                          earned ? 'bg-sunken border-line' : 'bg-white/[0.02] border-line',
+                          earned ? 'bg-sunken border-line' : 'bg-paper border-line',
                           isNew && 'ring-2 ring-amber-400/60 animate-pop-in'
                         )}>
                         {isNew && (

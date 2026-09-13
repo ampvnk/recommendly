@@ -111,7 +111,7 @@ function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: React.Re
 
 function Cell({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`h-full p-5 sm:p-6 rounded-2xl border-2 border-line bg-sunken backdrop-blur-xl shadow-card  transition-all hover:border-line-firm hover:bg-white/[0.07] ${className}`}>
+    <div className={`h-full p-5 sm:p-6 rounded-2xl border-2 border-line bg-sunken  shadow-card  transition-all hover:border-line-firm hover:bg-sunken ${className}`}>
       {children}
     </div>
   )
@@ -154,7 +154,7 @@ export default function LandingPage() {
           <div className="animate-fade-in-up max-w-md mx-auto" style={{ animationDelay: '0.3s' }}>
             <UsernameChecker />
             <Link href="/auth/register"
-              className="inline-flex items-center gap-1.5 mt-3 text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors">
+              className="inline-flex items-center gap-1.5 mt-3 text-sm font-semibold text-blue-700 hover:text-blue-700 transition-colors">
               Or create your account directly <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -246,7 +246,7 @@ export default function LandingPage() {
             <ScrollReveal className="reveal-wow" delay={120}>
               <Cell>
                 <div className="flex items-center gap-2.5 mb-2">
-                  <BookMarked className="w-5 h-5 text-green-400" />
+                  <BookMarked className="w-5 h-5 text-green-700" />
                   <h3 className="text-lg font-black text-ink">Build your library</h3>
                 </div>
                 <p className="text-[15px] text-ink-2 leading-relaxed mb-4">Everything you’ve watched, read, played and visited, in one place and forever findable.</p>
@@ -256,12 +256,12 @@ export default function LandingPage() {
             <ScrollReveal className="reveal-wow" delay={240}>
               <Cell>
                 <div className="flex items-center gap-2.5 mb-2">
-                  <Trophy className="w-5 h-5 text-amber-400" />
+                  <Trophy className="w-5 h-5 text-amber-700" />
                   <h3 className="text-lg font-black text-ink">Earn badges</h3>
                 </div>
                 <p className="text-[15px] text-ink-2 leading-relaxed mb-4">Over 100 to unlock: for collecting, finishing, rating and the odd 2 a.m. recommendation.</p>
                 <div className="flex items-center gap-2">
-                  <Trophy className="w-4 h-4 text-amber-400" />
+                  <Trophy className="w-4 h-4 text-amber-700" />
                   <span className="text-xs font-bold text-ink-2">37/108 earned</span>
                 </div>
               </Cell>
@@ -284,10 +284,10 @@ export default function LandingPage() {
 
         {/* ══════════ FINAL CTA ══════════ */}
         <Section className="text-center pb-16">
-          <ScrollReveal className="reveal-zoom relative rounded-3xl border-2 border-line bg-sunken backdrop-blur-xl px-6 py-12 sm:px-10 sm:py-14 overflow-hidden shadow-card ">
+          <ScrollReveal className="reveal-zoom relative rounded-3xl border-2 border-line bg-sunken  px-6 py-12 sm:px-10 sm:py-14 overflow-hidden shadow-card ">
             <span aria-hidden className="absolute inset-x-0 top-0 h-40 pointer-events-none"
               style={{ background: 'linear-gradient(180deg, rgba(59,130,246,0.16), transparent)' }} />
-            <Sparkles className="relative w-8 h-8 text-blue-400 mx-auto mb-5" />
+            <Sparkles className="relative w-8 h-8 text-blue-700 mx-auto mb-5" />
             <h2 className="relative font-black text-ink tracking-tight leading-[1.1] mb-4 text-balance" style={{ fontSize: 'clamp(2rem, 4.8vw, 3rem)' }}>
               Your friends already know<br />
               <span className="text-brand">your next favorite thing.</span>

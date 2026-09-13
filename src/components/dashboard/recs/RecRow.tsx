@@ -34,8 +34,8 @@ export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, 
   return (
     <div
       className={cn(
-        'relative flex items-center gap-3 px-3 py-3 rounded-xl backdrop-blur-xl border-2 transition-all group overflow-hidden hover:-translate-y-0.5 hover:shadow-card hover:',
-        selected ? 'border-blue-500/60 bg-blue-500/8' : 'border-line bg-sunken hover:border-line-firm hover:bg-white/[0.07]',
+        'relative flex items-center gap-3 px-3 py-3 rounded-xl  border-2 transition-all group overflow-hidden hover:-translate-y-0.5 hover:shadow-card hover:',
+        selected ? 'border-blue-500/60 bg-blue-500/8' : 'border-line bg-sunken hover:border-line-firm hover:bg-sunken',
         selectMode && 'cursor-pointer',
         isArchived && 'opacity-70'
       )}
@@ -44,7 +44,7 @@ export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, 
       {selectMode && (
         <button onClick={e => { e.stopPropagation(); onSelect(rec.id) }}
           className={cn('w-5 h-5 rounded-md flex items-center justify-center border-2 flex-shrink-0 transition-all',
-            selected ? 'bg-blue-600 border-blue-500' : 'bg-black/60 border-line-firm hover:border-white/60'
+            selected ? 'bg-blue-600 border-blue-500' : 'bg-sunken border-line-firm hover:border-line'
           )}>
           {selected && <Check className="w-3 h-3 text-ink" />}
         </button>
@@ -57,7 +57,7 @@ export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, 
           <Icon className="w-5 h-5" style={{ color: accent }} />
         </div>
       ) : (
-        <div className="w-11 h-16 rounded-lg bg-black/50 border border-line flex-shrink-0 overflow-hidden shadow-md">
+        <div className="w-11 h-16 rounded-lg bg-sunken border border-line flex-shrink-0 overflow-hidden shadow-md">
           {meta?.poster_url
             ? <Image src={meta.poster_url} alt={rec.item_title} width={44} height={64} className="w-full h-full object-cover" />
             : <div className="w-full h-full flex items-center justify-center" style={{ background: `${accent}18` }}>
@@ -72,7 +72,7 @@ export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, 
         <p className="text-[15px] font-black text-ink truncate leading-tight">
           {rec.item_title}
           {groupCount > 1 && (
-            <span className="ml-2 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 align-middle">
+            <span className="ml-2 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-700 align-middle">
               {groupCount}×
             </span>
           )}
@@ -89,7 +89,7 @@ export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, 
             <a href={`/u/${from.username}`} target="_blank" rel="noopener noreferrer"
               onClick={e => e.stopPropagation()}
               title={`@${from.username} · verified account`}
-              className="flex items-center gap-1.5 min-w-0 text-blue-400 hover:text-blue-300 font-bold transition-colors">
+              className="flex items-center gap-1.5 min-w-0 text-blue-700 hover:text-blue-700 font-bold transition-colors">
               <span className="w-[18px] h-[18px] rounded-full overflow-hidden flex-shrink-0 border border-line-firm">
                 <Avatar src={from.avatar_url} seed={from.username} size={18} className="w-full h-full object-cover" />
               </span>
@@ -126,7 +126,7 @@ export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, 
           title={isDone ? 'Undo, move back to inbox' : `${doneCfg.verb}, saves it to your library`}
           className={cn('group/done flex items-center gap-1.5 h-8 px-3 rounded-lg border text-xs font-bold transition-all hover:-translate-y-0.5',
             isDone
-              ? 'bg-green-500/25 border-green-500/50 text-green-300'
+              ? 'bg-green-500/25 border-green-500/50 text-green-700'
               : 'bg-sunken border-line text-ink-2 hover:bg-sunken hover:border-line-firm hover:text-ink')}
         >
           <DoneMark done={isDone} className="w-3.5 h-3.5" />
@@ -140,7 +140,7 @@ export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, 
         <button
           onClick={() => onDelete(rec.id)}
           title="Delete"
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/25 transition-all"
+          className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:text-red-700 hover:bg-red-500/10 border border-transparent hover:border-red-500/25 transition-all"
         ><Trash2 className="w-4 h-4" /></button>
       </div>
     </div>

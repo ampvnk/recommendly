@@ -19,7 +19,7 @@ export default function Faq() {
               className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left"
             >
               <span className="text-sm font-bold text-ink">{item.q}</span>
-              <ChevronDown className={cn('w-4 h-4 text-ink-3 flex-shrink-0 transition-transform duration-300', isOpen && 'rotate-180 text-blue-400')} />
+              <ChevronDown className={cn('w-4 h-4 text-ink-3 flex-shrink-0 transition-transform duration-300', isOpen && 'rotate-180 text-blue-700')} />
             </button>
             <div
               className="grid transition-all duration-300 ease-out"

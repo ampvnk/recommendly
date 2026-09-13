@@ -98,7 +98,7 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
             className={cn(
               'flex items-center gap-2 h-9 px-3.5 rounded-full text-sm font-semibold whitespace-nowrap border transition-all flex-shrink-0',
               tab === t.key
-                ? 'bg-blue-600/15 border-blue-500/40 text-blue-300'
+                ? 'bg-blue-600/15 border-blue-500/40 text-blue-700'
                 : 'bg-sunken text-ink-2 border-line hover:bg-sunken hover:text-ink hover:border-line-firm'
             )}>
             <t.Icon className="w-3.5 h-3.5" />
@@ -149,7 +149,7 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
                           <m.Icon className="w-3.5 h-3.5" style={{ color: m.accent }} />
                           <span className="text-xs font-semibold text-ink-2">{m.label}</span>
                         </span>
-                        <div className="flex-1 h-2 rounded-full bg-white/6 overflow-hidden">
+                        <div className="flex-1 h-2 rounded-full bg-sunken overflow-hidden">
                           <div className="h-full rounded-full" style={{ width: `${(count / maxCat) * 100}%`, background: m.accent, opacity: 0.8 }} />
                         </div>
                         <span className="text-xs font-bold text-ink-2 w-8 text-right">{count}</span>
@@ -198,7 +198,7 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
                       </div>
                       <p className="text-sm text-ink leading-relaxed mt-1.5 whitespace-pre-wrap break-words">{f.message}</p>
                       {f.email && (
-                        <a href={`mailto:${f.email}`} className="text-xs text-blue-400 hover:text-blue-300 transition-colors mt-1.5 inline-block">
+                        <a href={`mailto:${f.email}`} className="text-xs text-blue-700 hover:text-blue-700 transition-colors mt-1.5 inline-block">
                           {f.email}
                         </a>
                       )}
@@ -210,13 +210,13 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
                         className={cn('flex items-center gap-1 h-7 px-2.5 rounded-full border text-[11px] font-bold transition-all hover:-translate-y-0.5',
                           f.resolved
                             ? 'bg-sunken border-line text-ink-2'
-                            : 'bg-green-500/10 border-green-500/25 text-green-400 hover:bg-green-500/20')}>
+                            : 'bg-green-500/10 border-green-500/25 text-green-700 hover:bg-green-500/20')}>
                         {f.resolved ? <><RotateCcw className="w-3 h-3" /> Reopen</> : <><Check className="w-3 h-3" /> Resolve</>}
                       </button>
                       <button
                         onClick={() => remove(f.id)}
                         title="Delete"
-                        className="flex items-center justify-center h-7 rounded-full text-ink-3 hover:text-red-400 hover:bg-red-500/10 transition-all">
+                        className="flex items-center justify-center h-7 rounded-full text-ink-3 hover:text-red-700 hover:bg-red-500/10 transition-all">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -244,7 +244,7 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
 function MigrationHint({ file, what }: { file: string; what: string }) {
   return (
     <div className="flex items-start gap-2 px-3.5 py-3 rounded-xl bg-amber-500/8 border border-amber-500/20">
-      <TriangleAlert className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
+      <TriangleAlert className="w-3.5 h-3.5 text-amber-700 flex-shrink-0 mt-0.5" />
       <p className="text-xs text-ink-2 leading-relaxed">
         {what}. Run <span className="text-ink-2">supabase/migrations/{file}</span> in the Supabase SQL editor.
       </p>

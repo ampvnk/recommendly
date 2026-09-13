@@ -101,7 +101,7 @@ function RegisterForm() {
           <div className="glass rounded-2xl p-8 text-center">
             <div className="frost w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5"
               style={{ background: 'rgba(37,99,235,0.05)', borderColor: 'rgba(59,130,246,0.30)' }}>
-              <Mail className="w-7 h-7 text-blue-400" />
+              <Mail className="w-7 h-7 text-blue-700" />
             </div>
             <h1 className="text-xl font-black text-ink tracking-tight mb-2">Check your email</h1>
             <p className="text-ink-2 text-sm leading-relaxed">
@@ -111,7 +111,7 @@ function RegisterForm() {
             </p>
             <p className="text-xs text-ink-3 mt-6">
               Wrong email?{' '}
-              <button onClick={() => setConfirmEmailSent(false)} className="text-blue-400 hover:text-blue-300 transition-colors">
+              <button onClick={() => setConfirmEmailSent(false)} className="text-blue-700 hover:text-blue-700 transition-colors">
                 Go back
               </button>
             </p>
@@ -200,7 +200,7 @@ function RegisterForm() {
 
               {/* Info box */}
               <div className="flex items-start gap-2 mt-1 px-3 py-2.5 rounded-xl bg-blue-500/8 border border-blue-500/15">
-                <Info className="w-3.5 h-3.5 text-blue-400 flex-shrink-0 mt-0.5" />
+                <Info className="w-3.5 h-3.5 text-blue-700 flex-shrink-0 mt-0.5" />
                 <p className="text-xs text-ink-2 leading-relaxed">
                   Your country tunes search results when friends look something up to recommend
                   to you, so local titles, releases and charts surface first instead of results
@@ -209,15 +209,15 @@ function RegisterForm() {
               </div>
             </div>
 
-            {error && <p className="text-sm text-red-400 text-center">{error}</p>}
+            {error && <p className="text-sm text-red-700 text-center">{error}</p>}
 
             {emailTaken && (
               <div className="rounded-xl border border-amber-500/25 bg-amber-500/8 px-4 py-3 text-center">
                 <p className="text-sm text-amber-200 font-semibold">This email already has an account</p>
                 <p className="text-xs text-ink-2 mt-1 leading-relaxed">
-                  <Link href="/auth/login" className="text-blue-400 hover:text-blue-300 underline">Sign in</Link>
+                  <Link href="/auth/login" className="text-blue-700 hover:text-blue-700 underline">Sign in</Link>
                   {' '}instead, or{' '}
-                  <Link href="/auth/forgot-password" className="text-blue-400 hover:text-blue-300 underline">reset your password</Link>
+                  <Link href="/auth/forgot-password" className="text-blue-700 hover:text-blue-700 underline">reset your password</Link>
                   {' '}if you&rsquo;ve forgotten it.
                 </p>
               </div>
@@ -254,7 +254,7 @@ function RegisterForm() {
         </div>
         <p className="text-center text-sm text-ink-3 mt-4">
           Already have an account?{' '}
-          <Link href="/auth/login" className="text-blue-400 hover:text-blue-300">
+          <Link href="/auth/login" className="text-blue-700 hover:text-blue-700">
             Sign in
           </Link>
         </p>

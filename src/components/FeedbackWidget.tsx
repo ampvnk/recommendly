@@ -89,7 +89,7 @@ export default function FeedbackWidget() {
       {/* Modal — classic centered window */}
       {open && (
         <div
-          className="flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+          className="flex items-center justify-center p-4 bg-sunken "
           style={{ position: 'fixed', inset: 0, zIndex: 70 }}
           onClick={onBackdrop}
         >
@@ -100,11 +100,11 @@ export default function FeedbackWidget() {
             {sent ? (
               <div className="flex flex-col items-center text-center py-6 gap-3">
                 <div className="w-12 h-12 rounded-2xl bg-green-500/15 border border-green-500/30 flex items-center justify-center">
-                  <Check className="w-6 h-6 text-green-400" />
+                  <Check className="w-6 h-6 text-green-700" />
                 </div>
                 <h3 className="text-lg font-bold text-ink">Thank you!</h3>
                 <p className="text-sm text-ink-2">Your feedback helps shape Recommendly. 🙌</p>
-                <button onClick={close} className="mt-2 text-sm text-blue-400 hover:text-blue-300 transition-colors">Close</button>
+                <button onClick={close} className="mt-2 text-sm text-blue-700 hover:text-blue-700 transition-colors">Close</button>
               </div>
             ) : (
               <>
@@ -156,7 +156,7 @@ export default function FeedbackWidget() {
                     className="w-full h-11 px-4 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 text-sm focus:outline-none focus:border-blue-500/50 transition-all"
                   />
 
-                  {error && <p className="text-xs text-red-400">{error}</p>}
+                  {error && <p className="text-xs text-red-700">{error}</p>}
 
                   <button
                     type="submit"

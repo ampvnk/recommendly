@@ -252,14 +252,14 @@ export default function RecommendForm({
 
         {/* ── Dropdown results ── */}
         {!selected && !dismissed && query.trim().length >= 2 && (results.length > 0 || !searching) && (
-          <div className="absolute top-full left-0 right-0 z-20 mt-2 bg-surface backdrop-blur-2xl shadow-card  rounded-2xl overflow-hidden border border-line">
+          <div className="absolute top-full left-0 right-0 z-20 mt-2 bg-surface  shadow-card  rounded-2xl overflow-hidden border border-line">
             <div className="max-h-64 overflow-y-auto modal-scroll">
             {results.map((r, i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => { setSelected(r); setResults([]) }}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 hover:bg-sunken transition-colors text-left border-b border-white/5 last:border-0"
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 hover:bg-sunken transition-colors text-left border-b border-line last:border-0"
               >
                 {category === 'places' ? (
                   <div className="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0"

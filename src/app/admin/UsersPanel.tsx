@@ -75,7 +75,7 @@ export default function UsersPanel({ initialUsers, available }: {
   if (!available) {
     return (
       <div className="flex items-start gap-2 px-3.5 py-3 rounded-xl bg-amber-500/8 border border-amber-500/20">
-        <TriangleAlert className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
+        <TriangleAlert className="w-3.5 h-3.5 text-amber-700 flex-shrink-0 mt-0.5" />
         <p className="text-xs text-ink-2 leading-relaxed">
           User tools not available. Run <span className="text-ink-2">supabase/migrations/021_admin_user_tools.sql</span> in the Supabase SQL editor.
         </p>
@@ -112,8 +112,8 @@ export default function UsersPanel({ initialUsers, available }: {
 
       {/* Legend */}
       <p className="text-[11px] text-ink-3 flex items-center gap-3 px-1">
-        <span className="flex items-center gap-1"><ShieldQuestion className="w-3 h-3 text-amber-400" /> word-filter match{flaggedCount > 0 && <strong className="text-amber-400">({flaggedCount})</strong>}</span>
-        <span className="flex items-center gap-1"><Sparkles className="w-3 h-3 text-violet-400" /> AI-flagged{aiFlags.size > 0 && <strong className="text-violet-400">({aiFlags.size})</strong>}</span>
+        <span className="flex items-center gap-1"><ShieldQuestion className="w-3 h-3 text-amber-700" /> word-filter match{flaggedCount > 0 && <strong className="text-amber-700">({flaggedCount})</strong>}</span>
+        <span className="flex items-center gap-1"><Sparkles className="w-3 h-3 text-violet-700" /> AI-flagged{aiFlags.size > 0 && <strong className="text-violet-700">({aiFlags.size})</strong>}</span>
       </p>
 
       {/* Rows */}
@@ -135,12 +135,12 @@ export default function UsersPanel({ initialUsers, available }: {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-ink truncate flex items-center gap-1.5">
                   @{u.username}
-                  {wordFlag && <ShieldQuestion className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />}
-                  {aiReason && <Sparkles className="w-3.5 h-3.5 text-violet-400 flex-shrink-0" />}
+                  {wordFlag && <ShieldQuestion className="w-3.5 h-3.5 text-amber-700 flex-shrink-0" />}
+                  {aiReason && <Sparkles className="w-3.5 h-3.5 text-violet-700 flex-shrink-0" />}
                 </p>
                 <p className="text-[11px] text-ink-3 truncate">
                   {u.display_name && u.display_name !== u.username ? `${u.display_name} · ` : ''}{u.email}
-                  {aiReason && <span className="text-violet-400"> · AI: {aiReason}</span>}
+                  {aiReason && <span className="text-violet-700"> · AI: {aiReason}</span>}
                 </p>
                 <p className="text-[10px] text-ink-3 mt-0.5">
                   joined {fmtDate(u.created_at)} · {u.list_count} lists · {u.rec_count} recs
@@ -168,7 +168,7 @@ export default function UsersPanel({ initialUsers, available }: {
                     Rename
                   </button>
                   <button onClick={() => setConfirmDeleteId(u.id)}
-                    className="flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold text-ink-3 hover:text-red-400 hover:bg-red-500/10 transition-all">
+                    className="flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold text-ink-3 hover:text-red-700 hover:bg-red-500/10 transition-all">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>

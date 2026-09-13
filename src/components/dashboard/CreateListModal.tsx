@@ -90,7 +90,7 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-sunken " onClick={onClose}>
       <div
         className="relative frost-strong rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-card  animate-pop-in"
         onClick={e => e.stopPropagation()}
@@ -138,7 +138,7 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
                 )
               })}
               {/* Teaser cell — completes the 4×2 grid */}
-              <div className="flex flex-col items-center justify-center gap-1.5 pt-3 pb-2.5 rounded-2xl border border-dashed border-line bg-white/[0.01] cursor-default"
+              <div className="flex flex-col items-center justify-center gap-1.5 pt-3 pb-2.5 rounded-2xl border border-dashed border-line bg-sunken cursor-default"
                 title="Games, podcasts, places… and more shelves are coming">
                 <span className="w-8 h-8 rounded-xl flex items-center justify-center">
                   <Sparkles className="w-4 h-4 text-ink-3" />
@@ -228,7 +228,7 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
               </div>
             </div>
 
-            {error && <p className="text-sm text-red-400">{error}</p>}
+            {error && <p className="text-sm text-red-700">{error}</p>}
 
             {/* ── Create — themed to the category ── */}
             <button

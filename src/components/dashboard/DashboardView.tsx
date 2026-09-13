@@ -44,8 +44,8 @@ function CopyBtn({ url, size = 'md' }: { url: string; size?: 'sm' | 'md' }) {
       'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card hover:',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40',
       copied
-        ? 'bg-green-500/20 border-green-500/50 text-green-300'
-        : 'bg-blue-500/12 border-blue-500/35 text-blue-300 hover:bg-blue-500/20 hover:border-blue-500/50',
+        ? 'bg-green-500/20 border-green-500/50 text-green-700'
+        : 'bg-blue-500/12 border-blue-500/35 text-blue-700 hover:bg-blue-500/20 hover:border-blue-500/50',
       size === 'sm' ? 'h-8 px-3 text-xs' : 'h-9 px-3.5 text-[13px]'
     )}>
       {copied
@@ -91,10 +91,10 @@ function ActionBtn({
 }) {
   const TONES = {
     neutral: 'bg-sunken border-line text-ink-2 hover:text-ink hover:bg-sunken hover:border-line-firm',
-    green:   'bg-green-500/12 border-green-500/35 text-green-300 hover:bg-green-500/20 hover:border-green-500/50',
-    blue:    'bg-blue-500/12 border-blue-500/35 text-blue-300 hover:bg-blue-500/20 hover:border-blue-500/50',
-    pink:    'bg-pink-500/12 border-pink-500/35 text-pink-300 hover:bg-pink-500/20 hover:border-pink-500/50',
-    red:     'bg-sunken border-line text-ink-2 hover:text-red-300 hover:bg-red-500/15 hover:border-red-500/40',
+    green:   'bg-green-500/12 border-green-500/35 text-green-700 hover:bg-green-500/20 hover:border-green-500/50',
+    blue:    'bg-blue-500/12 border-blue-500/35 text-blue-700 hover:bg-blue-500/20 hover:border-blue-500/50',
+    pink:    'bg-pink-500/12 border-pink-500/35 text-pink-700 hover:bg-pink-500/20 hover:border-pink-500/50',
+    red:     'bg-sunken border-line text-ink-2 hover:text-red-700 hover:bg-red-500/15 hover:border-red-500/40',
   }
   const cls = cn(
     'group/act relative flex items-center gap-1.5 h-9 px-3.5 rounded-xl border-2 text-[13px] font-bold',
@@ -493,7 +493,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 : <>
                     <strong className="text-ink font-bold">{totalAll}</strong> recommendation{totalAll !== 1 ? 's' : ''}
                     {totalNew > 0 && (
-                      <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[11px] font-bold">
+                      <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-700 text-[11px] font-bold">
                         {totalNew} new
                       </span>
                     )}
@@ -507,7 +507,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 mt-3 h-8 pl-2.5 pr-3 rounded-xl border border-line bg-sunken text-xs font-semibold text-ink-2 hover:text-ink hover:bg-sunken transition-all hover:-translate-y-0.5"
             >
-              <User className="w-3.5 h-3.5 text-blue-400" />
+              <User className="w-3.5 h-3.5 text-blue-700" />
               <span className="text-ink-3">rcmndly.com/u/</span><span className="text-ink">{profile.username}</span>
               <ExternalLink className="w-3 h-3 text-ink-3" />
             </a>
@@ -521,7 +521,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 : `Badges · ${badgeEarnedCount}/${BADGES.length} earned`}
               className="frost relative flex items-center gap-1.5 h-9 px-3.5 rounded-full text-sm font-semibold text-ink-2 hover:text-ink hover:bg-sunken transition-all hover:-translate-y-0.5"
             >
-              <Trophy className="w-4 h-4 text-amber-400" />
+              <Trophy className="w-4 h-4 text-amber-700" />
               <span className="hidden sm:inline">{badgeEarnedCount}/{BADGES.length}</span>
               {unseenBadges > 0 && (
                 <span className="absolute -top-1.5 -right-1.5 min-w-[1.15rem] h-[1.15rem] px-1 flex items-center justify-center rounded-full bg-amber-400 text-black text-[10px] font-black leading-none border-2 border-paper shadow-card animate-pop-in">
@@ -582,7 +582,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
               className={cn(
                 'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold whitespace-nowrap transition-all flex-shrink-0 border-2 hover:-translate-y-0.5',
                 selectedId === 'library'
-                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/40 shadow-card shadow-amber-900/20'
+                  ? 'bg-amber-500/15 text-amber-700 border-amber-500/40 shadow-card shadow-amber-900/20'
                   : 'bg-sunken text-ink-2 border-line hover:bg-sunken hover:text-ink hover:border-line-firm'
               )}
             >
@@ -710,7 +710,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                   <button
                     onClick={() => setShowFilters(f => !f)}
                     className={cn('flex items-center gap-1.5 h-9 px-3.5 rounded-full border text-sm font-semibold transition-all hover:-translate-y-0.5',
-                      showFilters ? 'bg-blue-600/20 border-blue-500/40 text-blue-300' : 'bg-sunken border-line text-ink-2 hover:text-white hover:bg-sunken')}
+                      showFilters ? 'bg-blue-600/20 border-blue-500/40 text-blue-700' : 'bg-sunken border-line text-ink-2 hover:text-ink hover:bg-sunken')}
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Filter</span>
@@ -725,7 +725,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                     ]).map(({ mode, icon: VIcon, label }) => (
                       <button key={mode} onClick={() => changeView(mode)} title={label}
                         className={cn('w-7 h-7 rounded-full flex items-center justify-center transition-all',
-                          viewMode === mode ? 'bg-blue-600/30 text-blue-300' : 'text-ink-3 hover:text-white hover:bg-sunken'
+                          viewMode === mode ? 'bg-brand-wash text-brand-ink' : 'text-ink-3 hover:text-ink hover:bg-sunken'
                         )}>
                         <VIcon className="w-3.5 h-3.5" />
                       </button>
@@ -734,7 +734,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                   <button
                     onClick={() => { setSelectMode(s => !s); if (selectMode) clearSelect() }}
                     className={cn('flex items-center gap-1.5 h-9 px-3.5 rounded-full border text-sm font-semibold transition-all hover:-translate-y-0.5',
-                      selectMode ? 'bg-blue-600/20 border-blue-500/40 text-blue-300' : 'bg-sunken border-line text-ink-2 hover:text-white hover:bg-sunken')}
+                      selectMode ? 'bg-blue-600/20 border-blue-500/40 text-blue-700' : 'bg-sunken border-line text-ink-2 hover:text-ink hover:bg-sunken')}
                   >
                     <CheckSquare className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Select</span>
@@ -750,7 +750,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                         {[0,1,2,3,4,5].map(n => (
                           <button key={n} onClick={() => setFilterRating(n)}
                             className={cn('h-7 px-2.5 rounded-full text-xs font-semibold border transition-all',
-                              filterRating === n ? 'bg-rose-500/20 text-rose-400 border-rose-500/30' : 'bg-sunken text-ink-3 hover:text-ink border-line hover:bg-sunken'
+                              filterRating === n ? 'bg-rose-500/20 text-rose-700 border-rose-500/30' : 'bg-sunken text-ink-3 hover:text-ink border-line hover:bg-sunken'
                             )}>
                             {n === 0 ? 'All' : `${n}♥`}
                           </button>
@@ -769,7 +769,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                     </div>
                     {(filterRating > 0 || sortBy !== 'newest') && (
                       <button onClick={() => { setFilterRating(0); setSortBy('newest') }}
-                        className="text-xs text-ink-3 hover:text-red-400 transition-colors flex items-center gap-1">
+                        className="text-xs text-ink-3 hover:text-red-700 transition-colors flex items-center gap-1">
                         <X className="w-3 h-3" /> Reset
                       </button>
                     )}
@@ -779,7 +779,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 {/* Bulk action bar */}
                 {selectMode && (
                   <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-blue-600/10 border border-blue-500/20">
-                    <button onClick={selectAll} className="text-xs text-blue-400 hover:text-blue-300 transition-colors">
+                    <button onClick={selectAll} className="text-xs text-blue-700 hover:text-blue-700 transition-colors">
                       Select all ({newRecs.length + doneRecs.length + archivedRecs.length})
                     </button>
                     <span className="text-ink-3">·</span>
@@ -787,13 +787,13 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                     {selectedIds.size > 0 && (
                       <>
                         <span className="flex-1" />
-                        <button onClick={bulkArchive} className="flex items-center gap-1 h-7 px-3 rounded-full bg-green-500/10 hover:bg-green-500/20 border border-green-500/25 text-green-400 text-xs font-semibold transition-all hover:-translate-y-0.5">
+                        <button onClick={bulkArchive} className="flex items-center gap-1 h-7 px-3 rounded-full bg-green-500/10 hover:bg-green-500/20 border border-green-500/25 text-green-700 text-xs font-semibold transition-all hover:-translate-y-0.5">
                           <Check className="w-3 h-3" /> Archive
                         </button>
                         <button onClick={bulkRestore} className="flex items-center gap-1 h-7 px-3 rounded-full bg-sunken hover:bg-sunken border border-line text-ink-2 text-xs font-semibold transition-all hover:-translate-y-0.5">
                           <ArchiveRestore className="w-3 h-3" /> Restore
                         </button>
-                        <button onClick={bulkDelete} className="flex items-center gap-1 h-7 px-3 rounded-full bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-400 text-xs font-semibold transition-all hover:-translate-y-0.5">
+                        <button onClick={bulkDelete} className="flex items-center gap-1 h-7 px-3 rounded-full bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-700 text-xs font-semibold transition-all hover:-translate-y-0.5">
                           <Trash2 className="w-3 h-3" /> Delete
                         </button>
                       </>
@@ -821,7 +821,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
             ) : (newRecs.length === 0 && doneRecs.length === 0 && archivedRecs.length === 0 && (searchQ || filterRating > 0)) ? (
               <div className="text-center py-12">
                 <p className="text-ink-3">No results for the current filter.</p>
-                <button onClick={() => { setSearchQ(''); setFilterRating(0) }} className="text-xs text-blue-400 hover:text-blue-300 mt-2 transition-colors">Clear filters</button>
+                <button onClick={() => { setSearchQ(''); setFilterRating(0) }} className="text-xs text-blue-700 hover:text-blue-700 mt-2 transition-colors">Clear filters</button>
               </div>
             ) : (
               <div className="flex flex-col gap-6">
@@ -830,7 +830,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                     <div className="flex items-center gap-2.5 mb-3.5">
                       <span className="w-1.5 h-5 rounded-full bg-brand" />
                       <h3 className="text-base font-black text-ink tracking-tight">New</h3>
-                      <span className="px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[11px] font-black">
+                      <span className="px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-700 text-[11px] font-black">
                         {groupRecs(newRecs).length}
                       </span>
                     </div>
@@ -862,7 +862,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 {newRecs.length === 0 && (doneRecs.length > 0 || archivedRecs.length > 0) && (
                   <div className="flex flex-col items-center py-10 gap-2.5">
                     <span className="w-14 h-14 rounded-2xl bg-green-500/10 border border-green-500/25 flex items-center justify-center">
-                      <Check className="w-7 h-7 text-green-400" />
+                      <Check className="w-7 h-7 text-green-700" />
                     </span>
                     <p className="text-ink font-bold">All caught up!</p>
                     <p className="text-ink-3 text-sm">Nothing new waiting for you.</p>
@@ -875,10 +875,10 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                     <div className="flex items-center gap-2.5 mb-3.5">
                       <span className="w-1.5 h-5 rounded-full bg-green-500" />
                       <h3 className="flex items-center gap-1.5 text-base font-black text-ink tracking-tight">
-                        <Check className="w-4 h-4 text-green-400" />
+                        <Check className="w-4 h-4 text-green-700" />
                         {CATEGORY_DONE[selectedList.category].done}
                       </h3>
-                      <span className="px-2 py-0.5 rounded-full bg-green-500/15 border border-green-500/30 text-green-300 text-[11px] font-black">
+                      <span className="px-2 py-0.5 rounded-full bg-green-500/15 border border-green-500/30 text-green-700 text-[11px] font-black">
                         {groupRecs(doneRecs).length}
                       </span>
                     </div>

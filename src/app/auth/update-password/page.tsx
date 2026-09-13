@@ -47,7 +47,7 @@ export default function UpdatePasswordPage() {
         <div className="glass rounded-2xl p-8 text-center max-w-sm">
           <p className="text-ink font-semibold mb-2">This link has expired</p>
           <p className="text-ink-2 text-sm mb-6">Password reset links are single-use and expire quickly.</p>
-          <Link href="/auth/forgot-password" className="text-blue-400 hover:text-blue-300 text-sm">
+          <Link href="/auth/forgot-password" className="text-blue-700 hover:text-blue-700 text-sm">
             Request a new one →
           </Link>
         </div>
@@ -59,7 +59,7 @@ export default function UpdatePasswordPage() {
     return (
       <div className="min-h-screen flex items-center justify-center px-4 py-10">
         <div className="glass rounded-2xl p-8 text-center max-w-sm">
-          <Check className="w-10 h-10 text-green-400 mx-auto mb-3" />
+          <Check className="w-10 h-10 text-green-700 mx-auto mb-3" />
           <p className="text-ink font-semibold">Password changed!</p>
           <p className="text-ink-2 text-sm mt-1">Taking you to your dashboard…</p>
         </div>
@@ -73,7 +73,7 @@ export default function UpdatePasswordPage() {
         <div className="text-center mb-8">
           <div className="frost w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5"
             style={{ background: 'rgba(37,99,235,0.05)', borderColor: 'rgba(59,130,246,0.30)' }}>
-            <Lock className="w-7 h-7 text-blue-400" />
+            <Lock className="w-7 h-7 text-blue-700" />
           </div>
           <h1 className="text-2xl font-bold text-ink">Set a new password</h1>
         </div>
@@ -91,7 +91,7 @@ export default function UpdatePasswordPage() {
               value={confirm} onChange={e => setConfirm(e.target.value)}
               required
             />
-            {error && <p className="text-sm text-red-400 text-center">{error}</p>}
+            {error && <p className="text-sm text-red-700 text-center">{error}</p>}
             <Button type="submit" loading={loading} size="lg" className="w-full mt-1">
               Change password
             </Button>

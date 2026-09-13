@@ -61,7 +61,7 @@ export default function LoginPage() {
             <Input id="password" label="Password" type="password" placeholder="••••••••"
               value={password} onChange={e => setPassword(e.target.value)} required />
             <div className="text-right -mt-2">
-              <Link href="/auth/forgot-password" className="text-xs text-ink-3 hover:text-blue-400 transition-colors">
+              <Link href="/auth/forgot-password" className="text-xs text-ink-3 hover:text-blue-700 transition-colors">
                 Forgot password?
               </Link>
             </div>
@@ -80,14 +80,14 @@ export default function LoginPage() {
               <span className="text-sm text-ink-2 group-hover:text-ink transition-colors">Remember me</span>
             </label>
 
-            {error && <p className="text-sm text-red-400 text-center">{error}</p>}
+            {error && <p className="text-sm text-red-700 text-center">{error}</p>}
             <Button type="submit" loading={loading} size="lg" className="w-full mt-1">Sign in</Button>
           </form>
         </div>
 
         <p className="text-center text-sm text-ink-3 mt-4">
           Don't have an account?{' '}
-          <Link href="/auth/register" className="text-blue-400 hover:text-blue-300">Sign up</Link>
+          <Link href="/auth/register" className="text-blue-700 hover:text-blue-700">Sign up</Link>
         </p>
       </div>
     </div>

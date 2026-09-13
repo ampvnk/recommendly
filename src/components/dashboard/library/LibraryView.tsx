@@ -31,9 +31,9 @@ export default function LibraryView({ items, onAddClick, onUpdate, onDelete }: {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <div className="flex items-center gap-2">
-            <BookMarked className="w-4 h-4 text-amber-400" />
+            <BookMarked className="w-4 h-4 text-amber-700" />
             <h2 className="font-bold text-ink">My library</h2>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300">{items.length}</span>
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700">{items.length}</span>
           </div>
           <p className="text-ink-3 text-xs mt-0.5">Everything you&rsquo;ve watched, read, played or visited, in one place.</p>
         </div>
@@ -93,14 +93,14 @@ export default function LibraryView({ items, onAddClick, onUpdate, onDelete }: {
             const meta = item.item_metadata
             return (
               <div key={item.id}
-                className="group p-3.5 rounded-2xl bg-sunken backdrop-blur-xl border border-line flex gap-3 transition-all hover:-translate-y-0.5 hover:bg-white/6">
+                className="group p-3.5 rounded-2xl bg-sunken  border border-line flex gap-3 transition-all hover:-translate-y-0.5 hover:bg-sunken">
                 {item.category === 'places' || !meta?.poster_url ? (
                   <div className="w-11 h-14 rounded-lg border flex-shrink-0 flex items-center justify-center"
                     style={{ background: `${m.accent}12`, borderColor: `${m.accent}30` }}>
                     <m.Icon className="w-5 h-5" style={{ color: m.accent }} />
                   </div>
                 ) : (
-                  <div className="w-11 h-14 rounded-lg bg-black/50 border border-line flex-shrink-0 overflow-hidden">
+                  <div className="w-11 h-14 rounded-lg bg-sunken border border-line flex-shrink-0 overflow-hidden">
                     <Image src={meta.poster_url} alt={item.item_title} width={44} height={56} className="w-full h-full object-cover" />
                   </div>
                 )}
@@ -118,7 +118,7 @@ export default function LibraryView({ items, onAddClick, onUpdate, onDelete }: {
                 <button
                   onClick={() => onDelete(item.id)}
                   title="Remove from library"
-                  className="self-start w-7 h-7 rounded-full flex items-center justify-center text-ink-3 hover:text-red-400 hover:bg-red-500/10 transition-all opacity-0 group-hover:opacity-100"
+                  className="self-start w-7 h-7 rounded-full flex items-center justify-center text-ink-3 hover:text-red-700 hover:bg-red-500/10 transition-all opacity-0 group-hover:opacity-100"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

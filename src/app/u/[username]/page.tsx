@@ -378,7 +378,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                         const hasPoster = !!meta?.poster_url && list.category !== 'places'
                         return (
                           <div key={g.primary.id} className="w-[104px] flex-shrink-0 group/pick">
-                            <div className="relative w-[104px] h-[150px] rounded-xl overflow-hidden border border-line bg-black/40 transition-transform group-hover/pick:-translate-y-1">
+                            <div className="relative w-[104px] h-[150px] rounded-xl overflow-hidden border border-line bg-sunken transition-transform group-hover/pick:-translate-y-1">
                               {hasPoster ? (
                                 <Image src={meta!.poster_url!} alt={g.primary.item_title} fill className="object-cover" sizes="104px" />
                               ) : (
@@ -394,7 +394,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                                 </span>
                               )}
                               {g.primary.rating ? (
-                                <span className="absolute bottom-1.5 right-1.5 flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-black/80 text-[10px] font-bold text-rose-400">
+                                <span className="absolute bottom-1.5 right-1.5 flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-sunken text-[10px] font-bold text-rose-700">
                                   <Heart className="w-2.5 h-2.5" style={{ fill: '#fb7185' }} />{g.primary.rating}
                                 </span>
                               ) : null}

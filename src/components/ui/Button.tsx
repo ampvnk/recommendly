@@ -19,7 +19,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           {
             'text-ink shadow-[0_10px_30px_rgba(59,130,246,0.30)] hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(59,130,246,0.40)] bg-[linear-gradient(120deg,#2563eb,#7c3aed)]': variant === 'primary',
             'bg-sunken hover:bg-sunken text-ink-2 border border-line': variant === 'ghost',
-            'bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20': variant === 'danger',
+            'bg-red-500/10 hover:bg-red-500/20 text-red-700 border border-red-500/20': variant === 'danger',
             'px-3 py-1.5 text-sm': size === 'sm',
             'px-4 py-2 text-sm': size === 'md',
             'px-6 py-3 text-base': size === 'lg',

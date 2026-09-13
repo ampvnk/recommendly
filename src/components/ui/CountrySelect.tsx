@@ -141,7 +141,7 @@ export default function CountrySelect({
                 >
                   <span className="flex-1 truncate">{c.name}</span>
                   <span className="text-[11px] text-ink-3 font-mono flex-shrink-0">{c.code}</span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />}
+                  {isSelected && <Check className="w-3.5 h-3.5 text-blue-700 flex-shrink-0" />}
                 </button>
               )
             })}

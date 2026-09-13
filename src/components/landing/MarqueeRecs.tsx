@@ -34,7 +34,7 @@ type Rec = typeof ROW1[0]
 
 function Pill({ r }: { r: Rec }) {
   return (
-    <div className={`flex items-center gap-3 px-4 py-3 rounded-2xl border ${r.c} flex-shrink-0 backdrop-blur-sm select-none transition-all duration-300 hover:bg-sunken hover:border-line-firm hover:-translate-y-0.5`}>
+    <div className={`flex items-center gap-3 px-4 py-3 rounded-2xl border ${r.c} flex-shrink-0  select-none transition-all duration-300 hover:bg-sunken hover:border-line-firm hover:-translate-y-0.5`}>
       {(() => { const c = EMOJI_ICON[r.emoji]; return c ? <c.Icon className="w-4 h-4 flex-shrink-0" style={{ color: c.color }} /> : null })()}
       <div className="flex flex-col gap-0.5">
         <p className="text-sm font-semibold text-ink whitespace-nowrap leading-none">{r.title}</p>
@@ -42,7 +42,7 @@ function Pill({ r }: { r: Rec }) {
       </div>
       <div className="flex gap-0.5 ml-1">
         {Array.from({ length: 5 }).map((_, i) => (
-          <span key={i} className={`text-[10px] ${i < r.stars ? 'text-rose-400' : 'text-ink-3'}`}>♥</span>
+          <span key={i} className={`text-[10px] ${i < r.stars ? 'text-rose-700' : 'text-ink-3'}`}>♥</span>
         ))}
       </div>
       <span className="text-[11px] text-ink-3 whitespace-nowrap">· {r.from}</span>

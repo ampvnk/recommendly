@@ -70,18 +70,18 @@ export default function UsernameChecker() {
           />
           <div className="absolute right-3 top-1/2 -translate-y-1/2">
             {status === 'checking' && <Loader2 className="w-4 h-4 text-ink-2 animate-spin" />}
-            {status === 'available' && <Check className="w-4 h-4 text-green-400" />}
-            {status === 'taken' && <X className="w-4 h-4 text-red-400" />}
+            {status === 'available' && <Check className="w-4 h-4 text-green-700" />}
+            {status === 'taken' && <X className="w-4 h-4 text-red-700" />}
           </div>
         </div>
 
         {/* Status message */}
         <div className="mt-2 min-h-[20px]">
           {status === 'available' && (
-            <p className="text-xs text-green-400 text-center">✓ Available!</p>
+            <p className="text-xs text-green-700 text-center">✓ Available!</p>
           )}
           {status === 'taken' && (
-            <p className="text-xs text-red-400 text-center">Already taken. Try another.</p>
+            <p className="text-xs text-red-700 text-center">Already taken. Try another.</p>
           )}
           {status === 'invalid' && username.length > 0 && (
             <p className="text-xs text-ink-3 text-center">

@@ -65,10 +65,10 @@ export default async function AdminPage() {
             <p className="text-ink-3 text-sm mt-0.5">Operations panel, visible only to admins.</p>
           </div>
           <span className={!mnt.enabled
-            ? 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-green-500/10 border-green-500/30 text-green-400 flex-shrink-0'
+            ? 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-green-500/10 border-green-500/30 text-green-700 flex-shrink-0'
             : mnt.mode === 'coming_soon'
-              ? 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-violet-500/10 border-violet-500/30 text-violet-400 flex-shrink-0'
-              : 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-amber-500/10 border-amber-500/30 text-amber-400 flex-shrink-0'}>
+              ? 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-violet-500/10 border-violet-500/30 text-violet-700 flex-shrink-0'
+              : 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-amber-500/10 border-amber-500/30 text-amber-700 flex-shrink-0'}>
             {!mnt.enabled
               ? <><CircleCheck className="w-3 h-3" /> Live</>
               : mnt.mode === 'coming_soon'
