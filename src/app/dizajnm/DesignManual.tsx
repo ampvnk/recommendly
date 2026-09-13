@@ -385,7 +385,7 @@ export default function DesignManual() {
 
           {/* ── 05 Screens ── */}
           <Section n="05" title="The screens"
-            lede="Components are easy to make look good in isolation. These are the four places they actually have to work together, rendered live so the theme toggle reaches them too.">
+            lede="Components are easy to make look good in isolation. These are the five places they actually have to work together, rendered live so the theme toggle reaches them too.">
             <Screens dark={dark} hue={hue} />
           </Section>
 
