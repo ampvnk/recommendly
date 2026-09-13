@@ -22,13 +22,12 @@ export default function ProfileBadges({ earnedIds }: { earnedIds: string[] }) {
               onClick={() => setOpenId(active ? null : b.id)}
               aria-label={b.name}
               className={cn(
-                'w-10 h-10 rounded-2xl flex items-center justify-center border transition-all hover:scale-110',
-                active && 'scale-110'
+                'w-10 h-10 rounded-ui flex items-center justify-center border transition-transform hover:-translate-y-0.5',
+                active && '-translate-y-0.5'
               )}
               style={{
-                background: `color-mix(in srgb, ${b.accent} 8%, transparent)`,
-                borderColor: active ? b.accent : `color-mix(in srgb, ${b.accent} 21%, transparent)`,
-                boxShadow: active ? `0 0 18px color-mix(in srgb, ${b.accent} 25%, transparent)` : `0 0 14px color-mix(in srgb, ${b.accent} 13%, transparent)`,
+                background: `color-mix(in srgb, ${b.accent} 12%, transparent)`,
+                borderColor: active ? b.accent : `color-mix(in srgb, ${b.accent} 32%, transparent)`,
               }}
             >
               <b.Icon className="w-4 h-4" style={{ color: b.accent }} />
@@ -38,9 +37,9 @@ export default function ProfileBadges({ earnedIds }: { earnedIds: string[] }) {
       </div>
 
       {open && (
-        <div key={open.id} className="mt-3 frost rounded-xl px-3.5 py-2.5 flex items-center gap-3 animate-pop-in">
-          <span className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 border"
-            style={{ background: `color-mix(in srgb, ${open.accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${open.accent} 21%, transparent)` }}>
+        <div key={open.id} className="mt-3 frost rounded-ui px-3.5 py-2.5 flex items-center gap-3 animate-pop-in">
+          <span className="w-8 h-8 rounded-ui flex items-center justify-center flex-shrink-0 border"
+            style={{ background: `color-mix(in srgb, ${open.accent} 12%, transparent)`, borderColor: `color-mix(in srgb, ${open.accent} 32%, transparent)` }}>
             <open.Icon className="w-4 h-4" style={{ color: open.accent }} />
           </span>
           <div className="min-w-0">

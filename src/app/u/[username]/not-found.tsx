@@ -9,9 +9,11 @@ import DeadEnd, { deadEndAction, DeadEndArrow } from '@/components/states/DeadEn
 /**
  * Shown when /u/<name> has no profile behind it.
  *
- * Rendered through notFound(), so the response keeps its 404 status: a
- * friendly page served as 200 would be a soft 404 and search engines treat
- * those as a quality problem.
+ * Rendered through notFound() rather than as a normal page, so Next marks it
+ * as not-found: a friendly page served as an ordinary 200 would be a soft 404,
+ * which search engines treat as a quality problem. Next 16 sends the 404 on
+ * non-streamed responses and 200 on streamed ones, so the status alone is not
+ * the signal — noindex is injected either way.
  *
  * Route params are not passed to not-found.tsx, so the attempted name is read
  * back off the path.
