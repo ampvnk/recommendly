@@ -331,6 +331,23 @@ body > * { position: relative; z-index: 2; }
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
+/* The theme panel spilling out of its icon: a drop that falls, lands short
+   and wide, then settles. transform-origin is set by the element so the
+   stretch starts at the icon it came from. */
+@keyframes theme-drip {
+  0%   { opacity: 0; transform: translateY(-7px) scale(0.32, 0.42); }
+  55%  { opacity: 1; transform: translateY(0)    scale(1.08, 0.92); }
+  76%  { opacity: 1; transform: translateY(0)    scale(0.97, 1.05); }
+  100% { opacity: 1; transform: translateY(0)    scale(1, 1); }
+}
+.animate-theme-drip {
+  animation: theme-drip 0.42s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+  transform-origin: top right;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-theme-drip { animation: none; }
+}
+
 @keyframes progress-fill {
   from { width: 0%; }
   to   { width: 100%; }

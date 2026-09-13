@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Sun, Moon, Monitor } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -28,12 +28,25 @@ function getSnapshot(): Theme {
 }
 const getServerSnapshot = (): Theme => 'system'
 
+const OPTIONS: { key: Theme; Icon: React.ElementType; label: string }[] = [
+  { key: 'light', Icon: Sun, label: 'Light' },
+  { key: 'system', Icon: Monitor, label: 'System' },
+  { key: 'dark', Icon: Moon, label: 'Dark' },
+]
+
 /**
  * Three states, not two. System is the default because it is what people
  * expect and the only setting that follows a phone's night schedule.
+ *
+ * `compact` is the phone: one icon showing the current choice, and the three
+ * options spill out of it on tap. The row of three does not fit in a 375px bar
+ * beside a labelled Dashboard, and hiding the switch inside the hamburger put
+ * it two taps away.
  */
-export default function ThemeToggle() {
+export default function ThemeToggle({ compact = false }: { compact?: boolean }) {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+  const [open, setOpen] = useState(false)
+  const boxRef = useRef<HTMLDivElement>(null)
 
   const pick = useCallback((t: Theme) => {
     try { localStorage.setItem(KEY, t) } catch { /* private mode */ }
@@ -49,11 +62,67 @@ export default function ThemeToggle() {
     return () => mq.removeEventListener('change', onChange)
   }, [])
 
-  const OPTIONS: { key: Theme; Icon: React.ElementType; label: string }[] = [
-    { key: 'light', Icon: Sun, label: 'Light' },
-    { key: 'system', Icon: Monitor, label: 'System' },
-    { key: 'dark', Icon: Moon, label: 'Dark' },
-  ]
+  // Close the spilled panel on an outside tap or Escape
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: PointerEvent) => {
+      if (!boxRef.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  if (compact) {
+    const Current = (OPTIONS.find(o => o.key === theme) ?? OPTIONS[1]).Icon
+    return (
+      <div className="relative flex-shrink-0" ref={boxRef}>
+        <button
+          type="button"
+          onClick={() => setOpen(o => !o)}
+          aria-label="Theme"
+          aria-expanded={open}
+          suppressHydrationWarning
+          className={cn(
+            'w-9 h-9 rounded-full flex items-center justify-center border transition-colors',
+            open ? 'bg-sunken border-line-firm text-ink' : 'bg-surface border-line text-ink-2'
+          )}
+        >
+          <Current className="w-4 h-4" suppressHydrationWarning />
+        </button>
+
+        {open && (
+          <div
+            role="group"
+            aria-label="Theme"
+            className="animate-theme-drip absolute right-0 top-full mt-2 z-50 inline-flex items-center gap-0.5
+              rounded-full p-0.5 bg-surface border border-line-firm shadow-lift"
+          >
+            {OPTIONS.map(({ key, Icon, label }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => { pick(key); setOpen(false) }}
+                aria-label={`${label} theme`}
+                aria-pressed={theme === key}
+                suppressHydrationWarning
+                className={cn(
+                  'w-8 h-8 rounded-full flex items-center justify-center transition-colors',
+                  theme === key ? 'bg-sunken text-ink' : 'text-ink-3'
+                )}
+              >
+                <Icon className="w-4 h-4" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div

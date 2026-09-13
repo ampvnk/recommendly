@@ -105,7 +105,10 @@ export default function SiteNav({
     // over it, and a single hairline does the separating that a shadow and a
     // blurred capsule were doing before.
     <header className="sticky top-0 z-50 bg-surface border-b border-line">
-      <nav className="max-w-5xl mx-auto flex items-center gap-1 px-4 h-14">
+      {/* px-3 on a phone: with a labelled Dashboard, the theme icon, the
+          avatar and the menu button, 4 units of padding put the bar 8px over
+          375 and the whole page scrolled sideways. */}
+      <nav className="max-w-5xl mx-auto flex items-center gap-1 px-3 sm:px-4 h-14">
 
         {back && (
           <>
@@ -113,7 +116,9 @@ export default function SiteNav({
               <ArrowLeft className="w-4 h-4" />
               <span className="hidden sm:inline">Back</span>
             </Link>
-            <span className="w-px h-4 bg-line mx-1" />
+            {/* Decoration, and the first thing to drop: with Back, the theme
+                switch and Get started, the auth bar was 6px over 320. */}
+            <span className="w-px h-4 bg-line mx-1 hidden min-[360px]:block" />
           </>
         )}
 
@@ -121,7 +126,10 @@ export default function SiteNav({
         <Link href="/" className="flex items-center gap-2 pr-3 group flex-shrink-0">
           <Logo size={28} className="transition-transform group-hover:-rotate-6" />
           <span className="text-[15px] font-bold tracking-tight text-ink hidden sm:inline">Recommendly</span>
-          <BetaBadge />
+          {/* Below 360px the bar cannot hold the badge as well as a labelled
+              Dashboard, the theme switch and the account — and the badge is
+              the only one of them that is not a control. */}
+          <BetaBadge className="hidden min-[360px]:inline-block" />
         </Link>
 
         {/* Section links — landing only, desktop */}
@@ -161,7 +169,7 @@ export default function SiteNav({
             }}
           >
             <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
-            <span className="hidden sm:inline">Dashboard</span>
+            <span>Dashboard</span>
           </Link>
         )}
 
@@ -169,6 +177,7 @@ export default function SiteNav({
         <span className="flex-1" />
 
         <span className="hidden sm:block flex-shrink-0 mr-1"><ThemeToggle /></span>
+        <span className="sm:hidden flex-shrink-0 mr-1"><ThemeToggle compact /></span>
 
         {/* ── Right side ── */}
         {profile ? (
@@ -186,7 +195,9 @@ export default function SiteNav({
               )}>
                 <Avatar src={profile.avatar_url} seed={profile.username} size={32} className="w-full h-full object-cover" />
               </span>
-              <ChevronDown className={cn('w-3.5 h-3.5 text-ink-3 transition-transform', menuOpen && 'rotate-180')} />
+              {/* The chevron is an affordance for a mouse; on a phone the
+                  photo is obviously tappable and the width is needed. */}
+              <ChevronDown className={cn('w-3.5 h-3.5 text-ink-3 transition-transform hidden sm:block', menuOpen && 'rotate-180')} />
             </button>
 
             {menuOpen && (
@@ -234,9 +245,12 @@ export default function SiteNav({
           <div className="w-[8.5rem] h-9" />
         )}
 
-        {/* Mobile menu — the only place a phone can reach the theme switch,
-            so it is not limited to the landing page. */}
-        <div className="relative sm:hidden flex-shrink-0 ml-1" ref={navRef}>
+        {/* Mobile menu — section links and, when signed out, sign-in. The
+            theme switch used to live here; it is in the bar now, so on a
+            signed-in page away from the landing there is nothing left to show
+            and the button does not render at all. */}
+        <div className={cn('relative sm:hidden flex-shrink-0 ml-1',
+          !sections && profile && 'hidden')} ref={navRef}>
           <button onClick={() => setNavOpen(o => !o)} aria-label="Menu" aria-expanded={navOpen}
             className="flex items-center justify-center w-9 h-9 rounded-lg text-ink-2 hover:text-ink hover:bg-sunken transition-all">
             {navOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -244,7 +258,7 @@ export default function SiteNav({
           {navOpen && (
             <div className="absolute right-0 top-full mt-2 w-56 rounded-xl bg-surface border border-line-firm shadow-lift overflow-hidden animate-pop-in flex flex-col">
               {sections && (
-                <div className="p-1.5 flex flex-col border-b border-line">
+                <div className="p-1.5 flex flex-col">
                   {SECTIONS.map(x => (
                     <a key={x.href} href={x.href} onClick={() => setNavOpen(false)}
                       className="px-3 py-2.5 rounded-lg text-sm font-medium text-ink-2 active:bg-sunken hover:text-ink hover:bg-sunken transition-all">
@@ -254,17 +268,13 @@ export default function SiteNav({
                 </div>
               )}
               {!profile && loaded && (
-                <div className="p-1.5 border-b border-line">
+                <div className={cn('p-1.5', sections && 'border-t border-line')}>
                   <Link href="/auth/login" onClick={() => setNavOpen(false)}
                     className="block px-3 py-2.5 rounded-lg text-sm font-medium text-ink-2 hover:text-ink hover:bg-sunken transition-all">
                     Sign in
                   </Link>
                 </div>
               )}
-              <div className="flex items-center justify-between gap-2 px-3 py-2.5">
-                <span className="text-sm font-medium text-ink-2">Theme</span>
-                <ThemeToggle />
-              </div>
             </div>
           )}
         </div>
