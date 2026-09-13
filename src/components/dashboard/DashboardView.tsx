@@ -525,7 +525,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 data-tour="new-list"
                 onClick={() => setShowInvite(true)}
                 title={`You've used all ${shelfLimit} shelves. Invite friends to unlock more`}
-                className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-semibold rounded-full transition-all hover:-translate-y-0.5 shadow-[0_10px_30px_rgba(99,102,241,0.35)] bg-gradient-to-r from-indigo-600 to-violet-600"
+                className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-bold rounded-full bg-brand shadow-lift transition-transform hover:-translate-y-0.5"
               >
                 <Lock className="w-3.5 h-3.5" /> Unlock more
               </button>
@@ -534,10 +534,10 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 data-tour="new-list"
                 onClick={() => setShowCreate(true)}
                 title={`${localLists.length}/${shelfLimit} shelves used`}
-                className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-semibold rounded-full transition-all hover:-translate-y-0.5 shadow-[0_10px_30px_rgba(59,130,246,0.35)] hover:shadow-[0_14px_36px_rgba(59,130,246,0.45)] bg-brand"
+                className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-bold rounded-full bg-brand shadow-lift transition-transform hover:-translate-y-0.5"
               >
                 <Plus className="w-4 h-4" /> New list
-                <span className="text-[11px] font-bold text-ink/70">{localLists.length}/{shelfLimit}</span>
+                <span className="text-[11px] font-bold text-white/70">{localLists.length}/{shelfLimit}</span>
               </button>
             )}
           </div>
@@ -669,7 +669,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                     <input
                       type="text" value={searchQ} onChange={e => setSearchQ(e.target.value)}
                       placeholder="Search by title, author, name..."
-                      className="w-full h-9 pl-9 pr-8 rounded-full bg-sunken border border-line text-sm text-ink placeholder-ink-3 focus:outline-none focus:border-blue-500/40 focus:bg-sunken transition-all"
+                      className="w-full h-9 pl-9 pr-8 rounded-full bg-surface border border-line-firm text-sm text-ink placeholder-ink-3 outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
                     />
                     {searchQ && (
                       <button onClick={() => setSearchQ('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-3 hover:text-ink">

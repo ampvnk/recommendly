@@ -183,7 +183,7 @@ function RegisterForm() {
                 value={form.birth_date}
                 onChange={update('birth_date')}
                 max={maxBirthDate()}
-                className="w-full min-w-0 h-11 px-4 rounded-xl bg-sunken border border-line text-ink focus:outline-none focus:border-blue-500/50 transition-all appearance-none [color-scheme:dark]"
+                className="w-full min-w-0 h-11 px-4 appearance-none rounded-ui bg-surface border border-line-firm text-ink placeholder-ink-3 outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
               />
             </div>
 
@@ -230,7 +230,7 @@ function RegisterForm() {
                 required
                 checked={agreed}
                 onChange={e => setAgreed(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded border-line-firm bg-sunken accent-blue-600 cursor-pointer"
+                className="mt-0.5 w-4 h-4 rounded border-line-firm bg-surface accent-[var(--brand)] cursor-pointer"
               />
               <span className="text-[11px] text-ink-2 leading-relaxed">
                 I confirm I am at least 16 years old and agree to the{' '}

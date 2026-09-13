@@ -91,7 +91,7 @@ export default function EditListModal({ list, onClose, onDeleted, onSaved }: {
               value={description}
               onChange={e => setDescription(e.target.value)}
               placeholder="e.g. Horror movies only..."
-              className="w-full px-4 py-2.5 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 focus:outline-none focus:border-blue-500/50 transition-all resize-none"
+              className="w-full px-4 py-2.5 resize-none rounded-ui bg-surface border border-line-firm text-ink placeholder-ink-3 outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
             />
           </div>
 

@@ -8,6 +8,14 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean
 }
 
+/**
+ * The three buttons. See /dizajnm.
+ *
+ * Primary is the only place the brand gradient survives, and the label on it
+ * is white — it was --ink, which on paper is near-black on a mid-tone fill and
+ * barely readable. `bg-brand` is the single source of the gradient, so this
+ * cannot drift from the mark again.
+ */
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', loading, children, disabled, ...props }, ref) => {
     return (
@@ -15,17 +23,22 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || loading}
         className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed',
+          'inline-flex items-center justify-center gap-2 rounded-ui font-bold',
+          'transition-transform disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0',
           {
-            'text-ink shadow-[0_10px_30px_rgba(59,130,246,0.30)] hover:-translate-y-0.5 hover:shadow-[0_14px_36px_rgba(59,130,246,0.40)] bg-[linear-gradient(120deg,#2563eb,#7c3aed)]': variant === 'primary',
-            'bg-sunken hover:bg-sunken text-ink-2 border border-line': variant === 'ghost',
-            'bg-red-500/10 hover:bg-red-500/20 text-red-700 border border-red-500/20': variant === 'danger',
+            'bg-brand text-white shadow-lift hover:-translate-y-0.5': variant === 'primary',
+            'bg-surface hover:bg-sunken text-ink border border-line-firm': variant === 'ghost',
             'px-3 py-1.5 text-sm': size === 'sm',
             'px-4 py-2 text-sm': size === 'md',
             'px-6 py-3 text-base': size === 'lg',
           },
           className
         )}
+        style={variant === 'danger' ? {
+          background: 'color-mix(in srgb, var(--cat-games) 12%, transparent)',
+          border: '1px solid color-mix(in srgb, var(--cat-games) 32%, transparent)',
+          color: 'var(--cat-games)',
+        } : undefined}
         {...props}
       >
         {loading ? (

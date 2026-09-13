@@ -4,6 +4,7 @@ import { CATEGORY_META } from '@/lib/categories'
 import UsernameChecker from '@/components/landing/UsernameChecker'
 import SiteNav from '@/components/SiteNav'
 import ScrollReveal from '@/components/landing/ScrollReveal'
+import RotatingWord from '@/components/landing/RotatingWord'
 import Faq from '@/components/landing/Faq'
 import type { Category } from '@/types'
 import type { Metadata } from 'next'
@@ -85,8 +86,16 @@ export default function LandingPage() {
 
         {/* ══ 1 · The claim, and the ask. Nothing else above the fold. ══ */}
         <Section id="claim" className="pt-14 pb-16 sm:pt-20 sm:pb-20 text-center">
+          {/* The line a friend actually says, in their voice, before the page
+              says anything in its own. */}
+          <p className="animate-fade-in-up font-black tracking-tighter leading-[1.1] text-ink mb-4"
+            style={{ fontSize: 'clamp(1.5rem, 3.6vw, 2.25rem)' }}>
+            &ldquo;You have to{' '}
+            <RotatingWord words={['watch this.', 'read this.', 'play this.', 'hear this.', 'go there.']} />
+            &rdquo;
+          </p>
           <h1 className="animate-fade-in-up font-black tracking-tighter leading-[1.06] mx-auto max-w-3xl text-balance text-ink"
-            style={{ fontSize: 'clamp(2.4rem, 6.5vw, 4rem)' }}>
+            style={{ fontSize: 'clamp(2.4rem, 6.5vw, 4rem)', animationDelay: '0.08s' }}>
             Your friends&rsquo; best recommendations are buried in your chats.
           </h1>
           <p className="animate-fade-in-up text-ink-2 text-lg sm:text-xl max-w-lg mx-auto leading-relaxed mt-6 text-pretty"

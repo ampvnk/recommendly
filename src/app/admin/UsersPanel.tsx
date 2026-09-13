@@ -95,7 +95,7 @@ export default function UsersPanel({ initialUsers, available }: {
             type="text" value={query}
             onChange={e => search(e.target.value)}
             placeholder="Search username, name or email…"
-            className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-sunken border border-line text-sm text-ink placeholder-ink-3 focus:outline-none focus:border-blue-500/40 transition-all"
+            className="w-full pl-9 pr-9 py-2.5 text-sm rounded-ui bg-surface border border-line-firm text-ink placeholder-ink-3 outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
           />
           {searching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ink-3 animate-spin" />}
         </div>
