@@ -5,6 +5,7 @@ import {
   Share2, Pencil, ExternalLink, Search, Heart, Sun, Moon
 } from 'lucide-react'
 import Screens from './Screens'
+import Stories from './Stories'
 
 /**
  * Proposed light design system for Recommendly.
@@ -389,8 +390,14 @@ export default function DesignManual() {
             <Screens dark={dark} hue={hue} />
           </Section>
 
-          {/* ── 06 Dark ── */}
-          <Section n="06" title="Dark is not the light one inverted"
+          {/* ── 06 Stories ── */}
+          <Section n="06" title="Instagram stories"
+            lede="The one asset that leaves the product entirely. It is judged in about a second, next to other people's photos, and half of it is covered by Instagram's own interface.">
+            <Stories dark={dark} hue={hue} />
+          </Section>
+
+          {/* ── 07 Dark ── */}
+          <Section n="07" title="Dark is not the light one inverted"
             lede="Flip the toggle at the top of the page and every component above re-tints. Four things change that a colour inversion would get wrong.">
             <div className="dm-card overflow-hidden mb-4">
               {[
@@ -449,7 +456,7 @@ export default function DesignManual() {
           </Section>
 
           {/* ── 06 Rules ── */}
-          <Section n="07" title="The rules that keep it clean"
+          <Section n="08" title="The rules that keep it clean"
             lede="A palette does not stay tidy on its own. These five are what stop it drifting back.">
             <div className="dm-card overflow-hidden">
               {[
