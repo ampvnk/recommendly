@@ -93,9 +93,9 @@ export default function LandingPage() {
             Recommendly gives you one link that collects them instead.
           </p>
 
-          <div className="animate-fade-in-up max-w-md mx-auto mt-9" style={{ animationDelay: '0.25s' }}>
+          <div className="animate-fade-in-up max-w-md mx-auto mt-9 text-left" style={{ animationDelay: '0.25s' }}>
             <UsernameChecker />
-            <p className="text-xs text-ink-3 mt-3">Free. Your friends never need an account.</p>
+            <p className="text-xs text-ink-3 mt-1">Free. Your friends never need an account.</p>
           </div>
         </Section>
 
@@ -172,7 +172,7 @@ export default function LandingPage() {
                 style={{ fontSize: 'clamp(1.8rem, 4.2vw, 2.6rem)' }}>
                 Take your name before someone else does.
               </h2>
-              <div className="max-w-md mx-auto mt-7">
+              <div className="max-w-md mx-auto mt-7 text-left">
                 <UsernameChecker />
               </div>
               <Link href="/auth/register"
