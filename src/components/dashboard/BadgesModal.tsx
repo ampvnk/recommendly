@@ -17,7 +17,7 @@ export default function BadgesModal({ stats, earnedDates, highlight, onClose }: 
   const groups = Object.keys(BADGE_GROUP_LABELS) as BadgeGroup[]
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 " onClick={onClose}>
+    <div className="fixed inset-0 z-70 flex items-center justify-center p-4 bg-ink/40 " onClick={onClose}>
       <div className="frost-strong rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden shadow-card  animate-pop-in" onClick={e => e.stopPropagation()}>
 
         {/* Fixed header — stays put while the badge grid scrolls */}

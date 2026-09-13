@@ -331,6 +331,19 @@ body > * { position: relative; z-index: 2; }
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
+/* ── Layering ──
+   Written down because it was not, and a modal opened from the library sheet
+   ended up behind it. Anything fixed in this app sits on one of these:
+
+     50  site nav
+     60  the phone's full-screen library sheet, the feedback launcher
+     70  modals and dialogs — always above the sheet, because one opens from it
+     80  the first-run tour
+     90  the score popover and toasts, which must clear a modal
+
+   Tailwind classes, not custom properties: these are one-per-component and a
+   token would only hide the number from the place that needs to read it. */
+
 /* The library rising to full screen on a phone. A sheet, because that is what
    a phone-sized panel that takes over the screen is, and because sliding up
    from the edge it was tapped on says where it came from. */

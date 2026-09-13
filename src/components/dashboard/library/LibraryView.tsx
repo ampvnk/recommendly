@@ -57,7 +57,7 @@ export default function LibraryView({ items, onAddClick, onUpdate, onDelete, onC
     <div className={cn(
       'frost-strong flex flex-col gap-4 rounded-3xl p-4 sm:p-6',
       // Phone: a full-screen sheet with its own scroll, no card chrome.
-      'animate-lib-sheet max-sm:fixed max-sm:inset-0 max-sm:z-[70] max-sm:rounded-none',
+      'animate-lib-sheet max-sm:fixed max-sm:inset-0 max-sm:z-60 max-sm:rounded-none',
       'max-sm:border-0 max-sm:overflow-y-auto max-sm:p-4'
     )}>
 

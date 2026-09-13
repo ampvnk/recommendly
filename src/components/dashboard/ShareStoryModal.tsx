@@ -376,7 +376,7 @@ export default function ShareStoryModal({ list, shareUrl, onClose }: {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-ink/40" onClick={onClose}>
+    <div className="fixed inset-0 z-70 flex items-center justify-center px-4 bg-ink/40" onClick={onClose}>
       <div className="frost-strong rounded-3xl shadow-lift w-full max-w-sm max-h-[92vh] flex flex-col overflow-hidden animate-pop-in"
         onClick={e => e.stopPropagation()}>
 
