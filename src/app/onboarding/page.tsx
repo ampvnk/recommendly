@@ -49,9 +49,9 @@ function GenreChips({ options, selected, onToggle, accent }: {
             onClick={() => onToggle(g)}
             className={cn(
               'px-4 py-2 rounded-2xl text-sm font-semibold border transition-all duration-200 hover:-translate-y-0.5',
-              active ? 'text-ink scale-105' : 'frost text-ink-2 hover:text-ink'
+              active ? 'text-white scale-105' : 'frost text-slate-400 hover:text-white'
             )}
-            style={active ? { background: accent, borderColor: accent, boxShadow: `0 8px 24px color-mix(in srgb, ${accent} 31%, transparent)` } : undefined}
+            style={active ? { background: accent, borderColor: accent, boxShadow: `0 8px 24px ${accent}50` } : undefined}
           >
             {active && <Check className="w-3.5 h-3.5 inline mr-1.5 -mt-0.5" />}
             {g}
@@ -151,9 +151,9 @@ export default function OnboardingPage() {
       {/* Blobs */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         <div className="absolute -top-[15%] -left-[10%] w-[55%] h-[55%] rounded-full blur-[150px]"
-          style={{ background: `color-mix(in srgb, ${current.accent} 19%, transparent)`, transition: 'background 0.7s ease' }} />
+          style={{ background: `${current.accent}30`, transition: 'background 0.7s ease' }} />
         <div className="absolute bottom-[-15%] right-[-10%] w-[50%] h-[50%] rounded-full blur-[140px]"
-          style={{ background: 'rgba(124,58,237,0.05)' }} />
+          style={{ background: 'rgba(124,58,237,0.15)' }} />
       </div>
 
       {/* Brand pill — consistent with the rest of the app */}
@@ -164,7 +164,7 @@ export default function OnboardingPage() {
         {/* Progress */}
         <div className="flex items-center gap-2 mb-10 max-w-xs mx-auto">
           {STEPS.map((s, i) => (
-            <div key={s.key} className="flex-1 h-1.5 rounded-full overflow-hidden bg-sunken">
+            <div key={s.key} className="flex-1 h-1.5 rounded-full overflow-hidden bg-white/8">
               <div className="h-full rounded-full transition-all duration-500"
                 style={{ width: i <= step ? '100%' : '0%', background: s.accent }} />
             </div>
@@ -174,22 +174,22 @@ export default function OnboardingPage() {
         {/* Step header */}
         <div className="text-center mb-8" key={current.key}>
           <div className="frost w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5 animate-pop-in"
-            style={{ background: `color-mix(in srgb, ${current.accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${current.accent} 19%, transparent)` }}>
+            style={{ background: `${current.accent}14`, borderColor: `${current.accent}30` }}>
             <Icon className="w-7 h-7" style={{ color: current.accent }} />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-ink tracking-tight animate-slide-up">{current.title}</h1>
-          <p className="text-ink-2 text-sm mt-2 animate-slide-up">{current.sub}</p>
+          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight animate-slide-up">{current.title}</h1>
+          <p className="text-slate-400 text-sm mt-2 animate-slide-up">{current.sub}</p>
         </div>
 
         {/* Step content */}
-        <div className="frost-strong rounded-3xl p-6 sm:p-8 shadow-card  mb-6">
+        <div className="frost-strong rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/50 mb-6">
           {step === 0 && (
             <div className="flex flex-col gap-5">
               <GenreChips options={MOVIE_GENRES} selected={movieGenres} onToggle={toggle(movieGenres, setMovieGenres)} accent={current.accent} />
               <input
                 type="text" value={favoriteMovie} onChange={e => setFavoriteMovie(e.target.value)}
                 placeholder="All-time favorite movie? (optional)"
-                className="w-full px-4 py-2.5 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 text-sm focus:outline-none focus:border-blue-500/50 transition-all"
+                className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-blue-500/50 transition-all"
               />
             </div>
           )}
@@ -199,7 +199,7 @@ export default function OnboardingPage() {
               <input
                 type="text" value={favoriteShow} onChange={e => setFavoriteShow(e.target.value)}
                 placeholder="A show you'd rewatch tomorrow? (optional)"
-                className="w-full px-4 py-2.5 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 text-sm focus:outline-none focus:border-purple-500/50 transition-all"
+                className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-purple-500/50 transition-all"
               />
             </div>
           )}
@@ -209,7 +209,7 @@ export default function OnboardingPage() {
               <input
                 type="text" value={favoriteArtist} onChange={e => setFavoriteArtist(e.target.value)}
                 placeholder="An artist you never skip? (optional)"
-                className="w-full px-4 py-2.5 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 text-sm focus:outline-none focus:border-green-500/50 transition-all"
+                className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-green-500/50 transition-all"
               />
             </div>
           )}
@@ -219,7 +219,7 @@ export default function OnboardingPage() {
               <input
                 type="text" value={favoriteBook} onChange={e => setFavoriteBook(e.target.value)}
                 placeholder="A book you always recommend? (optional)"
-                className="w-full px-4 py-2.5 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 text-sm focus:outline-none focus:border-orange-500/50 transition-all"
+                className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-orange-500/50 transition-all"
               />
             </div>
           )}
@@ -229,9 +229,9 @@ export default function OnboardingPage() {
                 rows={4} maxLength={200} ref={desktopAutoFocus}
                 value={bio} onChange={e => setBio(e.target.value)}
                 placeholder="Movie nerd, vinyl collector, always reading two books at once..."
-                className="w-full px-4 py-3 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 focus:outline-none focus:border-purple-500/50 transition-all resize-none"
+                className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-purple-500/50 transition-all resize-none"
               />
-              <p className="text-xs text-ink-3 text-right">{bio.length}/200</p>
+              <p className="text-xs text-slate-600 text-right">{bio.length}/200</p>
             </div>
           )}
           {step === 5 && (
@@ -244,13 +244,13 @@ export default function OnboardingPage() {
                       key={c.key}
                       type="button"
                       onClick={() => { setListCategory(c.key); setListTitle('') }}
-                      className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl border text-sm font-bold transition-all ${active ? 'text-ink' : 'frost text-ink-2 hover:text-ink'}`}
-                      style={active ? { background: `color-mix(in srgb, ${c.accent} 13%, transparent)`, borderColor: `color-mix(in srgb, ${c.accent} 40%, transparent)`, color: c.accent } : undefined}
+                      className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl border text-sm font-bold transition-all ${active ? 'text-white' : 'frost text-slate-400 hover:text-white'}`}
+                      style={active ? { background: `${c.accent}22`, borderColor: `${c.accent}66`, color: c.accent } : undefined}
                     >
                       <c.Icon className="w-4 h-4" />
                       {c.label}
                       {c.key === suggestedCategory && !listCategory && (
-                        <span className="ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-sunken text-ink-2">FOR YOU</span>
+                        <span className="ml-auto text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-white/10 text-slate-300">FOR YOU</span>
                       )}
                     </button>
                   )
@@ -260,9 +260,9 @@ export default function OnboardingPage() {
                 type="text" value={listTitle} onChange={e => setListTitle(e.target.value)}
                 maxLength={80}
                 placeholder={activeCatMeta.defaultTitle}
-                className="w-full px-4 py-2.5 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 text-sm focus:outline-none focus:border-blue-500/50 transition-all"
+                className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-blue-500/50 transition-all"
               />
-              <p className="text-xs text-ink-3 text-center -mt-2">
+              <p className="text-xs text-slate-500 text-center -mt-2">
                 You&apos;ll get a share link for it right on your dashboard.
               </p>
             </div>
@@ -273,7 +273,7 @@ export default function OnboardingPage() {
         <div className="flex items-center justify-between">
           {step > 0 ? (
             <button onClick={() => setStep(s => s - 1)}
-              className="frost flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm text-ink-2 hover:text-ink hover:bg-sunken transition-all">
+              className="frost flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm text-slate-300 hover:text-white hover:bg-white/10 transition-all">
               <ArrowLeft className="w-4 h-4" /> Back
             </button>
           ) : <span />}
@@ -290,7 +290,7 @@ export default function OnboardingPage() {
         {/* Skip */}
         <p className="text-center mt-6">
           <button onClick={() => isLast ? finish(false) : router.push('/dashboard')} disabled={saving}
-            className="text-xs text-ink-3 hover:text-ink-2 transition-colors">
+            className="text-xs text-slate-600 hover:text-slate-400 transition-colors">
             {isLast ? "Skip, I'll create a list later" : 'Skip for now, you can fill this in later'}
           </button>
         </p>

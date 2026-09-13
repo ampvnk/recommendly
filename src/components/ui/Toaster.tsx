@@ -42,12 +42,12 @@ export default function Toaster() {
         const s = STYLE[t.type]
         return (
           <div key={t.id}
-            className="frost-strong animate-pop-in flex items-center gap-2.5 pl-3.5 pr-2 py-2.5 rounded-2xl shadow-card  max-w-sm w-full sm:w-auto"
+            className="frost-strong animate-pop-in flex items-center gap-2.5 pl-3.5 pr-2 py-2.5 rounded-2xl shadow-2xl shadow-black/50 max-w-sm w-full sm:w-auto"
             style={{ pointerEvents: 'auto' }}>
             <s.icon className="w-4 h-4 flex-shrink-0" style={{ color: s.accent }} />
-            <p className="text-sm text-ink flex-1">{t.message}</p>
+            <p className="text-sm text-slate-200 flex-1">{t.message}</p>
             <button onClick={() => setItems(prev => prev.filter(i => i.id !== t.id))}
-              className="p-1 rounded-lg text-ink-3 hover:text-ink transition-colors" aria-label="Dismiss">
+              className="p-1 rounded-lg text-slate-500 hover:text-white transition-colors" aria-label="Dismiss">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>

@@ -89,15 +89,15 @@ export default function CountrySelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         className={cn(
-          'w-full h-11 pl-4 pr-9 rounded-xl bg-sunken border border-line text-ink text-left',
+          'w-full h-11 pl-4 pr-9 rounded-xl bg-white/5 border border-white/10 text-slate-100 text-left',
           'focus:outline-none focus:border-blue-500/50 transition-all',
-          disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:border-line-firm',
+          disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:border-white/20',
           open && 'border-blue-500/50'
         )}
       >
         <span className="block truncate">{selected.name}</span>
         <ChevronDown className={cn(
-          'absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3 pointer-events-none transition-transform',
+          'absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none transition-transform',
           open && 'rotate-180'
         )} />
       </button>
@@ -105,9 +105,9 @@ export default function CountrySelect({
       {/* The panel is opaque on purpose: a translucent one lets the form text
           behind it bleed through and the list becomes unreadable. */}
       {open && (
-        <div className="absolute z-50 left-0 right-0 top-full mt-2 rounded-2xl border border-line bg-surface shadow-card  overflow-hidden">
-          <div className="relative border-b border-line">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3 pointer-events-none" />
+        <div className="absolute z-50 left-0 right-0 top-full mt-2 rounded-2xl border border-white/15 bg-[#0e1433] shadow-2xl shadow-black/70 overflow-hidden">
+          <div className="relative border-b border-white/8">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
             <input
               ref={searchRef}
               value={query}
@@ -115,13 +115,13 @@ export default function CountrySelect({
               onKeyDown={onKeyDown}
               placeholder="Search country…"
               aria-label="Search country"
-              className="w-full h-11 pl-10 pr-4 bg-transparent text-sm text-ink placeholder-ink-3 focus:outline-none"
+              className="w-full h-11 pl-10 pr-4 bg-transparent text-sm text-slate-100 placeholder-slate-500 focus:outline-none"
             />
           </div>
 
           <div ref={listRef} role="listbox" className="max-h-60 overflow-y-auto p-1.5">
             {results.length === 0 ? (
-              <p className="px-3 py-4 text-sm text-ink-3 text-center">No country matches &ldquo;{query}&rdquo;.</p>
+              <p className="px-3 py-4 text-sm text-slate-500 text-center">No country matches &ldquo;{query}&rdquo;.</p>
             ) : results.map((c, i) => {
               const isSelected = c.code === value
               return (
@@ -135,13 +135,13 @@ export default function CountrySelect({
                   onClick={() => pick(c.code)}
                   className={cn(
                     'w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-left transition-colors',
-                    i === active ? 'bg-sunken text-ink' : 'text-ink-2',
-                    isSelected && 'font-bold text-ink'
+                    i === active ? 'bg-white/10 text-white' : 'text-slate-300',
+                    isSelected && 'font-bold text-white'
                   )}
                 >
                   <span className="flex-1 truncate">{c.name}</span>
-                  <span className="text-[11px] text-ink-3 font-mono flex-shrink-0">{c.code}</span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-blue-700 flex-shrink-0" />}
+                  <span className="text-[11px] text-slate-500 font-mono flex-shrink-0">{c.code}</span>
+                  {isSelected && <Check className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />}
                 </button>
               )
             })}

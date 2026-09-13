@@ -11,7 +11,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={id} className="text-sm font-medium text-ink-2">
+          <label htmlFor={id} className="text-sm font-medium text-slate-300">
             {label}
           </label>
         )}
@@ -19,14 +19,14 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           id={id}
           className={cn(
-            'w-full h-11 px-4 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3',
-            'focus:outline-none focus:border-blue-500/50 focus:bg-sunken transition-all duration-200',
+            'w-full h-11 px-4 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-500',
+            'focus:outline-none focus:border-blue-500/50 focus:bg-white/8 transition-all duration-200',
             error && 'border-red-500/50',
             className
           )}
           {...props}
         />
-        {error && <p className="text-xs text-red-700">{error}</p>}
+        {error && <p className="text-xs text-red-400">{error}</p>}
       </div>
     )
   }

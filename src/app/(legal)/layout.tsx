@@ -7,9 +7,9 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
       {/* Background blobs */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         <div className="absolute -top-[15%] -left-[10%] w-[55%] h-[55%] rounded-full blur-[150px]"
-          style={{ background: 'rgba(37,99,235,0.05)' }} />
+          style={{ background: 'rgba(37,99,235,0.18)' }} />
         <div className="absolute bottom-[-15%] right-[-10%] w-[50%] h-[50%] rounded-full blur-[140px]"
-          style={{ background: 'rgba(124,58,237,0.05)' }} />
+          style={{ background: 'rgba(124,58,237,0.12)' }} />
       </div>
 
       <SiteNav back />
@@ -20,12 +20,12 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
         </article>
       </main>
 
-      <footer className="relative z-10 border-t border-line px-4 py-6 mt-8">
-        <div className="max-w-2xl mx-auto flex items-center justify-between text-xs text-ink-3">
+      <footer className="relative z-10 border-t border-white/6 px-4 py-6 mt-8">
+        <div className="max-w-2xl mx-auto flex items-center justify-between text-xs text-slate-600">
           <span>© 2026 Recommendly</span>
           <div className="flex gap-4">
-            <Link href="/privacy" className="hover:text-ink-2 transition-colors">Privacy</Link>
-            <Link href="/terms" className="hover:text-ink-2 transition-colors">Terms</Link>
+            <Link href="/privacy" className="hover:text-slate-300 transition-colors">Privacy</Link>
+            <Link href="/terms" className="hover:text-slate-300 transition-colors">Terms</Link>
           </div>
         </div>
       </footer>

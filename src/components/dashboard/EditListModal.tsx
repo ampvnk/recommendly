@@ -66,12 +66,12 @@ export default function EditListModal({ list, onClose, onDeleted, onSaved }: {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 " onClick={onClose}>
-      <div className="frost-strong rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-card  animate-pop-in" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
+      <div className="frost-strong rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-2xl shadow-black/50 animate-pop-in" onClick={e => e.stopPropagation()}>
         {/* Fixed header — stays put while the form scrolls */}
         <div className="shrink-0 flex items-center justify-between px-6 pt-6 pb-5">
-          <h2 className="text-lg font-bold text-ink">Edit list</h2>
-          <button onClick={onClose} className="p-1 text-ink-2 hover:text-ink transition-colors" aria-label="Close">
+          <h2 className="text-lg font-bold text-white">Edit list</h2>
+          <button onClick={onClose} className="p-1 text-slate-400 hover:text-white transition-colors" aria-label="Close">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -83,7 +83,7 @@ export default function EditListModal({ list, onClose, onDeleted, onSaved }: {
             value={title} onChange={e => setTitle(e.target.value)} required
           />
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="edit_desc" className="text-sm font-medium text-ink-2">
+            <label htmlFor="edit_desc" className="text-sm font-medium text-slate-300">
               Message for recommenders (optional)
             </label>
             <textarea
@@ -91,7 +91,7 @@ export default function EditListModal({ list, onClose, onDeleted, onSaved }: {
               value={description}
               onChange={e => setDescription(e.target.value)}
               placeholder="e.g. Horror movies only..."
-              className="w-full px-4 py-2.5 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 focus:outline-none focus:border-blue-500/50 transition-all resize-none"
+              className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500/50 transition-all resize-none"
             />
           </div>
 
@@ -103,17 +103,17 @@ export default function EditListModal({ list, onClose, onDeleted, onSaved }: {
               'flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all',
               showOnProfile
                 ? 'bg-green-500/8 border-green-500/25'
-                : 'bg-sunken border-line hover:bg-sunken'
+                : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06]'
             )}
           >
             {showOnProfile
-              ? <Globe className="w-4 h-4 text-green-700 flex-shrink-0 mt-0.5" />
-              : <EyeOff className="w-4 h-4 text-ink-3 flex-shrink-0 mt-0.5" />}
+              ? <Globe className="w-4 h-4 text-green-400 flex-shrink-0 mt-0.5" />
+              : <EyeOff className="w-4 h-4 text-slate-500 flex-shrink-0 mt-0.5" />}
             <span className="min-w-0">
-              <span className={cn('block text-sm font-semibold', showOnProfile ? 'text-green-700' : 'text-ink-2')}>
+              <span className={cn('block text-sm font-semibold', showOnProfile ? 'text-green-300' : 'text-slate-300')}>
                 {showOnProfile ? 'Shown on your public profile' : 'Hidden from your public profile'}
               </span>
-              <span className="block text-[11px] text-ink-3 leading-relaxed mt-0.5">
+              <span className="block text-[11px] text-slate-500 leading-relaxed mt-0.5">
                 {showOnProfile
                   ? 'Visitors of your profile see this shelf and can send recs. Tap to hide it.'
                   : 'Only people with the share link can see and use this shelf. Tap to show it.'}
@@ -121,7 +121,7 @@ export default function EditListModal({ list, onClose, onDeleted, onSaved }: {
             </span>
           </button>
 
-          {error && <p className="text-sm text-red-700">{error}</p>}
+          {error && <p className="text-sm text-red-400">{error}</p>}
 
           <div className="flex gap-3">
             <Button type="button" variant="ghost" onClick={onClose} className="flex-1">Cancel</Button>
@@ -130,21 +130,21 @@ export default function EditListModal({ list, onClose, onDeleted, onSaved }: {
         </form>
 
         {/* Danger zone */}
-        <div className="mt-6 pt-5 border-t border-line">
+        <div className="mt-6 pt-5 border-t border-white/8">
           {!confirmDelete ? (
             <button
               onClick={() => setConfirmDelete(true)}
-              className="flex items-center gap-2 text-sm text-red-700/70 hover:text-red-700 transition-colors"
+              className="flex items-center gap-2 text-sm text-red-400/70 hover:text-red-400 transition-colors"
             >
               <Trash2 className="w-4 h-4" /> Delete this list
             </button>
           ) : (
             <div className="flex flex-col gap-3">
               <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-red-500/8 border border-red-500/20">
-                <AlertCircle className="w-4 h-4 text-red-700 flex-shrink-0 mt-0.5" />
-                <p className="text-xs text-ink-2 leading-relaxed">
+                <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+                <p className="text-xs text-slate-300 leading-relaxed">
                   This permanently deletes the list
-                  {recCount > 0 && <> and all <strong className="text-red-700">{recCount} recommendation{recCount !== 1 ? 's' : ''}</strong> in it</>}.
+                  {recCount > 0 && <> and all <strong className="text-red-300">{recCount} recommendation{recCount !== 1 ? 's' : ''}</strong> in it</>}.
                   The share link stops working. This cannot be undone.
                 </p>
               </div>

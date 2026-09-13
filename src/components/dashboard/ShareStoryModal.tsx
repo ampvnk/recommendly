@@ -4,25 +4,15 @@ import { X, Download, Check, Copy, Share2, Loader2, ImageDown } from 'lucide-rea
 import type { RecommendationList, Category } from '@/types'
 
 // Category visuals for the story canvas
-// Light story. Most feeds are photos or dark, so paper reads as deliberate,
-// and `accent` is the shelf colour from the design system.
-const INK = '#1A1916', INK_2 = '#57544D', INK_3 = '#8E8A80'
-const PAPER = '#FBFAF8', SUNKEN = '#F3F2EF', LINE_FIRM = '#D4D1C9'
-
 const CAT_STYLE: Record<Category, { label: string; a: string; b: string; accent: string }> = {
-  movies: { label: 'Movies', a: '#2B5CE0', b: '#7250D8', accent: '#2B5CE0' },
-  series: { label: 'Series', a: '#7250D8', b: '#2B5CE0', accent: '#7250D8' },
-  books:  { label: 'Books',  a: '#B4700F', b: '#BE3F82', accent: '#B4700F' },
-  music:  { label: 'Music',  a: '#1E8E52', b: '#0E8598', accent: '#1E8E52' },
-  games:    { label: 'Games',    a: '#C93F36', b: '#7250D8', accent: '#C93F36' },
-  podcasts: { label: 'Podcasts', a: '#0E8598', b: '#2B5CE0', accent: '#0E8598' },
-  places:   { label: 'Places',   a: '#BE3F82', b: '#B4700F', accent: '#BE3F82' },
+  movies: { label: 'Movies', a: '#1d4ed8', b: '#7c3aed', accent: '#60a5fa' },
+  series: { label: 'Series', a: '#6d28d9', b: '#2563eb', accent: '#a78bfa' },
+  books:  { label: 'Books',  a: '#c2410c', b: '#db2777', accent: '#fb923c' },
+  music:  { label: 'Music',  a: '#15803d', b: '#0d9488', accent: '#4ade80' },
+  games:    { label: 'Games',    a: '#b91c1c', b: '#7c3aed', accent: '#f87171' },
+  podcasts: { label: 'Podcasts', a: '#0e7490', b: '#2563eb', accent: '#22d3ee' },
+  places:   { label: 'Places',   a: '#be185d', b: '#c2410c', accent: '#f472b6' },
 }
-
-// Instagram draws its profile row over the top of a story and its reply bar
-// over the bottom. Nothing readable may sit outside this band.
-const SAFE_TOP = 250
-const SAFE_BOTTOM = 1670
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath()
@@ -162,7 +152,7 @@ function drawStory(canvas: HTMLCanvasElement, list: RecommendationList) {
   const cat = CAT_STYLE[list.category]
 
   // ── Background ──
-  ctx.fillStyle = PAPER
+  ctx.fillStyle = '#04071a'
   ctx.fillRect(0, 0, W, H)
 
   // Blobs
@@ -173,11 +163,12 @@ function drawStory(canvas: HTMLCanvasElement, list: RecommendationList) {
     ctx.fillStyle = g
     ctx.fillRect(0, 0, W, H)
   }
-  blob(150, 380, 700, cat.a, 0.10)
-  blob(950, 1560, 800, cat.b, 0.09)
+  blob(150, 300, 700, cat.a, 0.45)
+  blob(950, 1700, 800, cat.b, 0.40)
+  blob(550, 1000, 500, cat.a, 0.18)
 
   // ── Logo (top, properly centered group) ──
-  const logoY = SAFE_TOP + 60
+  const logoY = 150
   const logoSize = 72
   const gap = 28
   ctx.font = '800 52px Outfit, system-ui, sans-serif'
@@ -196,23 +187,22 @@ function drawStory(canvas: HTMLCanvasElement, list: RecommendationList) {
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillText('R', groupX + logoSize / 2, logoY + logoSize / 2 + 2)
-  ctx.fillStyle = INK_2
   ctx.font = '800 52px Outfit, system-ui, sans-serif'
   ctx.textAlign = 'left'
   ctx.fillText('Recommendly', groupX + logoSize + gap, logoY + logoSize / 2 + 2)
 
   // ── Category chip (vector icon + label) ──
-  const chipY = 560
+  const chipY = 520
   const chipH = 92
   const iconSize = 46
   ctx.font = '600 44px Outfit, system-ui, sans-serif'
   const labelW = ctx.measureText(cat.label).width
   const chipW = 56 + iconSize + 22 + labelW + 56
   const chipX = (W - chipW) / 2
-  ctx.fillStyle = cat.accent + '1f'
+  ctx.fillStyle = 'rgba(255,255,255,0.08)'
   roundRect(ctx, chipX, chipY, chipW, chipH, chipH / 2)
   ctx.fill()
-  ctx.strokeStyle = cat.accent + '4d'
+  ctx.strokeStyle = cat.accent + '60'
   ctx.lineWidth = 2
   roundRect(ctx, chipX, chipY, chipW, chipH, chipH / 2)
   ctx.stroke()
@@ -223,14 +213,14 @@ function drawStory(canvas: HTMLCanvasElement, list: RecommendationList) {
   ctx.textAlign = 'center'
 
   // ── Headline ──
-  ctx.fillStyle = INK_2
+  ctx.fillStyle = '#94a3b8'
   ctx.font = '500 44px Outfit, system-ui, sans-serif'
-  ctx.fillText('Recommend me', W / 2, 760)
+  ctx.fillText('Recommend me', W / 2, 720)
 
-  ctx.fillStyle = INK
+  ctx.fillStyle = '#ffffff'
   ctx.font = '900 96px Outfit, system-ui, sans-serif'
   const titleLines = wrapText(ctx, list.title, W - 160, 3)
-  let y = 880
+  let y = 830
   for (const line of titleLines) {
     ctx.fillText(line, W / 2, y)
     y += 110
@@ -238,7 +228,7 @@ function drawStory(canvas: HTMLCanvasElement, list: RecommendationList) {
 
   // ── Description ──
   if (list.description) {
-    ctx.fillStyle = INK_2
+    ctx.fillStyle = '#cbd5e1'
     ctx.font = 'italic 400 46px Outfit, system-ui, sans-serif'
     const descLines = wrapText(ctx, `"${list.description}"`, W - 240, 3)
     y += 20
@@ -249,9 +239,9 @@ function drawStory(canvas: HTMLCanvasElement, list: RecommendationList) {
   }
 
   // ── Link sticker placeholder ──
-  const stY = 1270, stH = 190, stW = W - 280
+  const stY = 1320, stH = 190, stW = W - 280
   ctx.setLineDash([18, 14])
-  ctx.strokeStyle = LINE_FIRM
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)'
   ctx.lineWidth = 4
   roundRect(ctx, (W - stW) / 2, stY, stW, stH, 40)
   ctx.stroke()
@@ -263,22 +253,16 @@ function drawStory(canvas: HTMLCanvasElement, list: RecommendationList) {
   const arrowSize = 44
   const totalW = arrowSize + 18 + phW
   const phX = (W - totalW) / 2
-  drawArrowUp(ctx, phX + arrowSize / 2, stY + stH / 2, arrowSize, INK_3)
-  ctx.fillStyle = INK_3
+  drawArrowUp(ctx, phX + arrowSize / 2, stY + stH / 2, arrowSize, 'rgba(255,255,255,0.55)')
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'
   ctx.textAlign = 'left'
   ctx.fillText(phText, phX + arrowSize + 18, stY + stH / 2 + 2)
   ctx.textAlign = 'center'
 
-  // ── Bottom line, kept clear of Instagram's reply bar ──
-  const footY = SAFE_BOTTOM - 60
+  // ── Bottom: short brand mention ──
+  ctx.fillStyle = '#64748b'
   ctx.font = '500 38px Outfit, system-ui, sans-serif'
-  const footText = 'no sign-up needed'
-  const footW = ctx.measureText(footText).width
-  ctx.fillStyle = SUNKEN
-  roundRect(ctx, (W - footW - 64) / 2, footY - 34, footW + 64, 68, 34)
-  ctx.fill()
-  ctx.fillStyle = INK_3
-  ctx.fillText(footText, W / 2, footY + 2)
+  ctx.fillText('no sign-up needed', W / 2, 1680)
 }
 
 export default function ShareStoryModal({ list, shareUrl, onClose }: {
@@ -376,24 +360,24 @@ export default function ShareStoryModal({ list, shareUrl, onClose }: {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-ink/40" onClick={onClose}>
-      <div className="frost-strong rounded-3xl shadow-lift w-full max-w-sm max-h-[92vh] flex flex-col overflow-hidden animate-pop-in"
+    <div className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/70 backdrop-blur-sm" onClick={onClose}>
+      <div className="frost-strong rounded-3xl shadow-2xl shadow-black/60 w-full max-w-sm max-h-[92vh] flex flex-col overflow-hidden animate-pop-in"
         onClick={e => e.stopPropagation()}>
 
         {/* Fixed header — stays put while the preview scrolls */}
         <div className="shrink-0 flex items-center justify-between px-5 sm:px-6 pt-5 sm:pt-6 pb-4">
           <div className="flex items-center gap-2">
             <Share2 className="w-4 h-4 text-pink-400" />
-            <h3 className="text-sm font-bold text-ink">Share to Instagram Story</h3>
+            <h3 className="text-sm font-bold text-white">Share to Instagram Story</h3>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-ink-3 hover:text-ink hover:bg-sunken transition-all" aria-label="Close">
+          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-500 hover:text-white hover:bg-white/10 transition-all" aria-label="Close">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="overflow-y-auto modal-scroll px-5 sm:px-6 pb-5 sm:pb-6">
         {/* Preview */}
-        <div className="rounded-2xl overflow-hidden border border-line mb-4 bg-black/40">
+        <div className="rounded-2xl overflow-hidden border border-white/10 mb-4 bg-black/40">
           <canvas ref={canvasRef} className="w-full h-auto block" style={{ aspectRatio: '1080 / 1920' }} />
         </div>
 
@@ -408,7 +392,7 @@ export default function ShareStoryModal({ list, shareUrl, onClose }: {
                 Share to Instagram Story
               </button>
               <button onClick={saveImage} disabled={busy !== null}
-                className="frost flex items-center justify-center gap-2 w-full px-4 py-3 text-ink hover:text-ink text-sm font-semibold rounded-xl transition-all hover:bg-sunken disabled:opacity-60">
+                className="frost flex items-center justify-center gap-2 w-full px-4 py-3 text-slate-200 hover:text-white text-sm font-semibold rounded-xl transition-all hover:bg-white/10 disabled:opacity-60">
                 {busy === 'save' ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageDown className="w-4 h-4" />}
                 Save to photos
               </button>
@@ -420,26 +404,26 @@ export default function ShareStoryModal({ list, shareUrl, onClose }: {
             </button>
           )}
           <button onClick={copyLink}
-            className="frost flex items-center justify-center gap-2 w-full px-4 py-3 text-ink-2 hover:text-ink text-sm font-semibold rounded-xl transition-all hover:bg-sunken">
+            className="frost flex items-center justify-center gap-2 w-full px-4 py-3 text-slate-300 hover:text-white text-sm font-semibold rounded-xl transition-all hover:bg-white/10">
             {copied ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
             {copied ? 'Link copied!' : 'Copy list link for the sticker'}
           </button>
         </div>
 
-        <p className="text-[11px] text-ink-3 leading-relaxed mt-4">
+        <p className="text-[11px] text-slate-500 leading-relaxed mt-4">
           {canShareFiles ? (
             <>
-              <span className="text-ink-2 font-semibold">On your phone:</span> tap{' '}
-              <span className="text-ink-2">Share to Instagram Story</span>, pick{' '}
-              <span className="text-ink-2">Stories</span>, then add Instagram&apos;s{' '}
-              <span className="text-ink-2">Link sticker</span> with your copied list link. Or{' '}
-              <span className="text-ink-2">Save to photos</span> to post it later.
+              <span className="text-slate-300 font-semibold">On your phone:</span> tap{' '}
+              <span className="text-slate-300">Share to Instagram Story</span>, pick{' '}
+              <span className="text-slate-300">Stories</span>, then add Instagram&apos;s{' '}
+              <span className="text-slate-300">Link sticker</span> with your copied list link. Or{' '}
+              <span className="text-slate-300">Save to photos</span> to post it later.
             </>
           ) : (
             <>
-              <span className="text-ink-2 font-semibold">How to:</span> download the image, add it to your story,
-              then use Instagram&apos;s <span className="text-ink-2">Link sticker</span> and paste your copied list link
-              into the dashed area. <span className="text-ink-2">Tip: open this on your phone to share to Instagram in one tap.</span>
+              <span className="text-slate-300 font-semibold">How to:</span> download the image, add it to your story,
+              then use Instagram&apos;s <span className="text-slate-300">Link sticker</span> and paste your copied list link
+              into the dashed area. <span className="text-slate-400">Tip: open this on your phone to share to Instagram in one tap.</span>
             </>
           )}
         </p>

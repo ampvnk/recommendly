@@ -48,13 +48,13 @@ export default async function MaintenancePage() {
         {/* Logo */}
         <div className="animate-fade-in-up flex items-center gap-2 mb-10">
           <span className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-sm font-black bg-brand">R</span>
-          <span className="text-base font-bold text-ink">Recommendly</span>
+          <span className="text-base font-bold text-white">Recommendly</span>
         </div>
 
         {/* ── Orbit: categories circling the workshop ── */}
         <div className="animate-fade-in-up relative w-52 h-52 mb-10" style={{ animationDelay: '0.1s' }}>
           {/* Slowly rotating dashed ring */}
-          <div className="mnt-ring absolute inset-0 rounded-full border-2 border-dashed border-line" />
+          <div className="mnt-ring absolute inset-0 rounded-full border-2 border-dashed border-white/10" />
 
           {/* Floating category icons around the ring */}
           {ORBIT.map(({ Icon, accent, angle }, i) => (
@@ -75,18 +75,18 @@ export default async function MaintenancePage() {
           </div>
         </div>
 
-        <h1 className="animate-fade-in-up font-black tracking-tight text-ink mb-3"
+        <h1 className="animate-fade-in-up font-black tracking-tight text-white mb-3"
           style={{ animationDelay: '0.2s', fontSize: 'clamp(1.9rem, 6vw, 2.6rem)' }}>
           Be right back<span className="text-brand">.</span>
         </h1>
 
-        <p className="animate-fade-in-up text-ink-2 text-sm leading-relaxed mb-7 max-w-xs"
+        <p className="animate-fade-in-up text-slate-400 text-sm leading-relaxed mb-7 max-w-xs"
           style={{ animationDelay: '0.3s' }}>
           {message || 'We’re tightening a few screws behind the scenes. Check back in a few minutes.'}
         </p>
 
         {/* Indeterminate shimmer — something is happening */}
-        <div className="animate-fade-in-up w-56 h-1.5 rounded-full bg-sunken overflow-hidden mb-8"
+        <div className="animate-fade-in-up w-56 h-1.5 rounded-full bg-white/8 overflow-hidden mb-8"
           style={{ animationDelay: '0.4s' }}>
           <div className="mnt-shimmer h-full w-1/3 rounded-full bg-brand" />
         </div>
@@ -97,7 +97,7 @@ export default async function MaintenancePage() {
           Try again
         </a>
 
-        <p className="animate-fade-in-up flex items-center gap-1.5 text-[11px] text-ink-3 mt-8"
+        <p className="animate-fade-in-up flex items-center gap-1.5 text-[11px] text-slate-600 mt-8"
           style={{ animationDelay: '0.6s' }}>
           Your recommendations are safe
           <Heart className="w-3 h-3 text-rose-400" style={{ fill: '#fb7185' }} />
