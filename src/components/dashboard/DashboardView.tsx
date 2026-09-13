@@ -605,7 +605,10 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
           <div className="frost-strong rounded-3xl p-4 sm:p-6 shadow-card  flex flex-col gap-4">
 
             {/* List header */}
-            <div className="flex items-center justify-between gap-3 flex-wrap">
+            {/* relative + z-20 so the action tooltips, which hang below the row,
+                paint over the search bar instead of behind it. A z-index on the
+                tooltip alone does nothing: it only ranks inside this parent. */}
+            <div className="relative z-20 flex items-center justify-between gap-3 flex-wrap">
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-lg sm:text-xl font-black text-ink tracking-tight">{selectedList.title}</h2>
