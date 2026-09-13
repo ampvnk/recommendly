@@ -6,6 +6,7 @@ import { CATEGORY_CONFIG } from '@/types'
 import Image from 'next/image'
 import Avatar from '@/components/ui/Avatar'
 import { toast } from '@/components/ui/Toaster'
+import Logo from '@/components/ui/Logo'
 
 interface SearchResult {
   title: string
@@ -158,7 +159,7 @@ export default function RecommendForm({
         {/* Upsell */}
         <div className="frost w-full p-5 rounded-2xl flex flex-col items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-black flex-shrink-0 bg-brand">R</span>
+            <Logo size={28} />
             <p className="text-base font-bold text-ink">Get your own inbox</p>
           </div>
           <p className="text-xs text-ink-2 leading-relaxed">

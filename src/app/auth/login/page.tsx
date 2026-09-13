@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { createBrowserClient } from '@supabase/ssr'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
+import Logo from '@/components/ui/Logo'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -48,7 +49,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">
-            <span className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-white text-sm font-black">R</span>
+            <Logo size={32} />
           </div>
           <h1 className="text-2xl font-bold text-ink">Welcome back</h1>
           <p className="text-ink-2 text-sm mt-1">Sign in to your account</p>

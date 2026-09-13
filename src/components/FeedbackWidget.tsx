@@ -1,15 +1,17 @@
 'use client'
 import { useState, useRef } from 'react'
 import { usePathname } from 'next/navigation'
-import { MessageSquarePlus, X, Bug, Lightbulb, MessageCircle, Check } from 'lucide-react'
+import { MessageSquarePlus, X, Bug, Lightbulb, MessageCircle, Check, Send } from 'lucide-react'
 import { cn, desktopAutoFocus } from '@/lib/utils'
 
 type FType = 'bug' | 'idea' | 'other'
 
-const TYPES: { key: FType; label: string; icon: React.ElementType; accent: string }[] = [
-  { key: 'bug',   label: 'Bug',   icon: Bug,           accent: '#f87171' },
-  { key: 'idea',  label: 'Idea',  icon: Lightbulb,     accent: '#fbbf24' },
-  { key: 'other', label: 'Other', icon: MessageCircle, accent: '#60a5fa' },
+// The accents are category hues, so they follow the theme. The previous
+// values were fixed dark-mode colours and washed out on paper.
+const TYPES: { key: FType; label: string; icon: React.ElementType; accent: string | null }[] = [
+  { key: 'bug',   label: 'Bug',   icon: Bug,           accent: 'var(--cat-games)' },
+  { key: 'idea',  label: 'Idea',  icon: Lightbulb,     accent: 'var(--cat-movies)' },
+  { key: 'other', label: 'Other', icon: MessageCircle, accent: null },
 ]
 
 export default function FeedbackWidget() {
@@ -78,10 +80,10 @@ export default function FeedbackWidget() {
         <button
           onClick={openModal}
           aria-label="Send feedback"
-          className="flex items-center gap-2 px-4 py-3 rounded-full text-ink text-sm font-bold shadow-card shadow-blue-900/50 transition-all hover:-translate-y-0.5 hover:shadow-blue-900/60"
-          style={{ position: 'fixed', bottom: 'calc(1rem + env(safe-area-inset-bottom))', right: '1rem', zIndex: 60, background: 'linear-gradient(120deg, #2563eb, #7c3aed)' }}
+          className="bg-brand flex items-center gap-1.5 h-9 px-3.5 rounded-full text-white text-[13px] font-bold shadow-lift transition-transform hover:-translate-y-0.5"
+          style={{ position: 'fixed', bottom: 'calc(1rem + env(safe-area-inset-bottom))', right: '1rem', zIndex: 60 }}
         >
-          <MessageSquarePlus className="w-5 h-5" />
+          <MessageSquarePlus className="w-4 h-4" />
           Feedback
         </button>
       )}
@@ -89,29 +91,35 @@ export default function FeedbackWidget() {
       {/* Modal — classic centered window */}
       {open && (
         <div
-          className="flex items-center justify-center p-4 bg-sunken "
+          className="flex items-center justify-center p-4 bg-ink/40"
           style={{ position: 'fixed', inset: 0, zIndex: 70 }}
           onClick={onBackdrop}
         >
           <div
-            className="frost-strong w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-card  animate-pop-in"
+            className="frost-strong w-full max-w-md rounded-card p-5 sm:p-6 animate-pop-in"
             onClick={e => e.stopPropagation()}
           >
             {sent ? (
               <div className="flex flex-col items-center text-center py-6 gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-green-500/15 border border-green-500/30 flex items-center justify-center">
-                  <Check className="w-6 h-6 text-green-700" />
+                <div
+                  className="w-12 h-12 rounded-ui border flex items-center justify-center"
+                  style={{
+                    background: 'color-mix(in srgb, var(--cat-music) 12%, transparent)',
+                    borderColor: 'color-mix(in srgb, var(--cat-music) 32%, transparent)',
+                  }}
+                >
+                  <Check className="w-6 h-6" style={{ color: 'var(--cat-music)' }} />
                 </div>
-                <h3 className="text-lg font-bold text-ink">Thank you!</h3>
-                <p className="text-sm text-ink-2">Your feedback helps shape Recommendly. 🙌</p>
-                <button onClick={close} className="mt-2 text-sm text-blue-700 hover:text-blue-700 transition-colors">Close</button>
+                <h3 className="text-lg font-black text-ink">Thank you</h3>
+                <p className="text-sm text-ink-2">Your feedback helps shape Recommendly.</p>
+                <button onClick={close} className="mt-2 text-sm font-bold text-brand hover:opacity-80 transition-opacity">Close</button>
               </div>
             ) : (
               <>
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h3 className="text-base font-bold text-ink">Send feedback</h3>
-                    <p className="text-xs text-ink-3 mt-0.5">Found a bug or have an idea? We&apos;re in beta, tell us.</p>
+                    <h3 className="text-base font-black text-ink">Tell us what you think</h3>
+                    <p className="text-xs text-ink-2 mt-0.5">Found a bug or have an idea? We&rsquo;re in beta.</p>
                   </div>
                   <button onClick={close} className="p-1.5 rounded-lg text-ink-3 hover:text-ink hover:bg-sunken transition-all">
                     <X className="w-4 h-4" />
@@ -127,10 +135,18 @@ export default function FeedbackWidget() {
                         <button
                           key={t.key} type="button" onClick={() => setType(t.key)}
                           className={cn(
-                            'flex items-center justify-center gap-1.5 py-2 rounded-xl border text-sm font-medium transition-all',
-                            active ? 'text-ink' : 'bg-sunken text-ink-2 border-line hover:bg-sunken'
+                            'flex items-center justify-center gap-1.5 h-9 rounded-ui border text-[13px] font-bold transition-colors',
+                            active
+                              ? 'text-ink border-line-firm bg-sunken'
+                              : 'bg-surface text-ink-2 border-line-firm hover:bg-sunken'
                           )}
-                          style={active ? { background: `color-mix(in srgb, ${t.accent} 13%, transparent)`, borderColor: `color-mix(in srgb, ${t.accent} 33%, transparent)`, color: t.accent } : undefined}
+                          style={active && t.accent
+                            ? {
+                                background: `color-mix(in srgb, ${t.accent} 12%, transparent)`,
+                                borderColor: `color-mix(in srgb, ${t.accent} 32%, transparent)`,
+                                color: t.accent,
+                              }
+                            : undefined}
                         >
                           <t.icon className="w-4 h-4" /> {t.label}
                         </button>
@@ -144,16 +160,16 @@ export default function FeedbackWidget() {
                     rows={4}
                     maxLength={2000}
                     ref={desktopAutoFocus}
-                    placeholder={type === 'bug' ? 'What went wrong? What did you expect to happen?' : 'Tell us what you think…'}
-                    className="w-full px-4 py-3 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 text-sm focus:outline-none focus:border-blue-500/50 transition-all resize-none"
+                    placeholder={type === 'bug' ? 'What happened, and what did you expect instead?' : 'What would help?'}
+                    className="w-full px-4 py-3 resize-none rounded-ui bg-surface border border-line-firm text-ink placeholder-ink-3 text-sm outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
                   />
 
                   <input
                     type="email"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    placeholder="Your email (optional, if you want a reply)"
-                    className="w-full h-11 px-4 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 text-sm focus:outline-none focus:border-blue-500/50 transition-all"
+                    placeholder="Email · optional, only if you want a reply"
+                    className="w-full h-11 px-4 rounded-ui bg-surface border border-line-firm text-ink placeholder-ink-3 text-sm outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
                   />
 
                   {error && <p className="text-xs text-red-700">{error}</p>}
@@ -161,9 +177,10 @@ export default function FeedbackWidget() {
                   <button
                     type="submit"
                     disabled={loading || !message.trim()}
-                    className="w-full py-3 rounded-xl text-white text-sm font-bold transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 shadow-[0_10px_30px_rgba(59,130,246,0.35)] bg-brand"
+                    className="w-full h-11 rounded-ui flex items-center justify-center gap-2 text-white text-sm font-bold bg-brand shadow-lift transition-transform hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0"
                   >
-                    {loading ? 'Sending…' : 'Send feedback'}
+                    <Send className="w-4 h-4" />
+                    {loading ? 'Sending…' : 'Send'}
                   </button>
                 </form>
               </>

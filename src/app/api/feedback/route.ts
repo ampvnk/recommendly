@@ -107,8 +107,8 @@ function feedbackHtml({ style, message, email, page, userId, when }: {
 
         <tr><td style="padding-bottom:16px;">
           <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-            <td bgcolor="#2563eb" width="32" height="32" align="center" valign="middle"
-              style="border-radius:8px;background:linear-gradient(120deg,#2563eb,#7c3aed);${font}font-size:16px;font-weight:900;color:#ffffff;">R</td>
+            <td bgcolor="#4F46E5" width="32" height="32" align="center" valign="middle"
+              style="border-radius:8px;background:linear-gradient(120deg,#4F46E5,#7C3AED);${font}font-size:16px;font-weight:900;color:#ffffff;">R</td>
             <td style="padding-left:9px;${font}font-size:14px;font-weight:700;color:#ffffff;">Recommendly</td>
             <td style="padding-left:8px;">
               <span style="display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid ${style.accent}55;background:${style.accent}1a;${font}font-size:11px;font-weight:700;color:${style.accent};">${style.emoji} ${style.label}</span>

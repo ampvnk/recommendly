@@ -10,6 +10,7 @@ import BetaBadge from '@/components/ui/BetaBadge'
 import ThemeToggle from '@/components/ThemeToggle'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
+import Logo from '@/components/ui/Logo'
 
 export interface NavProfile {
   username: string
@@ -118,7 +119,7 @@ export default function SiteNav({
 
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2 pr-3 group flex-shrink-0">
-          <span className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-sm font-black transition-transform group-hover:-rotate-6 bg-brand">R</span>
+          <Logo size={28} className="transition-transform group-hover:-rotate-6" />
           <span className="text-[15px] font-bold tracking-tight text-ink hidden sm:inline">Recommendly</span>
           <BetaBadge />
         </Link>

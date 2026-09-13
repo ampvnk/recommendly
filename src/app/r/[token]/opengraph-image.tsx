@@ -65,7 +65,7 @@ export default async function OgImage({ params }: { params: Promise<{ token: str
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <div style={{
             width: 48, height: 48, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: 'linear-gradient(120deg, #2563eb, #7c3aed)', color: '#fff', fontSize: 28, fontWeight: 900,
+            background: 'linear-gradient(120deg, #4F46E5, #7C3AED)', color: '#fff', fontSize: 28, fontWeight: 900,
           }}>R</div>
           <div style={{ color: '#fff', fontSize: 30, fontWeight: 800 }}>Recommendly</div>
         </div>

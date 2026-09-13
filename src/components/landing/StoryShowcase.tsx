@@ -1,5 +1,6 @@
 import { Download, Link2, MousePointerClick } from 'lucide-react'
 import ScrollReveal from './ScrollReveal'
+import Logo from '@/components/ui/Logo'
 
 // Static replica of the story image generated in the dashboard,
 // framed as a phone with Instagram story UI hints.
@@ -48,7 +49,7 @@ function PhoneMock() {
           <div className="absolute inset-0 flex flex-col items-center justify-center px-5 text-center">
             {/* Logo */}
             <div className="flex items-center gap-1.5 mb-5">
-              <span className="w-4 h-4 rounded-[4px] flex items-center justify-center text-white text-[8px] font-black bg-brand">R</span>
+              <Logo size={16} />
               <span className="text-[10px] font-extrabold text-ink">Recommendly</span>
             </div>
 

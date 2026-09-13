@@ -9,6 +9,7 @@ import type { Category } from '@/types'
 import type { Metadata } from 'next'
 import JsonLd from '@/components/JsonLd'
 import { FAQ_ITEMS } from '@/lib/faq'
+import Logo from '@/components/ui/Logo'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL?.startsWith('https')
   ? process.env.NEXT_PUBLIC_APP_URL
@@ -193,16 +194,20 @@ export default function LandingPage() {
         </Section>
 
         {/* ── Footer ── */}
-        <footer className="border-t border-line px-4 py-9">
-          <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-sm font-black bg-brand">R</span>
+        {/* Full-bleed: the footer is the floor of the page, so it spans the
+            viewport and only its padding holds the content off the edges. */}
+        <footer className="border-t border-line bg-surface">
+          <div className="w-full px-5 sm:px-8 py-9 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-2 shrink-0">
+              <Logo size={28} />
               <span className="text-base font-bold text-ink">Recommendly</span>
             </div>
             <p className="text-xs text-ink-3 text-center">
               © 2026 Recommendly · This product uses the TMDB API but is not endorsed or certified by TMDB.
             </p>
-            <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
+            {/* shrink-0 so the long attribution line cannot squeeze the links
+                into two rows before the copyright itself wraps. */}
+            <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 shrink-0">
               <a href="mailto:hello@rcmndly.com" className="text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">Contact</a>
               <Link href="/privacy"       className="text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">Privacy</Link>
               <Link href="/terms"         className="text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">Terms</Link>

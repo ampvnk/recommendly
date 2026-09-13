@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { Wrench, Heart } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import DeadEnd from '@/components/states/DeadEnd'
+import Logo from '@/components/ui/Logo'
 
 export const metadata: Metadata = {
   title: 'Down for maintenance',
@@ -33,7 +34,7 @@ export default async function MaintenancePage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12">
       <div className="flex items-center gap-2 mb-10">
-        <span className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-sm font-black bg-brand">R</span>
+        <Logo size={28} />
         <span className="text-base font-bold text-ink">Recommendly</span>
       </div>
 

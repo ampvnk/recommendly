@@ -19,7 +19,7 @@ export default async function Icon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(120deg, #2563eb, #7c3aed)',
+          background: 'linear-gradient(120deg, #4F46E5, #7C3AED)',
           borderRadius: 14,
           color: '#fff',
           fontSize: 40,

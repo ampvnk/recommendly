@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import { Search, Check, Heart, ArrowRight, RotateCcw } from 'lucide-react'
+import Logo from '@/components/ui/Logo'
 
 /**
  * 15-second promo reel (9:16) — built for a track with drops at 0s and ~7s.
@@ -76,7 +77,7 @@ export default function PromoShort() {
         {scene !== 'hook' && scene !== 'logo' && (
           <div className="absolute top-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5"
             style={{ animation: 'fadeIn 0.4s ease' }}>
-            <span className="w-5 h-5 rounded-md flex items-center justify-center text-white text-[10px] font-black bg-brand">R</span>
+            <Logo size={20} />
             <span className="text-xs font-bold text-ink">Recommendly</span>
           </div>
         )}
@@ -111,7 +112,7 @@ export default function PromoShort() {
         <Stage show={scene === 'logo'}>
           <div className="w-full h-full flex flex-col items-center justify-center gap-3 px-8 text-center">
             <div className="flex items-center gap-3" style={{ animation: 'pop 0.5s cubic-bezier(0.22,1,0.36,1)' }}>
-              <span className="w-12 h-12 rounded-xl flex items-center justify-center text-white text-2xl font-black bg-brand">R</span>
+              <Logo size={48} />
               <span className="text-3xl font-black text-ink tracking-tight">Recommendly</span>
             </div>
             <p className="text-base font-bold text-brand">
@@ -125,7 +126,7 @@ export default function PromoShort() {
           <div className="w-full h-full flex flex-col items-center justify-center gap-4 px-8 text-center">
             <p className="text-ink-2 text-sm">Share your link</p>
             <div className="frost-strong rounded-2xl px-5 py-4 flex items-center gap-3" style={{ animation: 'pop 0.4s ease' }}>
-              <span className="w-9 h-9 rounded-xl flex items-center justify-center text-white text-sm font-black flex-shrink-0 bg-brand">R</span>
+              <Logo size={36} />
               <span className="text-ink font-bold text-sm">rcmndly.com/u/tom</span>
             </div>
             <p className="text-ink-2 text-xs max-w-[200px]">Friends recommend. No account needed.</p>
@@ -210,7 +211,7 @@ export default function PromoShort() {
         <Stage show={scene === 'cta'}>
           <div className="w-full h-full flex flex-col items-center justify-center gap-4 px-8 text-center">
             <div className="flex items-center gap-2.5" style={{ animation: 'pop 0.4s ease' }}>
-              <span className="w-10 h-10 rounded-xl flex items-center justify-center text-white text-xl font-black bg-brand">R</span>
+              <Logo size={40} />
               <span className="text-2xl font-black text-ink">Recommendly</span>
             </div>
             <p className="text-ink text-lg font-black leading-tight">

@@ -145,8 +145,8 @@ function renderDigest(row: DigestRow, origin: string, unsubUrl: string): { subje
 
         <tr><td style="padding-bottom:16px;">
           <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-            <td bgcolor="#2563eb" width="32" height="32" align="center" valign="middle"
-              style="border-radius:8px;background:linear-gradient(120deg,#2563eb,#7c3aed);${FONT}font-size:16px;font-weight:900;color:#ffffff;">R</td>
+            <td bgcolor="#4F46E5" width="32" height="32" align="center" valign="middle"
+              style="border-radius:8px;background:linear-gradient(120deg,#4F46E5,#7C3AED);${FONT}font-size:16px;font-weight:900;color:#ffffff;">R</td>
             <td style="padding-left:9px;${FONT}font-size:14px;font-weight:700;color:#ffffff;">Recommendly</td>
           </tr></table>
         </td></tr>
@@ -159,7 +159,7 @@ function renderDigest(row: DigestRow, origin: string, unsubUrl: string): { subje
           </table>
           ${moreLine}
           <table role="presentation" cellpadding="0" cellspacing="0" style="margin:20px auto 0;"><tr>
-            <td bgcolor="#2563eb" style="border-radius:12px;background:linear-gradient(120deg,#2563eb,#7c3aed);">
+            <td bgcolor="#4F46E5" style="border-radius:12px;background:linear-gradient(120deg,#4F46E5,#7C3AED);">
               <a href="${origin}/dashboard" target="_blank"
                 style="display:inline-block;padding:12px 28px;${FONT}font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">
                 Open my inbox

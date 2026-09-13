@@ -54,7 +54,7 @@ export default async function OgImage({ params }: { params: Promise<{ username: 
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <div style={{
             width: 48, height: 48, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: 'linear-gradient(120deg, #2563eb, #7c3aed)', color: '#fff', fontSize: 28, fontWeight: 900,
+            background: 'linear-gradient(120deg, #4F46E5, #7C3AED)', color: '#fff', fontSize: 28, fontWeight: 900,
           }}>R</div>
           <div style={{ color: '#fff', fontSize: 30, fontWeight: 800 }}>Recommendly</div>
         </div>
@@ -76,7 +76,7 @@ export default async function OgImage({ params }: { params: Promise<{ username: 
           ) : (
             <div style={{
               width: 160, height: 160, borderRadius: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: 'linear-gradient(120deg, #2563eb, #7c3aed)', color: '#fff', fontSize: 76, fontWeight: 900,
+              background: 'linear-gradient(120deg, #4F46E5, #7C3AED)', color: '#fff', fontSize: 76, fontWeight: 900,
               border: '5px solid rgba(255,255,255,0.15)',
             }}>{initial}</div>
           )}
@@ -93,7 +93,7 @@ export default async function OgImage({ params }: { params: Promise<{ username: 
         <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginTop: 'auto' }}>
           <div style={{
             display: 'flex', padding: '16px 34px', borderRadius: 18, fontSize: 28, fontWeight: 800, color: '#fff',
-            background: 'linear-gradient(120deg, #2563eb, #7c3aed)',
+            background: 'linear-gradient(120deg, #4F46E5, #7C3AED)',
           }}>
             Recommend me something →
           </div>
