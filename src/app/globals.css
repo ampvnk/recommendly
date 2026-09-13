@@ -331,6 +331,24 @@ body > * { position: relative; z-index: 2; }
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
+/* The library rising to full screen on a phone. A sheet, because that is what
+   a phone-sized panel that takes over the screen is, and because sliding up
+   from the edge it was tapped on says where it came from. */
+@keyframes lib-sheet {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+/* Scoped to the phone here rather than with a max-sm: variant in the markup:
+   this is a hand-written class, not a Tailwind utility, so Tailwind cannot
+   generate a responsive variant of it — the variant compiled to nothing and
+   the sheet appeared without moving. */
+@media (max-width: 639px) {
+  .animate-lib-sheet { animation: lib-sheet 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-lib-sheet { animation: none; }
+}
+
 /* ── Score slider ──
    The native range input, restyled. Native because it already handles touch
    drag, keyboard and screen readers, and because a hand-rolled drag handler on

@@ -15,7 +15,6 @@ import { CATEGORY_META } from '@/lib/categories'
 import { safeHttpUrl } from '@/lib/utils'
 import { BADGES } from '@/lib/badges'
 import { groupRecs } from '@/lib/recommendations'
-import { scoreColor, formatScore } from '@/lib/score'
 import ProfileBadges from './ProfileBadges'
 import SiteNav from '@/components/SiteNav'
 import JsonLd from '@/components/JsonLd'
@@ -349,7 +348,10 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           </section>
         )}
 
-        {/* ══ Public inbox — bigger posters, easier to scan ══ */}
+        {/* ══ Public inbox — bigger posters, easier to scan ══
+             No scores here on purpose. These are things other people sent, and
+             a public number attached to someone's gift reads as a verdict on
+             them. The score stays in the owner's own dashboard. ══ */}
         {showcaseLists.length > 0 && (
           <section className="mb-10">
             <SectionHead hint="what friends already sent">In {displayName}&rsquo;s inbox</SectionHead>
@@ -388,16 +390,6 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                                   ×{g.all.length}
                                 </span>
                               )}
-                              {g.primary.rating !== null && g.primary.rating !== undefined ? (
-                                <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md border text-[10px] font-black tabular-nums"
-                                  style={{
-                                    background: `color-mix(in srgb, ${scoreColor(g.primary.rating)} 18%, var(--surface))`,
-                                    borderColor: `color-mix(in srgb, ${scoreColor(g.primary.rating)} 40%, transparent)`,
-                                    color: scoreColor(g.primary.rating),
-                                  }}>
-                                  {formatScore(g.primary.rating)}
-                                </span>
-                              ) : null}
                             </div>
                             <p className="text-[11px] text-ink-2 leading-tight mt-1.5 line-clamp-2">{g.primary.item_title}</p>
                           </div>

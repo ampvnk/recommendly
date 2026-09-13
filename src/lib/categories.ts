@@ -24,44 +24,6 @@ export const CATEGORY_ICON: Record<Category, React.ElementType> = {
   games: Gamepad2, podcasts: Podcast, places: MapPin,
 }
 
-export const CATEGORY_BLOBS: Record<Category, { a: string; b: string; c: string }> = {
-  movies: {
-    a: 'rgba(37,  99, 235, 0.32)',   // blue-600
-    b: 'rgba(29,  78, 216, 0.26)',   // blue-700
-    c: 'rgba(124, 58, 237, 0.12)',   // violet accent
-  },
-  series: {
-    a: 'rgba(124, 58, 237, 0.30)',   // purple-600
-    b: 'rgba(109, 40, 217, 0.24)',   // purple-700
-    c: 'rgba(37,  99, 235, 0.12)',   // blue accent
-  },
-  books: {
-    a: 'rgba(234,  88,  12, 0.26)',  // orange-600
-    b: 'rgba(194,  65,  12, 0.22)',  // orange-700
-    c: 'rgba(219,  39, 119, 0.10)',  // pink accent
-  },
-  music: {
-    a: 'rgba( 22, 163,  74, 0.28)',  // green-600
-    b: 'rgba( 21, 128,  61, 0.22)',  // green-700
-    c: 'rgba( 37,  99, 235, 0.10)',  // blue accent
-  },
-  games: {
-    a: 'rgba(220,  38,  38, 0.26)',  // red-600
-    b: 'rgba(185,  28,  28, 0.20)',  // red-700
-    c: 'rgba(124,  58, 237, 0.10)',  // violet accent
-  },
-  podcasts: {
-    a: 'rgba(  8, 145, 178, 0.26)',  // cyan-600
-    b: 'rgba( 14, 116, 144, 0.20)',  // cyan-700
-    c: 'rgba( 37,  99, 235, 0.10)',  // blue accent
-  },
-  places: {
-    a: 'rgba(219,  39, 119, 0.24)',  // pink-600
-    b: 'rgba(190,  24,  93, 0.20)',  // pink-700
-    c: 'rgba(234,  88,  12, 0.10)',  // orange accent
-  },
-}
-
 
 // "I consumed this" verbs — buttons say the action, badges say the past state
 export const CATEGORY_DONE: Record<Category, { verb: string; done: string }> = {

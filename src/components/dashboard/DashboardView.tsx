@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -23,7 +23,7 @@ import SiteNav from '@/components/SiteNav'
 import AddLibraryModal from './library/AddLibraryModal'
 import { cn } from '@/lib/utils'
 import { toast } from '@/components/ui/Toaster'
-import { CATEGORY_ICON, CATEGORY_BLOBS, CATEGORY_DONE } from '@/lib/categories'
+import { CATEGORY_ICON, CATEGORY_DONE } from '@/lib/categories'
 import { BADGES, computeBadgeStats, isEarned } from '@/lib/badges'
 import { groupRecs, joinNames, recGroupKey } from '@/lib/recommendations'
 import RecCard from './recs/RecCard'
@@ -146,6 +146,13 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
 }) {
   const router = useRouter()
   const [selectedId, setSelectedId] = useState<string | null>(lists[0]?.id ?? null)
+  // Remembered so the library can hand the view back where it found it.
+  // Written in an effect, not during render: a ref is not readable or writable
+  // while rendering.
+  const lastListId = useRef<string | null>(lists[0]?.id ?? null)
+  useEffect(() => {
+    if (selectedId && selectedId !== 'library') lastListId.current = selectedId
+  }, [selectedId])
   const [localLists, setLocalLists] = useState(lists)
   const [localLibrary, setLocalLibrary] = useState(library)
   const [showAddLibrary, setShowAddLibrary] = useState(false)
@@ -453,26 +460,16 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
   const cfg = selectedList ? CATEGORY_CONFIG[selectedList.category] : null
 
   return (
-    <div className="min-h-screen bg-paper text-ink relative flex flex-col">
-
-      {/* Dynamic category blobs */}
-      {(() => {
-        const blobs = selectedList ? CATEGORY_BLOBS[selectedList.category] : CATEGORY_BLOBS.movies
-        return (
-          <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-            <div className="absolute top-[-15%] left-[-10%] w-[55%] h-[55%] rounded-full blur-[140px] transition-all duration-700"
-              style={{ backgroundColor: blobs.a }} />
-            <div className="absolute bottom-[-15%] right-[-10%] w-[50%] h-[50%] rounded-full blur-[130px] transition-all duration-700"
-              style={{ backgroundColor: blobs.b }} />
-            <div className="absolute top-[35%] left-[45%] w-[25%] h-[30%] rounded-full blur-[100px] transition-all duration-700"
-              style={{ backgroundColor: blobs.c }} />
-          </div>
-        )
-      })()}
+    <div className="min-h-screen bg-paper text-ink flex flex-col">
 
       <SiteNav initialProfile={profile} />
 
-      <main className="relative z-10 flex-1 max-w-6xl mx-auto w-full px-4 py-6 flex flex-col gap-6">
+      {/* No `relative z-10` here any more. It existed to lift the content over
+          the category blobs, and it created a stacking context that capped
+          everything inside at z-index 10 — which is why the library's
+          full-screen sheet could not paint over the nav at z-50, whatever
+          z-index it asked for. The blobs are gone with the rest of them. */}
+      <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6 flex flex-col gap-6">
 
         {/* ── Header card — greeting, your link, quick actions ── */}
         <div className="frost-strong rounded-3xl p-5 sm:p-6 shadow-card  flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -554,11 +551,14 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
             <button
               onClick={() => setSelectedId('library')}
               className={cn(
-                'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold whitespace-nowrap transition-all flex-shrink-0 border-2 hover:-translate-y-0.5',
-                selectedId === 'library'
-                  ? 'bg-amber-500/15 text-amber-700 border-amber-500/40 shadow-card shadow-amber-900/20'
-                  : 'bg-sunken text-ink-2 border-line hover:bg-sunken hover:text-ink hover:border-line-firm'
+                'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold whitespace-nowrap transition-transform flex-shrink-0 border hover:-translate-y-0.5',
+                selectedId !== 'library' && 'bg-surface text-ink-2 border-line-firm hover:text-ink hover:bg-sunken'
               )}
+              style={selectedId === 'library' ? {
+                background: 'color-mix(in srgb, var(--cat-books) 12%, transparent)',
+                borderColor: 'color-mix(in srgb, var(--cat-books) 40%, transparent)',
+                color: 'var(--cat-books)',
+              } : undefined}
             >
               <BookMarked className="w-3.5 h-3.5" />
               <span>My library</span>
@@ -603,6 +603,9 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
             onAddClick={() => setShowAddLibrary(true)}
             onUpdate={updateLibraryItem}
             onDelete={deleteLibraryItem}
+            // Closing the phone's full-screen sheet goes back to the shelf that
+            // was open before it, not to nothing.
+            onClose={() => setSelectedId(lastListId.current ?? localLists[0]?.id ?? null)}
           />
         )}
 

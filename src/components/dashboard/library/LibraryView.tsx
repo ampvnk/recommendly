@@ -1,7 +1,7 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
-import { Plus, Trash2, BookMarked, Sparkles } from 'lucide-react'
+import { Plus, Trash2, BookMarked, Sparkles, X } from 'lucide-react'
 import type { Category, LibraryItem } from '@/types'
 import { CATEGORY_META, CATEGORY_DONE } from '@/lib/categories'
 import ScoreRating from '@/components/ui/ScoreRating'
@@ -13,36 +13,88 @@ function fmtDate(iso: string) {
   return new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric' }).format(new Date(iso))
 }
 
-export default function LibraryView({ items, onAddClick, onUpdate, onDelete }: {
+/**
+ * The library.
+ *
+ * On a phone it takes the whole screen. A grid of cards, each with a score
+ * control and a delete, does not fit in the strip of a dashboard panel on a
+ * 375px screen — and the panel it used to sit in scrolled the page behind it
+ * while you tried to edit a row. The overlay is CSS-only (`max-sm:fixed`), so
+ * there is no breakpoint measured in JavaScript and nothing to get wrong
+ * between the server render and the first paint.
+ */
+export default function LibraryView({ items, onAddClick, onUpdate, onDelete, onClose }: {
   items: LibraryItem[]
   onAddClick: () => void
   onUpdate: (id: string, patch: Partial<LibraryItem>) => void
   onDelete: (id: string) => void
+  /** Closes the full-screen sheet. Phone only; the panel has no close on desktop. */
+  onClose?: () => void
 }) {
   const [filter, setFilter] = useState<Category | 'all'>('all')
+
+  // While the sheet covers the screen the page behind it must not scroll, or a
+  // drag that misses a card moves the dashboard instead.
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)')
+    if (!mq.matches) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = prev }
+  }, [])
+
+  useEffect(() => {
+    if (!onClose) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
 
   const filtered = filter === 'all' ? items : items.filter(i => i.category === filter)
   const countBy = (c: Category) => items.filter(i => i.category === c).length
 
   return (
-    <div className="frost-strong rounded-3xl p-4 sm:p-6 shadow-card  flex flex-col gap-4">
+    <div className={cn(
+      'frost-strong flex flex-col gap-4 rounded-3xl p-4 sm:p-6',
+      // Phone: a full-screen sheet with its own scroll, no card chrome.
+      'animate-lib-sheet max-sm:fixed max-sm:inset-0 max-sm:z-[70] max-sm:rounded-none',
+      'max-sm:border-0 max-sm:overflow-y-auto max-sm:p-4'
+    )}>
 
-      {/* Header */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div>
+      {/* Header. Sticky on the phone so the way out stays reachable however far
+          down the list you are. */}
+      <div className="flex items-center justify-between gap-3 flex-wrap
+        max-sm:sticky max-sm:-top-4 max-sm:-mx-4 max-sm:px-4 max-sm:pt-4 max-sm:pb-3 max-sm:-mt-4
+        max-sm:bg-surface max-sm:border-b max-sm:border-line max-sm:z-10">
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <BookMarked className="w-4 h-4 text-amber-700" />
-            <h2 className="font-bold text-ink">My library</h2>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700">{items.length}</span>
+            <BookMarked className="w-4 h-4" style={{ color: 'var(--cat-books)' }} />
+            <h2 className="font-black text-ink">My library</h2>
+            <span className="text-xs font-bold px-2 py-0.5 rounded-full"
+              style={{
+                background: 'color-mix(in srgb, var(--cat-books) 12%, transparent)',
+                color: 'var(--cat-books)',
+              }}>{items.length}</span>
           </div>
-          <p className="text-ink-3 text-xs mt-0.5">Everything you&rsquo;ve watched, read, played or visited, in one place.</p>
+          <p className="text-ink-3 text-xs mt-0.5 max-sm:hidden">Everything you&rsquo;ve watched, read, played or visited, in one place.</p>
         </div>
-        <button
-          onClick={onAddClick}
-          className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-semibold rounded-full transition-all hover:-translate-y-0.5 shadow-[0_10px_30px_rgba(59,130,246,0.35)] hover:shadow-[0_14px_36px_rgba(59,130,246,0.45)] bg-brand flex-shrink-0"
-        >
-          <Plus className="w-4 h-4" /> Add your own
-        </button>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <button
+            onClick={onAddClick}
+            className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-bold rounded-full bg-brand shadow-lift transition-transform hover:-translate-y-0.5"
+          >
+            <Plus className="w-4 h-4" /> <span className="max-sm:hidden">Add your own</span><span className="sm:hidden">Add</span>
+          </button>
+          {onClose && (
+            <button
+              onClick={onClose}
+              aria-label="Close library"
+              className="sm:hidden w-9 h-9 rounded-full flex items-center justify-center border border-line-firm bg-surface text-ink-2 hover:text-ink transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Category filter */}
@@ -118,7 +170,11 @@ export default function LibraryView({ items, onAddClick, onUpdate, onDelete }: {
                 <button
                   onClick={() => onDelete(item.id)}
                   title="Remove from library"
-                  className="self-start w-7 h-7 rounded-full flex items-center justify-center text-ink-3 hover:text-red-700 hover:bg-red-500/10 transition-all opacity-0 group-hover:opacity-100"
+                  // Always visible on touch: `hover` only matches on a device
+                  // that has one, so `opacity-0 group-hover:opacity-100` left
+                  // this button permanently invisible on a phone.
+                  className="self-start w-8 h-8 rounded-full flex items-center justify-center text-ink-3 transition-opacity
+                    hover:text-[var(--cat-games)] sm:opacity-0 sm:group-hover:opacity-100"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
