@@ -53,14 +53,14 @@ export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, 
       {/* Thumb */}
       {listCategory === 'places' ? (
         <div className="w-11 h-11 rounded-xl border-2 flex-shrink-0 flex items-center justify-center"
-          style={{ background: `${accent}1a`, borderColor: `${accent}40` }}>
+          style={{ background: `color-mix(in srgb, ${accent} 10%, transparent)`, borderColor: `color-mix(in srgb, ${accent} 25%, transparent)` }}>
           <Icon className="w-5 h-5" style={{ color: accent }} />
         </div>
       ) : (
         <div className="w-11 h-16 rounded-lg bg-sunken border border-line flex-shrink-0 overflow-hidden shadow-md">
           {meta?.poster_url
             ? <Image src={meta.poster_url} alt={rec.item_title} width={44} height={64} className="w-full h-full object-cover" />
-            : <div className="w-full h-full flex items-center justify-center" style={{ background: `${accent}18` }}>
+            : <div className="w-full h-full flex items-center justify-center" style={{ background: `color-mix(in srgb, ${accent} 9%, transparent)` }}>
                 <Icon className="w-[18px] h-[18px]" style={{ color: accent }} />
               </div>
           }

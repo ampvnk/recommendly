@@ -26,9 +26,9 @@ export default function ProfileBadges({ earnedIds }: { earnedIds: string[] }) {
                 active && 'scale-110'
               )}
               style={{
-                background: `${b.accent}14`,
-                borderColor: active ? b.accent : `${b.accent}35`,
-                boxShadow: active ? `0 0 18px ${b.accent}40` : `0 0 14px ${b.accent}20`,
+                background: `color-mix(in srgb, ${b.accent} 8%, transparent)`,
+                borderColor: active ? b.accent : `color-mix(in srgb, ${b.accent} 21%, transparent)`,
+                boxShadow: active ? `0 0 18px color-mix(in srgb, ${b.accent} 25%, transparent)` : `0 0 14px color-mix(in srgb, ${b.accent} 13%, transparent)`,
               }}
             >
               <b.Icon className="w-4 h-4" style={{ color: b.accent }} />
@@ -40,7 +40,7 @@ export default function ProfileBadges({ earnedIds }: { earnedIds: string[] }) {
       {open && (
         <div key={open.id} className="mt-3 frost rounded-xl px-3.5 py-2.5 flex items-center gap-3 animate-pop-in">
           <span className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 border"
-            style={{ background: `${open.accent}14`, borderColor: `${open.accent}35` }}>
+            style={{ background: `color-mix(in srgb, ${open.accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${open.accent} 21%, transparent)` }}>
             <open.Icon className="w-4 h-4" style={{ color: open.accent }} />
           </span>
           <div className="min-w-0">

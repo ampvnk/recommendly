@@ -39,13 +39,13 @@ export default function PosterTile({ rec, listCategory, onUpdate, onDelete, onDo
     >
       {listCategory === 'places' ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center"
-          style={{ background: `linear-gradient(160deg, ${accent}30, ${accent}08)` }}>
+          style={{ background: `linear-gradient(160deg, color-mix(in srgb, ${accent} 19%, transparent), color-mix(in srgb, ${accent} 3%, transparent))` }}>
           <Icon className="w-9 h-9" style={{ color: accent }} />
         </div>
       ) : meta?.poster_url
         ? <Image src={meta.poster_url} alt={rec.item_title} fill className="object-cover" sizes="(max-width: 640px) 33vw, 180px" />
         : (
-          <div className="absolute inset-0 flex items-center justify-center" style={{ background: `${accent}1a` }}>
+          <div className="absolute inset-0 flex items-center justify-center" style={{ background: `color-mix(in srgb, ${accent} 10%, transparent)` }}>
             <Icon className="w-9 h-9" style={{ color: accent }} />
           </div>
         )

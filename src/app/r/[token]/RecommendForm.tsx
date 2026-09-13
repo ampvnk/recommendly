@@ -134,7 +134,7 @@ export default function RecommendForm({
         {/* Success */}
         <div>
           <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center"
-            style={{ background: `${cfg.color}1a`, border: `1px solid ${cfg.color}44` }}>
+            style={{ background: `color-mix(in srgb, ${cfg.color} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${cfg.color} 27%, transparent)` }}>
             <CheckCircle2 className="w-8 h-8" style={{ color: cfg.color }} />
           </div>
           <h2 className="text-2xl font-black text-ink tracking-tight">Sent!</h2>
@@ -190,10 +190,10 @@ export default function RecommendForm({
         {selected ? (
           /* ── Selected item — big, confident confirmation ── */
           <div className="flex items-center gap-3 p-3 rounded-xl border-2"
-            style={{ borderColor: `${cfg.color}55`, background: `${cfg.color}12` }}>
+            style={{ borderColor: `color-mix(in srgb, ${cfg.color} 33%, transparent)`, background: `color-mix(in srgb, ${cfg.color} 7%, transparent)` }}>
             {category === 'places' ? (
               <div className="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0"
-                style={{ background: `${cfg.color}22` }}>
+                style={{ background: `color-mix(in srgb, ${cfg.color} 13%, transparent)` }}>
                 <MapPin className="w-6 h-6" style={{ color: cfg.color }} />
               </div>
             ) : selected.metadata.poster_url ? (
@@ -205,7 +205,7 @@ export default function RecommendForm({
               />
             ) : (
               <div className="w-11 h-[62px] rounded-md flex items-center justify-center flex-shrink-0"
-                style={{ background: `${cfg.color}22` }}>
+                style={{ background: `color-mix(in srgb, ${cfg.color} 13%, transparent)` }}>
                 <PenLine className="w-5 h-5" style={{ color: cfg.color }} />
               </div>
             )}
@@ -240,7 +240,7 @@ export default function RecommendForm({
               placeholder={`Start typing a ${cfg.label.toLowerCase().replace(/s$/, '')}…`}
               className="w-full pl-11 pr-11 py-3 rounded-xl bg-sunken border-2 border-line text-ink text-[15px] placeholder-ink-3 focus:outline-none transition-all"
               style={{ caretColor: cfg.color }}
-              onFocus={e => (e.currentTarget.style.borderColor = `${cfg.color}66`)}
+              onFocus={e => (e.currentTarget.style.borderColor = `color-mix(in srgb, ${cfg.color} 40%, transparent)`)}
               onBlur={e => (e.currentTarget.style.borderColor = '')}
               autoComplete="off"
             />
@@ -263,7 +263,7 @@ export default function RecommendForm({
               >
                 {category === 'places' ? (
                   <div className="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0"
-                    style={{ background: `${cfg.color}1a` }}>
+                    style={{ background: `color-mix(in srgb, ${cfg.color} 10%, transparent)` }}>
                     <MapPin className="w-5 h-5" style={{ color: cfg.color }} />
                   </div>
                 ) : r.metadata.poster_url ? (
@@ -300,7 +300,7 @@ export default function RecommendForm({
               className={`w-full flex items-center gap-3.5 px-4 py-3.5 hover:bg-sunken transition-colors text-left ${results.length > 0 ? 'border-t border-line bg-sunken' : ''}`}
             >
               <div className="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0 border border-dashed"
-                style={{ borderColor: `${cfg.color}55` }}>
+                style={{ borderColor: `color-mix(in srgb, ${cfg.color} 33%, transparent)` }}>
                 <PenLine className="w-4 h-4" style={{ color: cfg.color }} />
               </div>
               <div className="flex-1 min-w-0">
@@ -322,7 +322,7 @@ export default function RecommendForm({
         <StepHeader n={2} accent={cfg.color} title="Who's it from?" hint={viewer && useOwnName ? undefined : 'optional'} />
         {viewer && useOwnName ? (
           <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl border-2"
-            style={{ borderColor: `${cfg.color}44`, background: `${cfg.color}0f` }}>
+            style={{ borderColor: `color-mix(in srgb, ${cfg.color} 27%, transparent)`, background: `color-mix(in srgb, ${cfg.color} 6%, transparent)` }}>
             <span className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 border border-line">
               <Avatar src={viewer.avatarUrl} seed={viewer.username} size={36} className="w-full h-full object-cover" />
             </span>
@@ -350,7 +350,7 @@ export default function RecommendForm({
               placeholder="Your name, so they know who to thank"
               maxLength={80}
               className={`w-full px-4 py-3 rounded-xl bg-sunken border-2 text-ink text-[15px] placeholder-ink-3 focus:outline-none transition-all ${stepDone}`}
-              onFocus={e => (e.currentTarget.style.borderColor = `${cfg.color}66`)}
+              onFocus={e => (e.currentTarget.style.borderColor = `color-mix(in srgb, ${cfg.color} 40%, transparent)`)}
               onBlur={e => (e.currentTarget.style.borderColor = '')}
               autoComplete="name"
             />
@@ -374,7 +374,7 @@ export default function RecommendForm({
           placeholder="A line about why they'll love it. This is the part people remember."
           maxLength={500}
           className={`w-full px-4 py-3 rounded-xl bg-sunken border-2 text-ink text-[15px] placeholder-ink-3 focus:outline-none transition-all resize-none ${stepDone}`}
-          onFocus={e => (e.currentTarget.style.borderColor = `${cfg.color}66`)}
+          onFocus={e => (e.currentTarget.style.borderColor = `color-mix(in srgb, ${cfg.color} 40%, transparent)`)}
           onBlur={e => (e.currentTarget.style.borderColor = '')}
         />
       </div>
@@ -385,8 +385,8 @@ export default function RecommendForm({
         disabled={!selected || loading}
         className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-ink text-[15px] font-black transition-all hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
         style={{
-          background: selected ? `linear-gradient(135deg, ${cfg.color}, ${cfg.color}bb)` : 'rgba(255,255,255,0.06)',
-          boxShadow: selected ? `0 14px 36px ${cfg.color}44` : 'none',
+          background: selected ? `linear-gradient(135deg, ${cfg.color}, color-mix(in srgb, ${cfg.color} 73%, transparent))` : 'rgba(255,255,255,0.06)',
+          boxShadow: selected ? `0 14px 36px color-mix(in srgb, ${cfg.color} 27%, transparent)` : 'none',
         }}
       >
         {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-4 h-4" />}
@@ -404,7 +404,7 @@ function StepHeader({ n, title, hint, accent }: { n: number; title: string; hint
   return (
     <div className="flex items-center gap-2 mb-1.5">
       <span className="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-black flex-shrink-0"
-        style={{ background: `${accent}22`, color: accent }}>
+        style={{ background: `color-mix(in srgb, ${accent} 13%, transparent)`, color: accent }}>
         {n}
       </span>
       <span className="text-[15px] font-bold text-ink">{title}</span>

@@ -130,7 +130,7 @@ export default function LandingPage() {
                       return (
                         <div key={cat} className={`flex items-center gap-3 px-4 py-3 ${i ? 'border-t border-line' : ''}`}>
                           <span className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
-                            style={{ background: `${m.accent}1a` }}>
+                            style={{ background: `color-mix(in srgb, ${m.accent} 10%, transparent)` }}>
                             <m.Icon className="w-4 h-4" style={{ color: m.accent }} />
                           </span>
                           <span className="min-w-0">

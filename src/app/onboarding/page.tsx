@@ -51,7 +51,7 @@ function GenreChips({ options, selected, onToggle, accent }: {
               'px-4 py-2 rounded-2xl text-sm font-semibold border transition-all duration-200 hover:-translate-y-0.5',
               active ? 'text-ink scale-105' : 'frost text-ink-2 hover:text-ink'
             )}
-            style={active ? { background: accent, borderColor: accent, boxShadow: `0 8px 24px ${accent}50` } : undefined}
+            style={active ? { background: accent, borderColor: accent, boxShadow: `0 8px 24px color-mix(in srgb, ${accent} 31%, transparent)` } : undefined}
           >
             {active && <Check className="w-3.5 h-3.5 inline mr-1.5 -mt-0.5" />}
             {g}
@@ -151,7 +151,7 @@ export default function OnboardingPage() {
       {/* Blobs */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         <div className="absolute -top-[15%] -left-[10%] w-[55%] h-[55%] rounded-full blur-[150px]"
-          style={{ background: `${current.accent}30`, transition: 'background 0.7s ease' }} />
+          style={{ background: `color-mix(in srgb, ${current.accent} 19%, transparent)`, transition: 'background 0.7s ease' }} />
         <div className="absolute bottom-[-15%] right-[-10%] w-[50%] h-[50%] rounded-full blur-[140px]"
           style={{ background: 'rgba(124,58,237,0.05)' }} />
       </div>
@@ -174,7 +174,7 @@ export default function OnboardingPage() {
         {/* Step header */}
         <div className="text-center mb-8" key={current.key}>
           <div className="frost w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5 animate-pop-in"
-            style={{ background: `${current.accent}14`, borderColor: `${current.accent}30` }}>
+            style={{ background: `color-mix(in srgb, ${current.accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${current.accent} 19%, transparent)` }}>
             <Icon className="w-7 h-7" style={{ color: current.accent }} />
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-ink tracking-tight animate-slide-up">{current.title}</h1>
@@ -245,7 +245,7 @@ export default function OnboardingPage() {
                       type="button"
                       onClick={() => { setListCategory(c.key); setListTitle('') }}
                       className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl border text-sm font-bold transition-all ${active ? 'text-ink' : 'frost text-ink-2 hover:text-ink'}`}
-                      style={active ? { background: `${c.accent}22`, borderColor: `${c.accent}66`, color: c.accent } : undefined}
+                      style={active ? { background: `color-mix(in srgb, ${c.accent} 13%, transparent)`, borderColor: `color-mix(in srgb, ${c.accent} 40%, transparent)`, color: c.accent } : undefined}
                     >
                       <c.Icon className="w-4 h-4" />
                       {c.label}

@@ -60,7 +60,7 @@ export default function HeroShelf() {
               style={{ animationDelay: `${0.6 + i * 0.15}s` }}>
               <div className="flex items-start gap-3">
                 <div className="w-11 h-16 rounded-lg flex items-center justify-center flex-shrink-0 border"
-                  style={{ background: `linear-gradient(150deg, ${r.accent}30, ${r.accent}0d)`, borderColor: `${r.accent}30` }}>
+                  style={{ background: `linear-gradient(150deg, color-mix(in srgb, ${r.accent} 19%, transparent), color-mix(in srgb, ${r.accent} 5%, transparent))`, borderColor: `color-mix(in srgb, ${r.accent} 19%, transparent)` }}>
                   <r.Icon className="w-4 h-4" style={{ color: r.accent }} />
                 </div>
                 <div className="min-w-0">

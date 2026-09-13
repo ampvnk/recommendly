@@ -99,7 +99,7 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
     >
       {/* Category wash — subtle, lights up on hover */}
       <span aria-hidden className="absolute inset-x-0 top-0 h-24 opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none"
-        style={{ background: `linear-gradient(180deg, ${accent}14, transparent)` }} />
+        style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${accent} 8%, transparent), transparent)` }} />
 
       <div className="relative p-4 flex flex-col gap-3 flex-1">
 
@@ -129,14 +129,14 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
         <div className="flex gap-3.5">
           {listCategory === 'places' ? (
             <div className="w-16 h-16 rounded-xl border-2 flex-shrink-0 flex items-center justify-center"
-              style={{ background: `${accent}1a`, borderColor: `${accent}40` }}>
+              style={{ background: `color-mix(in srgb, ${accent} 10%, transparent)`, borderColor: `color-mix(in srgb, ${accent} 25%, transparent)` }}>
               <Icon className="w-7 h-7" style={{ color: accent }} />
             </div>
           ) : (
             <div className="w-16 h-[92px] rounded-xl bg-sunken border border-line flex-shrink-0 overflow-hidden shadow-card">
               {meta?.poster_url
                 ? <Image src={meta.poster_url} alt={rec.item_title} width={64} height={92} className="w-full h-full object-cover" />
-                : <div className="w-full h-full flex items-center justify-center" style={{ background: `${accent}18` }}>
+                : <div className="w-full h-full flex items-center justify-center" style={{ background: `color-mix(in srgb, ${accent} 9%, transparent)` }}>
                     <Icon className="w-6 h-6" style={{ color: accent }} />
                   </div>
               }

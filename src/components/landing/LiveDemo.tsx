@@ -66,7 +66,7 @@ export default function LiveDemo() {
         {/* selected result */}
         <div className={`transition-all duration-300 ${phase === 'typing' ? 'opacity-0 scale-95 h-0 overflow-hidden' : 'opacity-100 scale-100'}`}>
           <div className="flex items-center gap-3 p-3 rounded-xl border mb-3"
-            style={{ borderColor: `${demo.accent}40`, background: `${demo.accent}0d` }}>
+            style={{ borderColor: `color-mix(in srgb, ${demo.accent} 25%, transparent)`, background: `color-mix(in srgb, ${demo.accent} 5%, transparent)` }}>
             <demo.Icon className="w-6 h-6" style={{ color: demo.accent }} />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-ink truncate">{demo.title}</p>
@@ -85,7 +85,7 @@ export default function LiveDemo() {
       {/* ── MIDDLE: arrow ── */}
       <div className="hidden md:flex flex-col items-center justify-center px-2">
         <div className={`w-10 h-10 rounded-full frost flex items-center justify-center transition-all duration-500 ${phase === 'sending' ? 'scale-125' : ''}`}
-          style={phase === 'sending' ? { boxShadow: `0 0 30px ${demo.accent}80` } : undefined}>
+          style={phase === 'sending' ? { boxShadow: `0 0 30px color-mix(in srgb, ${demo.accent} 50%, transparent)` } : undefined}>
           <ArrowRight className="w-4 h-4 transition-colors duration-300"
             style={{ color: phase === 'sending' || phase === 'landed' ? demo.accent : '#64748b' }} />
         </div>
@@ -106,7 +106,7 @@ export default function LiveDemo() {
             return (
               <div key={`${idx}-${pos}`}
                 className={`p-3 rounded-2xl bg-sunken border flex gap-3 items-center ${pos === 0 && phase === 'landed' ? 'animate-pop-in' : ''}`}
-                style={{ borderColor: `${d.accent}35` }}>
+                style={{ borderColor: `color-mix(in srgb, ${d.accent} 21%, transparent)` }}>
                 <d.Icon className="w-5 h-5" style={{ color: d.accent }} />
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-bold text-ink truncate">{d.title}</p>

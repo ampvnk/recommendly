@@ -294,12 +294,12 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                 return (
                   <Link key={list.id} href={`/r/${list.token}`}
                     className="group relative frost-strong rounded-2xl p-4 sm:p-5 flex items-center gap-4 transition-all hover:-translate-y-1 border-2 overflow-hidden"
-                    style={{ borderColor: `${m.accent}30` }}>
+                    style={{ borderColor: `color-mix(in srgb, ${m.accent} 19%, transparent)` }}>
                     {/* accent wash that lights up on hover */}
                     <span aria-hidden className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                      style={{ background: `linear-gradient(120deg, ${m.accent}20, transparent 70%)` }} />
+                      style={{ background: `linear-gradient(120deg, color-mix(in srgb, ${m.accent} 13%, transparent), transparent 70%)` }} />
                     <span className="relative w-14 h-14 rounded-2xl flex items-center justify-center border-2 flex-shrink-0 transition-transform group-hover:scale-110"
-                      style={{ background: `${m.accent}18`, borderColor: `${m.accent}40` }}>
+                      style={{ background: `color-mix(in srgb, ${m.accent} 9%, transparent)`, borderColor: `color-mix(in srgb, ${m.accent} 25%, transparent)` }}>
                       <m.Icon className="w-7 h-7" style={{ color: m.accent }} />
                     </span>
                     <div className="relative flex-1 min-w-0">
@@ -331,7 +331,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                     return (
                       <span key={`${c.label}-${i}`}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold"
-                        style={{ background: `${m.accent}12`, borderColor: `${m.accent}35`, color: m.accent }}>
+                        style={{ background: `color-mix(in srgb, ${m.accent} 7%, transparent)`, borderColor: `color-mix(in srgb, ${m.accent} 21%, transparent)`, color: m.accent }}>
                         <m.Icon className="w-3.5 h-3.5" />{c.label}
                       </span>
                     )
@@ -366,7 +366,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                   <div key={list.id}>
                     <div className="flex items-center gap-2 mb-3">
                       <span className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0"
-                        style={{ background: `${m.accent}18` }}>
+                        style={{ background: `color-mix(in srgb, ${m.accent} 9%, transparent)` }}>
                         <m.Icon className="w-3.5 h-3.5" style={{ color: m.accent }} />
                       </span>
                       <p className="text-sm font-bold text-ink">{list.title}</p>
@@ -383,7 +383,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                                 <Image src={meta!.poster_url!} alt={g.primary.item_title} fill className="object-cover" sizes="104px" />
                               ) : (
                                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-2 text-center"
-                                  style={{ background: `linear-gradient(160deg, ${m.accent}28, ${m.accent}08)` }}>
+                                  style={{ background: `linear-gradient(160deg, color-mix(in srgb, ${m.accent} 16%, transparent), color-mix(in srgb, ${m.accent} 3%, transparent))` }}>
                                   <m.Icon className="w-5 h-5" style={{ color: m.accent }} />
                                   <p className="text-[10px] font-bold text-ink leading-tight line-clamp-3">{g.primary.item_title}</p>
                                 </div>

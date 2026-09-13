@@ -124,11 +124,11 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
                       selected ? '' : 'bg-sunken border-line hover:bg-sunken'
                     }`}
                     style={selected
-                      ? { background: `${m.accent}14`, borderColor: `${m.accent}55`, boxShadow: `0 8px 24px ${m.accent}22` }
+                      ? { background: `color-mix(in srgb, ${m.accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${m.accent} 33%, transparent)`, boxShadow: `0 8px 24px color-mix(in srgb, ${m.accent} 13%, transparent)` }
                       : undefined}
                   >
                     <span className="w-8 h-8 rounded-xl flex items-center justify-center transition-transform duration-200 group-hover:scale-110"
-                      style={{ background: selected ? `${m.accent}22` : 'rgba(255,255,255,0.05)' }}>
+                      style={{ background: selected ? `color-mix(in srgb, ${m.accent} 13%, transparent)` : 'rgba(255,255,255,0.05)' }}>
                       <m.Icon className="w-4 h-4 transition-colors" style={{ color: selected ? m.accent : '#64748b' }} />
                     </span>
                     <span className="text-[10px] font-bold transition-colors" style={{ color: selected ? m.accent : '#94a3b8' }}>
@@ -172,7 +172,7 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
                       className={`text-[11px] font-medium px-2.5 py-1 rounded-full border transition-all ${
                         active ? '' : 'border-line bg-sunken text-ink-2 hover:text-ink hover:bg-sunken'
                       }`}
-                      style={active ? { background: `${meta.accent}18`, borderColor: `${meta.accent}50`, color: meta.accent } : undefined}
+                      style={active ? { background: `color-mix(in srgb, ${meta.accent} 9%, transparent)`, borderColor: `color-mix(in srgb, ${meta.accent} 31%, transparent)`, color: meta.accent } : undefined}
                     >
                       {sug}
                     </button>
@@ -210,7 +210,7 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
               <p className="text-[10px] uppercase tracking-widest text-ink-3 font-bold mb-1.5">Friends will see</p>
               <div className="frost rounded-2xl px-3.5 py-3 flex items-center gap-3">
                 <span className="w-9 h-9 rounded-xl flex items-center justify-center border flex-shrink-0 transition-all duration-300"
-                  style={{ background: `${meta.accent}14`, borderColor: `${meta.accent}35` }}>
+                  style={{ background: `color-mix(in srgb, ${meta.accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${meta.accent} 21%, transparent)` }}>
                   <meta.Icon className="w-4 h-4" style={{ color: meta.accent }} />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -222,7 +222,7 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
                   </p>
                 </div>
                 <span className="text-[9px] uppercase font-bold px-2 py-1 rounded-full flex-shrink-0 transition-all duration-300"
-                  style={{ color: meta.accent, background: `${meta.accent}14` }}>
+                  style={{ color: meta.accent, background: `color-mix(in srgb, ${meta.accent} 8%, transparent)` }}>
                   {meta.label}
                 </span>
               </div>
@@ -235,7 +235,7 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
               type="submit"
               disabled={loading || !title.trim()}
               className="w-full py-3 rounded-2xl font-bold text-ink transition-all hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0 flex items-center justify-center gap-2"
-              style={{ background: `linear-gradient(135deg, ${meta.accent}, ${meta.accent}99)`, boxShadow: `0 12px 32px ${meta.accent}30` }}
+              style={{ background: `linear-gradient(135deg, ${meta.accent}, color-mix(in srgb, ${meta.accent} 60%, transparent))`, boxShadow: `0 12px 32px color-mix(in srgb, ${meta.accent} 19%, transparent)` }}
             >
               {loading
                 ? <Loader2 className="w-4 h-4 animate-spin" />

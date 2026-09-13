@@ -6,7 +6,7 @@ import {
   Copy, Check, Plus, ExternalLink, Inbox, Trash2, ArchiveRestore,
   ChevronDown, Search, SlidersHorizontal, X, CheckSquare, Trophy, Eye, User,
   LayoutGrid, List as ListIcon, Grid3X3, Share2, Pencil, BookMarked, Lock,
-  Settings, LogOut, EyeOff
+  EyeOff
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { Profile, RecommendationList, Recommendation, Category, LibraryItem } from '@/types'
@@ -242,13 +242,6 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
   const badgeEarnedCount = BADGES.filter(b => isEarned(b, badgeStats)).length
 
   const hasRecs = allRecs.length > 0
-
-  async function handleLogout() {
-    const supabase = createClient()
-    try { await supabase.auth.signOut() } catch { /* offline, clear locally anyway */ }
-    router.push('/')
-    router.refresh()
-  }
 
   async function handleToggleRecsPublic(listId: string, next: boolean) {
     const supabase = createClient()
@@ -515,7 +508,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap sm:flex-shrink-0">
             <button
               onClick={() => { setShowBadges(true); setUnseenBadges(0) }}
-              data-tour="badges"
+              data-tour="badges account"
               title={unseenBadges > 0
                 ? `${unseenBadges} new badge${unseenBadges !== 1 ? 's' : ''}, tap to see`
                 : `Badges · ${badgeEarnedCount}/${BADGES.length} earned`}
@@ -529,29 +522,6 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 </span>
               )}
             </button>
-            <span data-tour="account" className="flex items-center gap-2">
-              <ActionBtn
-                icon={Settings}
-                label="Settings"
-                tip="Your name, username, photo, taste, country, email, password and the search-engine switch."
-                href="/dashboard/settings"
-                sameTab
-                tipAlign="right"
-                iconMotion="group-hover/act:rotate-90"
-              />
-              <ActionBtn
-                icon={LogOut}
-                label="Sign out"
-                tone="red"
-                tip="Sign out of this device. Your lists and recommendations stay exactly as they are."
-                onClick={handleLogout}
-                tipAlign="right"
-                iconMotion="group-hover/act:translate-x-0.5"
-              />
-            </span>
-
-            <span className="hidden sm:block w-px h-6 bg-sunken mx-0.5" />
-
             {localLists.length >= shelfLimit ? (
               <button
                 data-tour="new-list"
@@ -1011,7 +981,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
           { target: 'tabs', title: 'Your shelves', desc: 'Switch between your lists here, and open your Library, the things you’ve already watched, read or played.' },
           { target: 'share', title: 'Share & control', desc: 'Copy the list link for friends (they don’t need an account), share it as an Instagram story, or make the recs public on your profile.' },
           { target: 'badges', title: 'Earn badges', desc: 'Over 100 badges for collecting, rating and finishing recommendations. This counter keeps score.' },
-          { target: 'account', title: 'Your account', desc: 'Settings and sign-out sit here. Your public profile link is the one just above, next to your name.' },
+          { target: 'account', title: 'Your account', desc: 'Your public profile, settings and sign-out live under your avatar, top right.' },
           { title: 'That’s it, you’re ready', desc: 'Create a list, share the link, and watch the recommendations roll in.' },
         ]
         return (

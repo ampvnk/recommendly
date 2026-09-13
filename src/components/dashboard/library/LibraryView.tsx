@@ -64,7 +64,7 @@ export default function LibraryView({ items, onAddClick, onUpdate, onDelete }: {
               onClick={() => setFilter(active ? 'all' : cat)}
               className={cn('flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap border transition-all flex-shrink-0',
                 !active && 'bg-sunken border-line text-ink-2 hover:text-ink')}
-              style={active ? { background: `${m.accent}16`, borderColor: `${m.accent}50`, color: m.accent } : undefined}
+              style={active ? { background: `color-mix(in srgb, ${m.accent} 9%, transparent)`, borderColor: `color-mix(in srgb, ${m.accent} 31%, transparent)`, color: m.accent } : undefined}
             >
               <m.Icon className="w-3.5 h-3.5" style={{ color: active ? m.accent : undefined }} />
               {m.label} · {count}
@@ -96,7 +96,7 @@ export default function LibraryView({ items, onAddClick, onUpdate, onDelete }: {
                 className="group p-3.5 rounded-2xl bg-sunken  border border-line flex gap-3 transition-all hover:-translate-y-0.5 hover:bg-sunken">
                 {item.category === 'places' || !meta?.poster_url ? (
                   <div className="w-11 h-14 rounded-lg border flex-shrink-0 flex items-center justify-center"
-                    style={{ background: `${m.accent}12`, borderColor: `${m.accent}30` }}>
+                    style={{ background: `color-mix(in srgb, ${m.accent} 7%, transparent)`, borderColor: `color-mix(in srgb, ${m.accent} 19%, transparent)` }}>
                     <m.Icon className="w-5 h-5" style={{ color: m.accent }} />
                   </div>
                 ) : (

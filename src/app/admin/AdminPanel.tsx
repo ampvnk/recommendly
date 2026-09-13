@@ -89,7 +89,7 @@ export default function AdminPanel({ initialEnabled, initialMode, initialMessage
                   'text-left p-3.5 rounded-2xl border transition-all',
                   selected ? '' : 'bg-sunken border-line hover:bg-sunken'
                 )}
-                style={selected ? { background: `${m.accent}14`, borderColor: `${m.accent}50` } : undefined}>
+                style={selected ? { background: `color-mix(in srgb, ${m.accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${m.accent} 31%, transparent)` } : undefined}>
                 <span className="flex items-center gap-2 mb-1">
                   <m.Icon className="w-4 h-4" style={{ color: selected ? m.accent : '#64748b' }} />
                   <span className="text-sm font-bold" style={{ color: selected ? m.accent : '#cbd5e1' }}>{m.label}</span>

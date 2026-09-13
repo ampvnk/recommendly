@@ -100,7 +100,7 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
                     className={`group flex flex-col items-center gap-1.5 pt-3 pb-2.5 rounded-2xl border transition-all duration-200 hover:-translate-y-0.5 ${
                       selectedCat ? '' : 'bg-sunken border-line hover:bg-sunken'
                     }`}
-                    style={selectedCat ? { background: `${m.accent}14`, borderColor: `${m.accent}55` } : undefined}>
+                    style={selectedCat ? { background: `color-mix(in srgb, ${m.accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${m.accent} 33%, transparent)` } : undefined}>
                     <m.Icon className="w-4 h-4" style={{ color: selectedCat ? m.accent : '#64748b' }} />
                     <span className="text-[10px] font-bold" style={{ color: selectedCat ? m.accent : '#94a3b8' }}>{m.label}</span>
                   </button>
@@ -112,7 +112,7 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
             {picked ? (
               <div className="flex items-center gap-3 p-3 rounded-xl border border-line bg-sunken">
                 <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
-                  style={{ background: `${meta.accent}1a` }}>
+                  style={{ background: `color-mix(in srgb, ${meta.accent} 10%, transparent)` }}>
                   <meta.Icon className="w-4 h-4" style={{ color: meta.accent }} />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -177,7 +177,7 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
               onClick={handleSave}
               disabled={!picked || saving}
               className="w-full py-3 rounded-2xl font-bold text-ink transition-all hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0 flex items-center justify-center gap-2"
-              style={{ background: `linear-gradient(135deg, ${meta.accent}, ${meta.accent}99)`, boxShadow: `0 12px 32px ${meta.accent}30` }}
+              style={{ background: `linear-gradient(135deg, ${meta.accent}, color-mix(in srgb, ${meta.accent} 60%, transparent))`, boxShadow: `0 12px 32px color-mix(in srgb, ${meta.accent} 19%, transparent)` }}
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Check className="w-4 h-4" /> Add to library</>}
             </button>

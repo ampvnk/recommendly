@@ -41,6 +41,16 @@
   --shadow:      0 1px 2px rgba(26,25,22,.05), 0 4px 12px rgba(26,25,22,.05);
   --shadow-lift: 0 2px 4px rgba(26,25,22,.06), 0 12px 28px rgba(26,25,22,.10);
 
+  /* Category hues, matched lightness. Components read these through
+     CATEGORY_META so a shelf colour follows the theme like everything else. */
+  --cat-movies:   #2B5CE0;
+  --cat-series:   #7250D8;
+  --cat-books:    #B4700F;
+  --cat-music:    #1E8E52;
+  --cat-games:    #C93F36;
+  --cat-podcasts: #0E8598;
+  --cat-places:   #BE3F82;
+
   color-scheme: light;
 }
 
@@ -63,6 +73,16 @@
 
   --shadow:      0 1px 2px rgba(0,0,0,.4), 0 4px 12px rgba(0,0,0,.3);
   --shadow-lift: 0 2px 4px rgba(0,0,0,.45), 0 12px 28px rgba(0,0,0,.45);
+
+  /* Lighter and less saturated: the light values sit at 3:1 or under against
+     this ground, and Movies actually fails at 2.97:1. These clear 6:1. */
+  --cat-movies:   #7098F5;
+  --cat-series:   #A691F0;
+  --cat-books:    #D8A257;
+  --cat-music:    #5CC98C;
+  --cat-games:    #EC837C;
+  --cat-podcasts: #4FB9CC;
+  --cat-places:   #E488B6;
 
   color-scheme: dark;
 }

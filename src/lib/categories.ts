@@ -7,13 +7,13 @@ import type { Category } from '@/types'
 export const BRAND_GRADIENT = 'linear-gradient(120deg, #4F46E5, #7C3AED)'
 
 export const CATEGORY_META: Record<Category, { label: string; Icon: React.ElementType; accent: string }> = {
-  movies: { label: 'Movies', Icon: Film,     accent: '#2B5CE0' },
-  series: { label: 'Series', Icon: Tv,       accent: '#7250D8' },
-  books:  { label: 'Books',  Icon: BookOpen, accent: '#B4700F' },
-  music:  { label: 'Music',  Icon: Music,    accent: '#1E8E52' },
-  games:    { label: 'Games',    Icon: Gamepad2, accent: '#C93F36' },
-  podcasts: { label: 'Podcasts', Icon: Podcast,  accent: '#0E8598' },
-  places:   { label: 'Places',   Icon: MapPin,   accent: '#BE3F82' },
+  movies: { label: 'Movies', Icon: Film,     accent: 'var(--cat-movies)' },
+  series: { label: 'Series', Icon: Tv,       accent: 'var(--cat-series)' },
+  books:  { label: 'Books',  Icon: BookOpen, accent: 'var(--cat-books)' },
+  music:  { label: 'Music',  Icon: Music,    accent: 'var(--cat-music)' },
+  games:    { label: 'Games',    Icon: Gamepad2, accent: 'var(--cat-games)' },
+  podcasts: { label: 'Podcasts', Icon: Podcast,  accent: 'var(--cat-podcasts)' },
+  places:   { label: 'Places',   Icon: MapPin,   accent: 'var(--cat-places)' },
 }
 
 export const CATEGORY_ICON: Record<Category, React.ElementType> = {

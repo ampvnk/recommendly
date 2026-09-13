@@ -73,7 +73,7 @@ export default function BadgesModal({ stats, earnedDates, highlight, onClose }: 
                         )}
                         <div className="w-11 h-11 rounded-2xl flex items-center justify-center border"
                           style={earned
-                            ? { background: `${badge.accent}1c`, borderColor: `${badge.accent}45`, boxShadow: `0 0 18px ${badge.accent}30` }
+                            ? { background: `color-mix(in srgb, ${badge.accent} 11%, transparent)`, borderColor: `color-mix(in srgb, ${badge.accent} 27%, transparent)`, boxShadow: `0 0 18px color-mix(in srgb, ${badge.accent} 19%, transparent)` }
                             : { background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.08)' }}>
                           <badge.Icon className="w-5 h-5" style={{ color: earned ? badge.accent : '#475569' }} />
                         </div>

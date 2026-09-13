@@ -1,10 +1,13 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { ArrowLeft, ArrowRight, LayoutDashboard, Menu, X } from 'lucide-react'
+import { usePathname, useRouter } from 'next/navigation'
+import {
+  ArrowLeft, ArrowRight, LayoutDashboard, Menu, X, ChevronDown, User, Settings, LogOut
+} from 'lucide-react'
 import Avatar from '@/components/ui/Avatar'
 import BetaBadge from '@/components/ui/BetaBadge'
+import ThemeToggle from '@/components/ThemeToggle'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
 
@@ -40,10 +43,13 @@ export default function SiteNav({
   initialProfile?: NavProfile | null
 }) {
   const pathname = usePathname()
+  const router = useRouter()
   const [profile, setProfile] = useState<NavProfile | null>(initialProfile)
   const [loaded, setLoaded] = useState(!!initialProfile)
   const [navOpen, setNavOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const navRef = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
 
 
   useEffect(() => {
@@ -76,10 +82,20 @@ export default function SiteNav({
   useEffect(() => {
     function onClick(e: MouseEvent) {
       if (navRef.current && !navRef.current.contains(e.target as Node)) setNavOpen(false)
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false)
     }
     document.addEventListener('pointerdown', onClick)
     return () => document.removeEventListener('pointerdown', onClick)
   }, [])
+
+  async function handleLogout() {
+    const supabase = createClient()
+    try { await supabase.auth.signOut() } catch { /* offline, clear locally anyway */ }
+    setMenuOpen(false)
+    setProfile(null)
+    router.push('/')
+    router.refresh()
+  }
 
   const linkCls = 'px-3 py-2 rounded-full text-sm font-medium text-ink-2 hover:text-ink hover:bg-sunken transition-all'
 
@@ -130,17 +146,56 @@ export default function SiteNav({
 
         <span className="w-px h-4 bg-sunken flex-shrink-0" />
 
+        <span className="hidden sm:block flex-shrink-0"><ThemeToggle /></span>
+
         {/* ── Right side ── */}
         {profile ? (
-          /* Account actions (settings, public profile, sign out) live on the
-             dashboard header card now. The avatar just shows who is signed in
-             and doubles as the way in. */
-          <Link href="/dashboard" aria-label="Dashboard"
-            className="ml-0.5 flex-shrink-0 flex items-center rounded-full p-1 hover:bg-sunken transition-all">
-            <span className="w-8 h-8 rounded-full overflow-hidden bg-sunken border-2 border-line-firm flex-shrink-0 block">
-              <Avatar src={profile.avatar_url} seed={profile.username} size={32} className="w-full h-full object-cover" />
-            </span>
-          </Link>
+          <div className="relative ml-0.5 flex-shrink-0" ref={menuRef}>
+            <button
+              data-tour="account"
+              onClick={() => setMenuOpen(o => !o)}
+              aria-label="Account menu"
+              aria-expanded={menuOpen}
+              className="flex items-center gap-1 pl-1 pr-1.5 py-1 rounded-full hover:bg-sunken transition-all"
+            >
+              <span className={cn(
+                'w-8 h-8 rounded-full overflow-hidden bg-sunken border-2 flex-shrink-0 block transition-all',
+                menuOpen ? 'border-brand' : 'border-line-firm'
+              )}>
+                <Avatar src={profile.avatar_url} seed={profile.username} size={32} className="w-full h-full object-cover" />
+              </span>
+              <ChevronDown className={cn('w-3.5 h-3.5 text-ink-3 transition-transform', menuOpen && 'rotate-180')} />
+            </button>
+
+            {menuOpen && (
+              <div className="absolute right-0 top-full mt-2 w-56 rounded-2xl overflow-hidden animate-pop-in
+                bg-surface border border-line-firm shadow-lift">
+                <div className="flex items-center gap-2.5 px-4 py-3 border-b border-line">
+                  <span className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 border border-line block">
+                    <Avatar src={profile.avatar_url} seed={profile.username} size={36} className="w-full h-full object-cover" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-bold text-ink truncate">{profile.display_name || profile.username}</span>
+                    <span className="block text-xs text-ink-3 truncate">@{profile.username}</span>
+                  </span>
+                </div>
+                <div className="p-1.5 flex flex-col">
+                  <Link href={`/u/${profile.username}`} target="_blank" onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-2 hover:text-ink hover:bg-sunken transition-all">
+                    <User className="w-4 h-4" /> My public profile
+                  </Link>
+                  <Link href="/dashboard/settings" onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-2 hover:text-ink hover:bg-sunken transition-all">
+                    <Settings className="w-4 h-4" /> Settings
+                  </Link>
+                  <button onClick={handleLogout}
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-2 hover:text-red-700 hover:bg-red-50 transition-all text-left border-t border-line mt-1 pt-2.5">
+                    <LogOut className="w-4 h-4" /> Sign out
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         ) : loaded ? (
           <>
             <Link href="/auth/login"

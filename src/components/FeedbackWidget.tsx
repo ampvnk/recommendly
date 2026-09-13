@@ -130,7 +130,7 @@ export default function FeedbackWidget() {
                             'flex items-center justify-center gap-1.5 py-2 rounded-xl border text-sm font-medium transition-all',
                             active ? 'text-ink' : 'bg-sunken text-ink-2 border-line hover:bg-sunken'
                           )}
-                          style={active ? { background: `${t.accent}22`, borderColor: `${t.accent}55`, color: t.accent } : undefined}
+                          style={active ? { background: `color-mix(in srgb, ${t.accent} 13%, transparent)`, borderColor: `color-mix(in srgb, ${t.accent} 33%, transparent)`, color: t.accent } : undefined}
                         >
                           <t.icon className="w-4 h-4" /> {t.label}
                         </button>

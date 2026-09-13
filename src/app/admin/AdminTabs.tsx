@@ -183,7 +183,7 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
                   className={cn('frost rounded-2xl p-4 transition-all', f.resolved && 'opacity-50')}>
                   <div className="flex items-start gap-3">
                     <span className="w-8 h-8 rounded-xl flex items-center justify-center border flex-shrink-0"
-                      style={{ background: `${st.accent}12`, borderColor: `${st.accent}30` }}>
+                      style={{ background: `color-mix(in srgb, ${st.accent} 7%, transparent)`, borderColor: `color-mix(in srgb, ${st.accent} 19%, transparent)` }}>
                       <st.Icon className="w-4 h-4" style={{ color: st.accent }} />
                     </span>
                     <div className="flex-1 min-w-0">

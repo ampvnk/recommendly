@@ -51,7 +51,7 @@ function Section({ title, icon: Icon, accent = '#60a5fa', className = '', childr
     <div className={`frost-strong rounded-3xl overflow-hidden shadow-card  ${className}`}>
       <div className="flex items-center gap-3 px-4 sm:px-6 py-4 border-b border-line">
         <div className="w-8 h-8 rounded-xl flex items-center justify-center border"
-          style={{ background: `${accent}14`, borderColor: `${accent}30` }}>
+          style={{ background: `color-mix(in srgb, ${accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${accent} 19%, transparent)` }}>
           <Icon className="w-4 h-4" style={{ color: accent }} />
         </div>
         <h2 className="text-sm font-bold text-ink">{title}</h2>
@@ -407,7 +407,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
             )}
           >
             <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg md:rounded-xl flex items-center justify-center border flex-shrink-0"
-              style={{ background: `${accent}14`, borderColor: `${accent}30` }}>
+              style={{ background: `color-mix(in srgb, ${accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${accent} 19%, transparent)` }}>
               <Icon className="w-4 h-4" style={{ color: accent }} />
             </div>
             <div className="min-w-0">
