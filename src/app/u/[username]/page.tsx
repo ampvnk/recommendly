@@ -298,7 +298,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                     <div className="flex-1 min-w-0">
                       <p className="font-black text-ink text-[15px] leading-snug truncate">{list.title}</p>
                       <p className="text-[13px] text-ink-2 truncate mt-0.5">
-                        {list.description || `Send ${displayName} a ${m.label.toLowerCase().replace(/s$/, '')} tip`}
+                        {list.description || `Send ${displayName} a ${m.one} tip`}
                       </p>
                       <span className="inline-block text-[11px] font-black mt-1" style={{ color: m.accent }}>
                         {count > 0 ? `${count} rec${count !== 1 ? 's' : ''}` : 'Add yours'}
