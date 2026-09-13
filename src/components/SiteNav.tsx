@@ -15,7 +15,7 @@ export interface NavProfile {
 }
 
 const SECTIONS = [
-  { href: '/#demo', label: 'Live demo' },
+  { href: '/#demo', label: 'How it looks' },
   { href: '/#how-it-works', label: 'How it works' },
   { href: '/#faq', label: 'FAQ' },
 ]
