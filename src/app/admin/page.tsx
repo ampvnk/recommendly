@@ -50,9 +50,9 @@ export default async function AdminPage() {
     <div className="relative min-h-screen">
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         <div className="absolute -top-[15%] -left-[10%] w-[55%] h-[55%] rounded-full blur-[150px]"
-          style={{ background: 'rgba(37,99,235,0.20)' }} />
+          style={{ background: 'rgba(37,99,235,0.05)' }} />
         <div className="absolute bottom-[-15%] right-[-10%] w-[50%] h-[50%] rounded-full blur-[140px]"
-          style={{ background: 'rgba(124,58,237,0.13)' }} />
+          style={{ background: 'rgba(124,58,237,0.05)' }} />
       </div>
 
       <SiteNav />
@@ -61,14 +61,14 @@ export default async function AdminPage() {
         {/* Title + always-visible site status */}
         <div className="flex items-center justify-between gap-3 mb-6">
           <div>
-            <h1 className="text-2xl font-black tracking-tight text-white">Admin</h1>
-            <p className="text-slate-500 text-sm mt-0.5">Operations panel, visible only to admins.</p>
+            <h1 className="text-2xl font-black tracking-tight text-ink">Admin</h1>
+            <p className="text-ink-3 text-sm mt-0.5">Operations panel, visible only to admins.</p>
           </div>
           <span className={!mnt.enabled
-            ? 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-green-500/10 border-green-500/30 text-green-400 flex-shrink-0'
+            ? 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-green-500/10 border-green-500/30 text-green-700 flex-shrink-0'
             : mnt.mode === 'coming_soon'
-              ? 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-violet-500/10 border-violet-500/30 text-violet-400 flex-shrink-0'
-              : 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-amber-500/10 border-amber-500/30 text-amber-400 flex-shrink-0'}>
+              ? 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-violet-500/10 border-violet-500/30 text-violet-700 flex-shrink-0'
+              : 'flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full border bg-amber-500/10 border-amber-500/30 text-amber-700 flex-shrink-0'}>
             {!mnt.enabled
               ? <><CircleCheck className="w-3 h-3" /> Live</>
               : mnt.mode === 'coming_soon'

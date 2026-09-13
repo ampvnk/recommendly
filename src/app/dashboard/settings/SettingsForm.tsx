@@ -48,13 +48,13 @@ function Section({ title, icon: Icon, accent = '#60a5fa', className = '', childr
   title: string; icon: React.ElementType; accent?: string; className?: string; children: React.ReactNode
 }) {
   return (
-    <div className={`frost-strong rounded-3xl overflow-hidden shadow-xl shadow-black/30 ${className}`}>
-      <div className="flex items-center gap-3 px-4 sm:px-6 py-4 border-b border-white/8">
+    <div className={`frost-strong rounded-3xl overflow-hidden shadow-card  ${className}`}>
+      <div className="flex items-center gap-3 px-4 sm:px-6 py-4 border-b border-line">
         <div className="w-8 h-8 rounded-xl flex items-center justify-center border"
-          style={{ background: `${accent}14`, borderColor: `${accent}30` }}>
+          style={{ background: `color-mix(in srgb, ${accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${accent} 19%, transparent)` }}>
           <Icon className="w-4 h-4" style={{ color: accent }} />
         </div>
-        <h2 className="text-sm font-bold text-white">{title}</h2>
+        <h2 className="text-sm font-bold text-ink">{title}</h2>
       </div>
       <div className="px-4 py-4 sm:px-6 sm:py-5">{children}</div>
     </div>
@@ -66,8 +66,8 @@ function ToastMsg({ toast }: { toast: Toast }) {
     <div className={cn(
       'flex items-center gap-2 text-sm px-4 py-2.5 rounded-xl border',
       toast.type === 'success'
-        ? 'bg-green-500/10 border-green-500/20 text-green-400'
-        : 'bg-red-500/10 border-red-500/20 text-red-400'
+        ? 'bg-green-500/10 border-green-500/20 text-green-700'
+        : 'bg-red-500/10 border-red-500/20 text-red-700'
     )}>
       {toast.type === 'success' ? <Check className="w-4 h-4 flex-shrink-0" /> : <AlertCircle className="w-4 h-4 flex-shrink-0" />}
       {toast.message}
@@ -396,23 +396,23 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
     <div className="flex flex-col md:flex-row gap-4 items-start">
 
       {/* ── Settings menu ── */}
-      <div className="frost-strong rounded-2xl md:rounded-3xl p-1.5 md:p-2 shadow-xl shadow-black/30 w-full md:w-64 md:flex-shrink-0 flex md:flex-col gap-1 overflow-x-auto md:overflow-visible scrollbar-none">
+      <div className="frost-strong rounded-2xl md:rounded-3xl p-1.5 md:p-2 shadow-card  w-full md:w-64 md:flex-shrink-0 flex md:flex-col gap-1 overflow-x-auto md:overflow-visible scrollbar-none">
         {TABS.map(({ key, label, icon: Icon, accent, desc }) => (
           <button
             key={key}
             onClick={() => setActiveTab(key)}
             className={cn(
               'flex items-center gap-2 md:gap-3 px-3 py-2 md:py-2.5 rounded-xl md:rounded-2xl text-left transition-all flex-shrink-0 md:w-full whitespace-nowrap',
-              activeTab === key ? 'bg-white/10' : 'hover:bg-white/5'
+              activeTab === key ? 'bg-sunken' : 'hover:bg-sunken'
             )}
           >
             <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg md:rounded-xl flex items-center justify-center border flex-shrink-0"
-              style={{ background: `${accent}14`, borderColor: `${accent}30` }}>
+              style={{ background: `color-mix(in srgb, ${accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${accent} 19%, transparent)` }}>
               <Icon className="w-4 h-4" style={{ color: accent }} />
             </div>
             <div className="min-w-0">
-              <p className={cn('text-sm font-semibold truncate', activeTab === key ? 'text-white' : 'text-slate-300')}>{label}</p>
-              <p className="text-[11px] text-slate-500 truncate hidden md:block">{desc}</p>
+              <p className={cn('text-sm font-semibold truncate', activeTab === key ? 'text-ink' : 'text-ink-2')}>{label}</p>
+              <p className="text-[11px] text-ink-3 truncate hidden md:block">{desc}</p>
             </div>
           </button>
         ))}
@@ -426,12 +426,12 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
       <Section title="Profile photo" icon={Camera} accent="#60a5fa">
         <div className="flex items-center gap-5">
           <div className="relative flex-shrink-0">
-            <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-white/10">
+            <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-line">
               <Avatar src={avatarPreview} seed={profile.username} size={80} />
             </div>
             {avatarLoading && (
-              <div className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center">
-                <Loader2 className="w-5 h-5 text-white animate-spin" />
+              <div className="absolute inset-0 rounded-full bg-sunken flex items-center justify-center">
+                <Loader2 className="w-5 h-5 text-ink animate-spin" />
               </div>
             )}
           </div>
@@ -449,7 +449,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
                 </Button>
               )}
             </div>
-            <p className="text-xs text-slate-500 mt-2">JPG, PNG, WebP · max 2 MB</p>
+            <p className="text-xs text-ink-3 mt-2">JPG, PNG, WebP · max 2 MB</p>
             {avatarToast && <div className="mt-2"><ToastMsg toast={avatarToast} /></div>}
           </div>
         </div>
@@ -475,19 +475,19 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
           </div>
           {/* Country */}
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="country_sel" className="text-sm font-medium text-slate-300">Country</label>
+            <label htmlFor="country_sel" className="text-sm font-medium text-ink-2">Country</label>
             <CountrySelect id="country_sel" value={country} onChange={setCountry} />
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-ink-3">
               Tunes search results when friends look something up to recommend to you.
             </p>
           </div>
 
           {username !== profile.username && username.length >= 3 && (
             <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl bg-amber-500/8 border border-amber-500/20">
-              <AlertCircle className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <AlertCircle className="w-3.5 h-3.5 text-amber-700 flex-shrink-0 mt-0.5" />
+              <p className="text-xs text-ink-2 leading-relaxed">
                 Changing your username breaks your old profile link
-                (<span className="text-slate-300">/u/{profile.username}</span>) and any story images
+                (<span className="text-ink-2">/u/{profile.username}</span>) and any story images
                 pointing to it. Anyone who saved the old link won&apos;t find you.
               </p>
             </div>
@@ -495,26 +495,26 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
 
           {/* Birth date */}
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="birth_date" className="text-sm font-medium text-slate-300">
+            <label htmlFor="birth_date" className="text-sm font-medium text-ink-2">
               Birth date
             </label>
             <input
               id="birth_date" type="date" required
               value={birthDate} onChange={e => setBirthDate(e.target.value)}
               max={maxBirthDate()}
-              className="w-full h-11 px-4 rounded-xl bg-white/5 border border-white/10 text-slate-100 focus:outline-none focus:border-blue-500/50 transition-all appearance-none [color-scheme:dark]"
+              className="w-full h-11 px-4 rounded-xl bg-sunken border border-line text-ink focus:outline-none focus:border-blue-500/50 transition-all appearance-none [color-scheme:dark]"
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="bio" className="text-sm font-medium text-slate-300">Bio</label>
+            <label htmlFor="bio" className="text-sm font-medium text-ink-2">Bio</label>
             <textarea
               id="bio" rows={3} maxLength={200}
               placeholder="A few words about you..."
               value={bio} onChange={e => setBio(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500/50 transition-all resize-none"
+              className="w-full px-4 py-2.5 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 focus:outline-none focus:border-blue-500/50 transition-all resize-none"
             />
-            <p className="text-xs text-slate-600 text-right">{bio.length}/200</p>
+            <p className="text-xs text-ink-3 text-right">{bio.length}/200</p>
           </div>
           {profileToast && <ToastMsg toast={profileToast} />}
           <div className="flex justify-end">
@@ -524,7 +524,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
 
         {/* Saves on its own, outside the form above: it is a single switch and
             waiting for "Save changes" would read as if nothing happened. */}
-        <div className="pt-5 mt-5 border-t border-white/8">
+        <div className="pt-5 mt-5 border-t border-line">
           <button
             type="button"
             onClick={toggleIndexable}
@@ -533,17 +533,17 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
               'w-full flex items-start gap-3 p-4 rounded-2xl border text-left transition-all disabled:opacity-60',
               indexable
                 ? 'bg-indigo-500/8 border-indigo-500/25'
-                : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06]'
+                : 'bg-sunken border-line hover:bg-sunken'
             )}
           >
             {indexable
-              ? <Globe className="w-4 h-4 text-indigo-400 flex-shrink-0 mt-0.5" />
-              : <EyeOff className="w-4 h-4 text-slate-500 flex-shrink-0 mt-0.5" />}
+              ? <Globe className="w-4 h-4 text-indigo-700 flex-shrink-0 mt-0.5" />
+              : <EyeOff className="w-4 h-4 text-ink-3 flex-shrink-0 mt-0.5" />}
             <span className="min-w-0">
-              <span className={cn('block text-sm font-semibold', indexable ? 'text-indigo-300' : 'text-slate-300')}>
+              <span className={cn('block text-sm font-semibold', indexable ? 'text-indigo-700' : 'text-ink-2')}>
                 Show my profile in search engines {indexable ? '· on' : '· off'}
               </span>
-              <span className="block text-xs text-slate-500 leading-relaxed mt-0.5">
+              <span className="block text-xs text-ink-3 leading-relaxed mt-0.5">
                 {indexable
                   ? 'Your profile can appear in Google results, so people can find you by name. Turn this off to keep it reachable only by the link you share.'
                   : 'Your profile is hidden from search engines. Anyone with your link can still open it.'}
@@ -562,7 +562,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
         <form onSubmit={handleTasteSave} className="flex flex-col gap-6">
           {GENRE_GROUPS.map(group => (
             <div key={group.key}>
-              <p className="text-sm font-medium text-slate-300 mb-2">{group.label}</p>
+              <p className="text-sm font-medium text-ink-2 mb-2">{group.label}</p>
               <div className="flex flex-wrap gap-2">
                 {group.options.map(g => {
                   const active = ((favorites[group.key] as string[] | undefined) ?? []).includes(g)
@@ -573,7 +573,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
                       onClick={() => toggleGenre(group.key, g)}
                       className={cn(
                         'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all',
-                        active ? 'text-white' : 'bg-white/5 text-slate-400 border-white/10 hover:bg-white/10 hover:text-white'
+                        active ? 'text-ink' : 'bg-sunken text-ink-2 border-line hover:bg-sunken hover:text-ink'
                       )}
                       style={active ? { background: group.accent, borderColor: group.accent } : undefined}
                     >
@@ -625,8 +625,8 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
             { key: 'website', icon: Globe, label: 'Website', placeholder: 'https://...' },
           ].map(({ key, icon: Icon, label, placeholder }) => (
             <div key={key} className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center flex-shrink-0">
-                <Icon className="w-4 h-4 text-slate-400" />
+              <div className="w-9 h-9 rounded-xl bg-sunken border border-line flex items-center justify-center flex-shrink-0">
+                <Icon className="w-4 h-4 text-ink-2" />
               </div>
               <div className="flex-1">
                 <input
@@ -634,12 +634,12 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
                   placeholder={placeholder}
                   value={social[key as keyof SocialLinks] ?? ''}
                   onChange={e => setSocial(s => ({ ...s, [key]: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-500 text-sm focus:outline-none focus:border-blue-500/50 transition-all"
+                  className="w-full px-3 py-2 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 text-sm focus:outline-none focus:border-blue-500/50 transition-all"
                 />
               </div>
             </div>
           ))}
-          <p className="text-xs text-slate-600 mt-1">Social links will appear on your public profile.</p>
+          <p className="text-xs text-ink-3 mt-1">Social links will appear on your public profile.</p>
         </div>
       </Section>
       )}
@@ -655,17 +655,17 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
             'w-full flex items-start gap-3 p-4 rounded-2xl border text-left transition-all disabled:opacity-60',
             digest
               ? 'bg-teal-500/8 border-teal-500/25'
-              : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06]'
+              : 'bg-sunken border-line hover:bg-sunken'
           )}
         >
           {digest
-            ? <BellRing className="w-4 h-4 text-teal-400 flex-shrink-0 mt-0.5" />
-            : <BellOff className="w-4 h-4 text-slate-500 flex-shrink-0 mt-0.5" />}
+            ? <BellRing className="w-4 h-4 text-teal-700 flex-shrink-0 mt-0.5" />
+            : <BellOff className="w-4 h-4 text-ink-3 flex-shrink-0 mt-0.5" />}
           <span className="min-w-0">
-            <span className={cn('block text-sm font-semibold', digest ? 'text-teal-300' : 'text-slate-300')}>
+            <span className={cn('block text-sm font-semibold', digest ? 'text-teal-700' : 'text-ink-2')}>
               Daily recommendation digest {digest ? '· on' : '· off'}
             </span>
-            <span className="block text-xs text-slate-500 leading-relaxed mt-0.5">
+            <span className="block text-xs text-ink-3 leading-relaxed mt-0.5">
               One email around 16:00 on days when friends sent you something new.
               a single rec in full, busier days summarized. Never sent on quiet days.
             </span>
@@ -727,9 +727,9 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
       <Section title="Delete account" icon={ShieldAlert} accent="#ef4444">
         <form onSubmit={handleDeleteAccount} className="flex flex-col gap-4">
           <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-red-500/8 border border-red-500/20">
-            <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
-            <div className="text-xs text-slate-300 leading-relaxed">
-              <p className="font-semibold text-red-300 mb-1">This cannot be undone.</p>
+            <AlertCircle className="w-4 h-4 text-red-700 flex-shrink-0 mt-0.5" />
+            <div className="text-xs text-ink-2 leading-relaxed">
+              <p className="font-semibold text-red-700 mb-1">This cannot be undone.</p>
               <p>Your profile, all your lists and every recommendation you received will be permanently deleted. Your username will become available to others.</p>
             </div>
           </div>

@@ -6,7 +6,7 @@ import {
   Copy, Check, Plus, ExternalLink, Inbox, Trash2, ArchiveRestore,
   ChevronDown, Search, SlidersHorizontal, X, CheckSquare, Trophy, Eye, User,
   LayoutGrid, List as ListIcon, Grid3X3, Share2, Pencil, BookMarked, Lock,
-  Settings, LogOut, EyeOff
+  EyeOff
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { Profile, RecommendationList, Recommendation, Category, LibraryItem } from '@/types'
@@ -41,11 +41,11 @@ function CopyBtn({ url, size = 'md' }: { url: string; size?: 'sm' | 'md' }) {
   return (
     <button onClick={copy} aria-label="Copy link" className={cn(
       'group/act relative flex items-center gap-1.5 rounded-xl border-2 font-bold',
-      'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/30',
+      'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card hover:',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40',
       copied
-        ? 'bg-green-500/20 border-green-500/50 text-green-300'
-        : 'bg-blue-500/12 border-blue-500/35 text-blue-300 hover:bg-blue-500/20 hover:border-blue-500/50',
+        ? 'bg-green-500/20 border-green-500/50 text-green-700'
+        : 'bg-blue-500/12 border-blue-500/35 text-blue-700 hover:bg-blue-500/20 hover:border-blue-500/50',
       size === 'sm' ? 'h-8 px-3 text-xs' : 'h-9 px-3.5 text-[13px]'
     )}>
       {copied
@@ -54,8 +54,8 @@ function CopyBtn({ url, size = 'md' }: { url: string; size?: 'sm' | 'md' }) {
       <span className="whitespace-nowrap">{copied ? 'Copied!' : 'Copy link'}</span>
       {size !== 'sm' && (
         <span className="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 mt-2 w-56 z-40
-          rounded-xl border border-white/15 bg-[#0e1433] px-3 py-2 text-[11px] font-medium leading-relaxed
-          text-slate-300 text-left shadow-2xl shadow-black/70
+          rounded-xl border border-line bg-surface px-3 py-2 text-[11px] font-medium leading-relaxed
+          text-ink-2 text-left shadow-card 
           opacity-0 translate-y-1 invisible
           group-hover/act:opacity-100 group-hover/act:translate-y-0 group-hover/act:visible
           transition-all duration-150">
@@ -90,15 +90,15 @@ function ActionBtn({
   tipAlign?: 'center' | 'right'
 }) {
   const TONES = {
-    neutral: 'bg-white/[0.06] border-white/12 text-slate-300 hover:text-white hover:bg-white/12 hover:border-white/25',
-    green:   'bg-green-500/12 border-green-500/35 text-green-300 hover:bg-green-500/20 hover:border-green-500/50',
-    blue:    'bg-blue-500/12 border-blue-500/35 text-blue-300 hover:bg-blue-500/20 hover:border-blue-500/50',
-    pink:    'bg-pink-500/12 border-pink-500/35 text-pink-300 hover:bg-pink-500/20 hover:border-pink-500/50',
-    red:     'bg-white/[0.06] border-white/12 text-slate-300 hover:text-red-300 hover:bg-red-500/15 hover:border-red-500/40',
+    neutral: 'bg-sunken border-line text-ink-2 hover:text-ink hover:bg-sunken hover:border-line-firm',
+    green:   'bg-green-500/12 border-green-500/35 text-green-700 hover:bg-green-500/20 hover:border-green-500/50',
+    blue:    'bg-blue-500/12 border-blue-500/35 text-blue-700 hover:bg-blue-500/20 hover:border-blue-500/50',
+    pink:    'bg-pink-500/12 border-pink-500/35 text-pink-700 hover:bg-pink-500/20 hover:border-pink-500/50',
+    red:     'bg-sunken border-line text-ink-2 hover:text-red-700 hover:bg-red-500/15 hover:border-red-500/40',
   }
   const cls = cn(
     'group/act relative flex items-center gap-1.5 h-9 px-3.5 rounded-xl border-2 text-[13px] font-bold',
-    'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/30',
+    'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card hover:',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40',
     TONES[active ? 'green' : tone]
   )
@@ -109,8 +109,8 @@ function ActionBtn({
       {/* Instant, readable, and works where a title attribute does not */}
       <span className={cn(
         'pointer-events-none absolute top-full mt-2 w-56 z-40',
-        'rounded-xl border border-white/15 bg-[#0e1433] px-3 py-2 text-[11px] font-medium leading-relaxed',
-        'text-slate-300 text-left shadow-2xl shadow-black/70',
+        'rounded-xl border border-line bg-surface px-3 py-2 text-[11px] font-medium leading-relaxed',
+        'text-ink-2 text-left shadow-card ',
         'opacity-0 translate-y-1 invisible',
         'group-hover/act:opacity-100 group-hover/act:translate-y-0 group-hover/act:visible',
         'transition-all duration-150',
@@ -242,13 +242,6 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
   const badgeEarnedCount = BADGES.filter(b => isEarned(b, badgeStats)).length
 
   const hasRecs = allRecs.length > 0
-
-  async function handleLogout() {
-    const supabase = createClient()
-    try { await supabase.auth.signOut() } catch { /* offline, clear locally anyway */ }
-    router.push('/')
-    router.refresh()
-  }
 
   async function handleToggleRecsPublic(listId: string, next: boolean) {
     const supabase = createClient()
@@ -459,7 +452,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
   const cfg = selectedList ? CATEGORY_CONFIG[selectedList.category] : null
 
   return (
-    <div className="min-h-screen bg-[#04071a] text-slate-100 relative flex flex-col">
+    <div className="min-h-screen bg-paper text-ink relative flex flex-col">
 
       {/* Dynamic category blobs */}
       {(() => {
@@ -481,19 +474,19 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
       <main className="relative z-10 flex-1 max-w-6xl mx-auto w-full px-4 py-6 flex flex-col gap-6">
 
         {/* ── Header card — greeting, your link, quick actions ── */}
-        <div className="frost-strong rounded-3xl p-5 sm:p-6 shadow-xl shadow-black/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="frost-strong rounded-3xl p-5 sm:p-6 shadow-card  flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="font-black tracking-tight text-white leading-tight"
+            <h1 className="font-black tracking-tight text-ink leading-tight"
               style={{ fontSize: 'clamp(1.6rem, 4vw, 2.25rem)' }}>
               Hey, <span className="text-brand">{profile.display_name || profile.username}</span> 👋
             </h1>
-            <p className="text-slate-300 text-sm mt-1.5">
+            <p className="text-ink-2 text-sm mt-1.5">
               {totalAll === 0
                 ? 'No recommendations yet. Share a link to get your first!'
                 : <>
-                    <strong className="text-white font-bold">{totalAll}</strong> recommendation{totalAll !== 1 ? 's' : ''}
+                    <strong className="text-ink font-bold">{totalAll}</strong> recommendation{totalAll !== 1 ? 's' : ''}
                     {totalNew > 0 && (
-                      <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[11px] font-bold">
+                      <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-700 text-[11px] font-bold">
                         {totalNew} new
                       </span>
                     )}
@@ -505,53 +498,30 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
               href={`/u/${profile.username}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 mt-3 h-8 pl-2.5 pr-3 rounded-xl border border-white/10 bg-white/5 text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition-all hover:-translate-y-0.5"
+              className="inline-flex items-center gap-1.5 mt-3 h-8 pl-2.5 pr-3 rounded-xl border border-line bg-sunken text-xs font-semibold text-ink-2 hover:text-ink hover:bg-sunken transition-all hover:-translate-y-0.5"
             >
-              <User className="w-3.5 h-3.5 text-blue-400" />
-              <span className="text-slate-500">rcmndly.com/u/</span><span className="text-white">{profile.username}</span>
-              <ExternalLink className="w-3 h-3 text-slate-500" />
+              <User className="w-3.5 h-3.5 text-blue-700" />
+              <span className="text-ink-3">rcmndly.com/u/</span><span className="text-ink">{profile.username}</span>
+              <ExternalLink className="w-3 h-3 text-ink-3" />
             </a>
           </div>
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap sm:flex-shrink-0">
             <button
               onClick={() => { setShowBadges(true); setUnseenBadges(0) }}
-              data-tour="badges"
+              data-tour="badges account"
               title={unseenBadges > 0
                 ? `${unseenBadges} new badge${unseenBadges !== 1 ? 's' : ''}, tap to see`
                 : `Badges · ${badgeEarnedCount}/${BADGES.length} earned`}
-              className="frost relative flex items-center gap-1.5 h-9 px-3.5 rounded-full text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition-all hover:-translate-y-0.5"
+              className="frost relative flex items-center gap-1.5 h-9 px-3.5 rounded-full text-sm font-semibold text-ink-2 hover:text-ink hover:bg-sunken transition-all hover:-translate-y-0.5"
             >
-              <Trophy className="w-4 h-4 text-amber-400" />
+              <Trophy className="w-4 h-4 text-amber-700" />
               <span className="hidden sm:inline">{badgeEarnedCount}/{BADGES.length}</span>
               {unseenBadges > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[1.15rem] h-[1.15rem] px-1 flex items-center justify-center rounded-full bg-amber-400 text-black text-[10px] font-black leading-none border-2 border-[#04071a] shadow-lg animate-pop-in">
+                <span className="absolute -top-1.5 -right-1.5 min-w-[1.15rem] h-[1.15rem] px-1 flex items-center justify-center rounded-full bg-amber-400 text-black text-[10px] font-black leading-none border-2 border-paper shadow-card animate-pop-in">
                   {unseenBadges}
                 </span>
               )}
             </button>
-            <span data-tour="account" className="flex items-center gap-2">
-              <ActionBtn
-                icon={Settings}
-                label="Settings"
-                tip="Your name, username, photo, taste, country, email, password and the search-engine switch."
-                href="/dashboard/settings"
-                sameTab
-                tipAlign="right"
-                iconMotion="group-hover/act:rotate-90"
-              />
-              <ActionBtn
-                icon={LogOut}
-                label="Sign out"
-                tone="red"
-                tip="Sign out of this device. Your lists and recommendations stay exactly as they are."
-                onClick={handleLogout}
-                tipAlign="right"
-                iconMotion="group-hover/act:translate-x-0.5"
-              />
-            </span>
-
-            <span className="hidden sm:block w-px h-6 bg-white/10 mx-0.5" />
-
             {localLists.length >= shelfLimit ? (
               <button
                 data-tour="new-list"
@@ -569,7 +539,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-semibold rounded-full transition-all hover:-translate-y-0.5 shadow-[0_10px_30px_rgba(59,130,246,0.35)] hover:shadow-[0_14px_36px_rgba(59,130,246,0.45)] bg-brand"
               >
                 <Plus className="w-4 h-4" /> New list
-                <span className="text-[11px] font-bold text-white/70">{localLists.length}/{shelfLimit}</span>
+                <span className="text-[11px] font-bold text-ink/70">{localLists.length}/{shelfLimit}</span>
               </button>
             )}
           </div>
@@ -582,14 +552,14 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
               className={cn(
                 'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold whitespace-nowrap transition-all flex-shrink-0 border-2 hover:-translate-y-0.5',
                 selectedId === 'library'
-                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/40 shadow-lg shadow-amber-900/20'
-                  : 'bg-white/[0.06] text-slate-400 border-white/12 hover:bg-white/10 hover:text-white hover:border-white/25'
+                  ? 'bg-amber-500/15 text-amber-700 border-amber-500/40 shadow-card shadow-amber-900/20'
+                  : 'bg-sunken text-ink-2 border-line hover:bg-sunken hover:text-ink hover:border-line-firm'
               )}
             >
               <BookMarked className="w-3.5 h-3.5" />
               <span>My library</span>
               {localLibrary.length > 0 && (
-                <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded-full', selectedId === 'library' ? 'bg-white/20' : 'bg-white/10')}>
+                <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded-full', selectedId === 'library' ? 'bg-line' : 'bg-sunken')}>
                   {localLibrary.length}
                 </span>
               )}
@@ -606,14 +576,14 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                   className={cn(
                     'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold whitespace-nowrap transition-all flex-shrink-0 border-2 hover:-translate-y-0.5',
                     isActive
-                      ? `${c.bgColor} ${c.textColor} ${c.borderColor} shadow-lg shadow-black/30`
-                      : 'bg-white/[0.06] text-slate-400 border-white/12 hover:bg-white/10 hover:text-white hover:border-white/25'
+                      ? `${c.bgColor} ${c.textColor} ${c.borderColor} shadow-card `
+                      : 'bg-sunken text-ink-2 border-line hover:bg-sunken hover:text-ink hover:border-line-firm'
                   )}
                 >
                   <TabIcon className="w-3.5 h-3.5" />
                   <span>{list.title}</span>
                   {newCount > 0 && (
-                    <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded-full', isActive ? 'bg-white/20' : 'bg-blue-600 text-white')}>
+                    <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded-full', isActive ? 'bg-line' : 'bg-blue-600 text-white')}>
                       {newCount}
                     </span>
                   )}
@@ -634,16 +604,16 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
 
         {/* ── Active list panel ── */}
         {selectedList && (
-          <div className="frost-strong rounded-3xl p-4 sm:p-6 shadow-2xl shadow-black/40 flex flex-col gap-4">
+          <div className="frost-strong rounded-3xl p-4 sm:p-6 shadow-card  flex flex-col gap-4">
 
             {/* List header */}
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">{selectedList.title}</h2>
+                  <h2 className="text-lg sm:text-xl font-black text-ink tracking-tight">{selectedList.title}</h2>
                   <span className={cn('text-xs font-semibold px-2 py-0.5 rounded-full', cfg?.bgColor, cfg?.textColor)}>{cfg?.label}</span>
                 </div>
-                {selectedList.description && <p className="text-slate-400 text-sm mt-1">{selectedList.description}</p>}
+                {selectedList.description && <p className="text-ink-2 text-sm mt-1">{selectedList.description}</p>}
               </div>
               <div data-tour="share" className="flex items-center gap-2 flex-wrap">
                 <ActionBtn
@@ -695,14 +665,14 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
                   <div className="relative flex-1 min-w-[180px]">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ink-3" />
                     <input
                       type="text" value={searchQ} onChange={e => setSearchQ(e.target.value)}
                       placeholder="Search by title, author, name..."
-                      className="w-full h-9 pl-9 pr-8 rounded-full bg-white/5 border border-white/10 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-blue-500/40 focus:bg-white/8 transition-all"
+                      className="w-full h-9 pl-9 pr-8 rounded-full bg-sunken border border-line text-sm text-ink placeholder-ink-3 focus:outline-none focus:border-blue-500/40 focus:bg-sunken transition-all"
                     />
                     {searchQ && (
-                      <button onClick={() => setSearchQ('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white">
+                      <button onClick={() => setSearchQ('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-3 hover:text-ink">
                         <X className="w-3.5 h-3.5" />
                       </button>
                     )}
@@ -710,14 +680,14 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                   <button
                     onClick={() => setShowFilters(f => !f)}
                     className={cn('flex items-center gap-1.5 h-9 px-3.5 rounded-full border text-sm font-semibold transition-all hover:-translate-y-0.5',
-                      showFilters ? 'bg-blue-600/20 border-blue-500/40 text-blue-300' : 'bg-white/5 border-white/10 text-slate-400 hover:text-white hover:bg-white/10')}
+                      showFilters ? 'bg-blue-600/20 border-blue-500/40 text-blue-700' : 'bg-sunken border-line text-ink-2 hover:text-ink hover:bg-sunken')}
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Filter</span>
                     {(filterRating > 0 || sortBy !== 'newest') && <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />}
                   </button>
                   {/* View mode switcher */}
-                  <div className="flex items-center gap-0.5 h-9 rounded-full border border-white/10 bg-white/5 px-1">
+                  <div className="flex items-center gap-0.5 h-9 rounded-full border border-line bg-sunken px-1">
                     {([
                       { mode: 'cards' as const,   icon: LayoutGrid, label: 'Cards'   },
                       { mode: 'list' as const,    icon: ListIcon,   label: 'List'    },
@@ -725,7 +695,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                     ]).map(({ mode, icon: VIcon, label }) => (
                       <button key={mode} onClick={() => changeView(mode)} title={label}
                         className={cn('w-7 h-7 rounded-full flex items-center justify-center transition-all',
-                          viewMode === mode ? 'bg-blue-600/30 text-blue-300' : 'text-slate-500 hover:text-white hover:bg-white/8'
+                          viewMode === mode ? 'bg-brand-wash text-brand-ink' : 'text-ink-3 hover:text-ink hover:bg-sunken'
                         )}>
                         <VIcon className="w-3.5 h-3.5" />
                       </button>
@@ -734,7 +704,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                   <button
                     onClick={() => { setSelectMode(s => !s); if (selectMode) clearSelect() }}
                     className={cn('flex items-center gap-1.5 h-9 px-3.5 rounded-full border text-sm font-semibold transition-all hover:-translate-y-0.5',
-                      selectMode ? 'bg-blue-600/20 border-blue-500/40 text-blue-300' : 'bg-white/5 border-white/10 text-slate-400 hover:text-white hover:bg-white/10')}
+                      selectMode ? 'bg-blue-600/20 border-blue-500/40 text-blue-700' : 'bg-sunken border-line text-ink-2 hover:text-ink hover:bg-sunken')}
                   >
                     <CheckSquare className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Select</span>
@@ -743,14 +713,14 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
 
                 {/* Filter panel */}
                 {showFilters && (
-                  <div className="flex flex-wrap items-center gap-3 px-4 py-3 rounded-2xl bg-white/4 border border-white/8">
+                  <div className="flex flex-wrap items-center gap-3 px-4 py-3 rounded-2xl bg-sunken border border-line">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-slate-500">Min. rating:</span>
+                      <span className="text-xs text-ink-3">Min. rating:</span>
                       <div className="flex gap-1">
                         {[0,1,2,3,4,5].map(n => (
                           <button key={n} onClick={() => setFilterRating(n)}
                             className={cn('h-7 px-2.5 rounded-full text-xs font-semibold border transition-all',
-                              filterRating === n ? 'bg-rose-500/20 text-rose-400 border-rose-500/30' : 'bg-white/5 text-slate-500 hover:text-white border-white/8 hover:bg-white/10'
+                              filterRating === n ? 'bg-rose-500/20 text-rose-700 border-rose-500/30' : 'bg-sunken text-ink-3 hover:text-ink border-line hover:bg-sunken'
                             )}>
                             {n === 0 ? 'All' : `${n}♥`}
                           </button>
@@ -758,9 +728,9 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-slate-500">Sort by:</span>
+                      <span className="text-xs text-ink-3">Sort by:</span>
                       <select value={sortBy} onChange={e => setSortBy(e.target.value as typeof sortBy)}
-                        className="h-7 bg-white/5 border border-white/10 text-xs font-semibold text-slate-300 rounded-full px-3 focus:outline-none hover:bg-white/10 transition-all cursor-pointer">
+                        className="h-7 bg-sunken border border-line text-xs font-semibold text-ink-2 rounded-full px-3 focus:outline-none hover:bg-sunken transition-all cursor-pointer">
                         <option value="newest">Newest</option>
                         <option value="oldest">Oldest</option>
                         <option value="rating">Rating</option>
@@ -769,7 +739,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                     </div>
                     {(filterRating > 0 || sortBy !== 'newest') && (
                       <button onClick={() => { setFilterRating(0); setSortBy('newest') }}
-                        className="text-xs text-slate-500 hover:text-red-400 transition-colors flex items-center gap-1">
+                        className="text-xs text-ink-3 hover:text-red-700 transition-colors flex items-center gap-1">
                         <X className="w-3 h-3" /> Reset
                       </button>
                     )}
@@ -779,26 +749,26 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 {/* Bulk action bar */}
                 {selectMode && (
                   <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-blue-600/10 border border-blue-500/20">
-                    <button onClick={selectAll} className="text-xs text-blue-400 hover:text-blue-300 transition-colors">
+                    <button onClick={selectAll} className="text-xs text-blue-700 hover:text-blue-700 transition-colors">
                       Select all ({newRecs.length + doneRecs.length + archivedRecs.length})
                     </button>
-                    <span className="text-slate-700">·</span>
-                    <span className="text-xs text-slate-400">{selectedIds.size} selected</span>
+                    <span className="text-ink-3">·</span>
+                    <span className="text-xs text-ink-2">{selectedIds.size} selected</span>
                     {selectedIds.size > 0 && (
                       <>
                         <span className="flex-1" />
-                        <button onClick={bulkArchive} className="flex items-center gap-1 h-7 px-3 rounded-full bg-green-500/10 hover:bg-green-500/20 border border-green-500/25 text-green-400 text-xs font-semibold transition-all hover:-translate-y-0.5">
+                        <button onClick={bulkArchive} className="flex items-center gap-1 h-7 px-3 rounded-full bg-green-500/10 hover:bg-green-500/20 border border-green-500/25 text-green-700 text-xs font-semibold transition-all hover:-translate-y-0.5">
                           <Check className="w-3 h-3" /> Archive
                         </button>
-                        <button onClick={bulkRestore} className="flex items-center gap-1 h-7 px-3 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 text-xs font-semibold transition-all hover:-translate-y-0.5">
+                        <button onClick={bulkRestore} className="flex items-center gap-1 h-7 px-3 rounded-full bg-sunken hover:bg-sunken border border-line text-ink-2 text-xs font-semibold transition-all hover:-translate-y-0.5">
                           <ArchiveRestore className="w-3 h-3" /> Restore
                         </button>
-                        <button onClick={bulkDelete} className="flex items-center gap-1 h-7 px-3 rounded-full bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-400 text-xs font-semibold transition-all hover:-translate-y-0.5">
+                        <button onClick={bulkDelete} className="flex items-center gap-1 h-7 px-3 rounded-full bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-700 text-xs font-semibold transition-all hover:-translate-y-0.5">
                           <Trash2 className="w-3 h-3" /> Delete
                         </button>
                       </>
                     )}
-                    <button onClick={clearSelect} className="p-1 text-slate-500 hover:text-white transition-colors ml-1">
+                    <button onClick={clearSelect} className="p-1 text-ink-3 hover:text-ink transition-colors ml-1">
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -809,19 +779,19 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
             {/* Recs or empty */}
             {allRecs.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-20 gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-white/4 border border-white/8 flex items-center justify-center">
-                  <Inbox className="w-7 h-7 text-slate-600" />
+                <div className="w-16 h-16 rounded-2xl bg-sunken border border-line flex items-center justify-center">
+                  <Inbox className="w-7 h-7 text-ink-3" />
                 </div>
                 <div className="text-center">
-                  <p className="text-slate-400 font-medium">No recommendations yet</p>
-                  <p className="text-slate-600 text-sm mt-1">Share your link and wait for the first one!</p>
+                  <p className="text-ink-2 font-medium">No recommendations yet</p>
+                  <p className="text-ink-3 text-sm mt-1">Share your link and wait for the first one!</p>
                 </div>
                 {shareUrl && <CopyBtn url={shareUrl} />}
               </div>
             ) : (newRecs.length === 0 && doneRecs.length === 0 && archivedRecs.length === 0 && (searchQ || filterRating > 0)) ? (
               <div className="text-center py-12">
-                <p className="text-slate-500">No results for the current filter.</p>
-                <button onClick={() => { setSearchQ(''); setFilterRating(0) }} className="text-xs text-blue-400 hover:text-blue-300 mt-2 transition-colors">Clear filters</button>
+                <p className="text-ink-3">No results for the current filter.</p>
+                <button onClick={() => { setSearchQ(''); setFilterRating(0) }} className="text-xs text-blue-700 hover:text-blue-700 mt-2 transition-colors">Clear filters</button>
               </div>
             ) : (
               <div className="flex flex-col gap-6">
@@ -829,8 +799,8 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                   <div>
                     <div className="flex items-center gap-2.5 mb-3.5">
                       <span className="w-1.5 h-5 rounded-full bg-brand" />
-                      <h3 className="text-base font-black text-white tracking-tight">New</h3>
-                      <span className="px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-[11px] font-black">
+                      <h3 className="text-base font-black text-ink tracking-tight">New</h3>
+                      <span className="px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-700 text-[11px] font-black">
                         {groupRecs(newRecs).length}
                       </span>
                     </div>
@@ -862,10 +832,10 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 {newRecs.length === 0 && (doneRecs.length > 0 || archivedRecs.length > 0) && (
                   <div className="flex flex-col items-center py-10 gap-2.5">
                     <span className="w-14 h-14 rounded-2xl bg-green-500/10 border border-green-500/25 flex items-center justify-center">
-                      <Check className="w-7 h-7 text-green-400" />
+                      <Check className="w-7 h-7 text-green-700" />
                     </span>
-                    <p className="text-white font-bold">All caught up!</p>
-                    <p className="text-slate-500 text-sm">Nothing new waiting for you.</p>
+                    <p className="text-ink font-bold">All caught up!</p>
+                    <p className="text-ink-3 text-sm">Nothing new waiting for you.</p>
                   </div>
                 )}
 
@@ -874,11 +844,11 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                   <div>
                     <div className="flex items-center gap-2.5 mb-3.5">
                       <span className="w-1.5 h-5 rounded-full bg-green-500" />
-                      <h3 className="flex items-center gap-1.5 text-base font-black text-white tracking-tight">
-                        <Check className="w-4 h-4 text-green-400" />
+                      <h3 className="flex items-center gap-1.5 text-base font-black text-ink tracking-tight">
+                        <Check className="w-4 h-4 text-green-700" />
                         {CATEGORY_DONE[selectedList.category].done}
                       </h3>
-                      <span className="px-2 py-0.5 rounded-full bg-green-500/15 border border-green-500/30 text-green-300 text-[11px] font-black">
+                      <span className="px-2 py-0.5 rounded-full bg-green-500/15 border border-green-500/30 text-green-700 text-[11px] font-black">
                         {groupRecs(doneRecs).length}
                       </span>
                     </div>
@@ -912,14 +882,14 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                     <button onClick={() => setArchiveOpen(o => !o)}
                       className="flex items-center gap-2.5 mb-3.5 group/arch transition-colors">
                       <span className="w-1.5 h-5 rounded-full bg-slate-700" />
-                      <h3 className="flex items-center gap-1.5 text-base font-black text-slate-400 group-hover/arch:text-white tracking-tight transition-colors">
+                      <h3 className="flex items-center gap-1.5 text-base font-black text-ink-2 group-hover/arch:text-ink tracking-tight transition-colors">
                         <ArchiveRestore className="w-4 h-4" />
                         Archive
                       </h3>
-                      <span className="px-2 py-0.5 rounded-full bg-white/8 border border-white/10 text-slate-400 text-[11px] font-black">
+                      <span className="px-2 py-0.5 rounded-full bg-sunken border border-line text-ink-2 text-[11px] font-black">
                         {groupRecs(archivedRecs).length}
                       </span>
-                      <ChevronDown className={cn('w-4 h-4 text-slate-500 transition-transform', archiveOpen && 'rotate-180')} />
+                      <ChevronDown className={cn('w-4 h-4 text-ink-3 transition-transform', archiveOpen && 'rotate-180')} />
                     </button>
                     {archiveOpen && (
                       <div className={cn('opacity-70',
@@ -955,13 +925,13 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
 
         {/* No lists yet — hidden while the library panel is open */}
         {localLists.length === 0 && selectedId !== 'library' && (
-          <div className="frost-strong rounded-3xl shadow-2xl shadow-black/40 flex flex-col items-center justify-center py-24 gap-4">
-            <div className="w-20 h-20 rounded-3xl bg-white/4 border border-white/8 flex items-center justify-center">
-              <Inbox className="w-9 h-9 text-slate-600" />
+          <div className="frost-strong rounded-3xl shadow-card  flex flex-col items-center justify-center py-24 gap-4">
+            <div className="w-20 h-20 rounded-3xl bg-sunken border border-line flex items-center justify-center">
+              <Inbox className="w-9 h-9 text-ink-3" />
             </div>
             <div className="text-center">
-              <p className="text-white font-semibold text-lg">Create your first list</p>
-              <p className="text-slate-500 text-sm mt-1 max-w-xs">Pick a category, share the link, and start collecting recommendations.</p>
+              <p className="text-ink font-semibold text-lg">Create your first list</p>
+              <p className="text-ink-3 text-sm mt-1 max-w-xs">Pick a category, share the link, and start collecting recommendations.</p>
             </div>
             <button
               onClick={() => setShowCreate(true)}
@@ -1011,7 +981,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
           { target: 'tabs', title: 'Your shelves', desc: 'Switch between your lists here, and open your Library, the things you’ve already watched, read or played.' },
           { target: 'share', title: 'Share & control', desc: 'Copy the list link for friends (they don’t need an account), share it as an Instagram story, or make the recs public on your profile.' },
           { target: 'badges', title: 'Earn badges', desc: 'Over 100 badges for collecting, rating and finishing recommendations. This counter keeps score.' },
-          { target: 'account', title: 'Your account', desc: 'Settings and sign-out sit here. Your public profile link is the one just above, next to your name.' },
+          { target: 'account', title: 'Your account', desc: 'Your public profile, settings and sign-out live under your avatar, top right.' },
           { title: 'That’s it, you’re ready', desc: 'Create a list, share the link, and watch the recommendations roll in.' },
         ]
         return (

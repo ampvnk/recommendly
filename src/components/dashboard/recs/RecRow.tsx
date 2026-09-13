@@ -34,8 +34,8 @@ export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, 
   return (
     <div
       className={cn(
-        'relative flex items-center gap-3 px-3 py-3 rounded-xl backdrop-blur-xl border-2 transition-all group overflow-hidden hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/30',
-        selected ? 'border-blue-500/60 bg-blue-500/8' : 'border-white/10 bg-white/[0.04] hover:border-white/20 hover:bg-white/[0.07]',
+        'relative flex items-center gap-3 px-3 py-3 rounded-xl  border-2 transition-all group overflow-hidden hover:-translate-y-0.5 hover:shadow-card hover:',
+        selected ? 'border-blue-500/60 bg-blue-500/8' : 'border-line bg-sunken hover:border-line-firm hover:bg-sunken',
         selectMode && 'cursor-pointer',
         isArchived && 'opacity-70'
       )}
@@ -44,23 +44,23 @@ export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, 
       {selectMode && (
         <button onClick={e => { e.stopPropagation(); onSelect(rec.id) }}
           className={cn('w-5 h-5 rounded-md flex items-center justify-center border-2 flex-shrink-0 transition-all',
-            selected ? 'bg-blue-600 border-blue-500' : 'bg-black/60 border-white/30 hover:border-white/60'
+            selected ? 'bg-blue-600 border-blue-500' : 'bg-sunken border-line-firm hover:border-line'
           )}>
-          {selected && <Check className="w-3 h-3 text-white" />}
+          {selected && <Check className="w-3 h-3 text-ink" />}
         </button>
       )}
 
       {/* Thumb */}
       {listCategory === 'places' ? (
         <div className="w-11 h-11 rounded-xl border-2 flex-shrink-0 flex items-center justify-center"
-          style={{ background: `${accent}1a`, borderColor: `${accent}40` }}>
+          style={{ background: `color-mix(in srgb, ${accent} 10%, transparent)`, borderColor: `color-mix(in srgb, ${accent} 25%, transparent)` }}>
           <Icon className="w-5 h-5" style={{ color: accent }} />
         </div>
       ) : (
-        <div className="w-11 h-16 rounded-lg bg-black/50 border border-white/10 flex-shrink-0 overflow-hidden shadow-md">
+        <div className="w-11 h-16 rounded-lg bg-sunken border border-line flex-shrink-0 overflow-hidden shadow-md">
           {meta?.poster_url
             ? <Image src={meta.poster_url} alt={rec.item_title} width={44} height={64} className="w-full h-full object-cover" />
-            : <div className="w-full h-full flex items-center justify-center" style={{ background: `${accent}18` }}>
+            : <div className="w-full h-full flex items-center justify-center" style={{ background: `color-mix(in srgb, ${accent} 9%, transparent)` }}>
                 <Icon className="w-[18px] h-[18px]" style={{ color: accent }} />
               </div>
           }
@@ -69,46 +69,46 @@ export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, 
 
       {/* Title + who sent it + why */}
       <div className="flex-1 min-w-0">
-        <p className="text-[15px] font-black text-white truncate leading-tight">
+        <p className="text-[15px] font-black text-ink truncate leading-tight">
           {rec.item_title}
           {groupCount > 1 && (
-            <span className="ml-2 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 align-middle">
+            <span className="ml-2 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-700 align-middle">
               {groupCount}×
             </span>
           )}
         </p>
 
-        <div className="flex items-center gap-1.5 mt-1 text-[11px] text-slate-500 min-w-0">
+        <div className="flex items-center gap-1.5 mt-1 text-[11px] text-ink-3 min-w-0">
           {(meta?.author || meta?.artist || (listCategory === 'places' ? meta?.description : meta?.year)) && (
             <>
               <span className="truncate max-w-[40%]">{meta?.author || meta?.artist || (listCategory === 'places' ? meta?.description : meta?.year)}</span>
-              <span className="text-slate-700 flex-shrink-0">·</span>
+              <span className="text-ink-3 flex-shrink-0">·</span>
             </>
           )}
           {from ? (
             <a href={`/u/${from.username}`} target="_blank" rel="noopener noreferrer"
               onClick={e => e.stopPropagation()}
               title={`@${from.username} · verified account`}
-              className="flex items-center gap-1.5 min-w-0 text-blue-400 hover:text-blue-300 font-bold transition-colors">
-              <span className="w-[18px] h-[18px] rounded-full overflow-hidden flex-shrink-0 border border-white/20">
+              className="flex items-center gap-1.5 min-w-0 text-blue-700 hover:text-blue-700 font-bold transition-colors">
+              <span className="w-[18px] h-[18px] rounded-full overflow-hidden flex-shrink-0 border border-line-firm">
                 <Avatar src={from.avatar_url} seed={from.username} size={18} className="w-full h-full object-cover" />
               </span>
               <span className="truncate">{from.display_name || from.username}</span>
             </a>
           ) : rec.recommender_name ? (
-            <span className="flex items-center gap-1.5 min-w-0 text-slate-400 font-semibold">
-              <span className="w-[18px] h-[18px] rounded-full overflow-hidden flex-shrink-0 border border-white/15 opacity-80">
+            <span className="flex items-center gap-1.5 min-w-0 text-ink-2 font-semibold">
+              <span className="w-[18px] h-[18px] rounded-full overflow-hidden flex-shrink-0 border border-line opacity-80">
                 <Avatar seed={rec.recommender_name} size={18} className="w-full h-full object-cover" />
               </span>
               <span className="truncate">{rec.recommender_name}</span>
             </span>
           ) : (
-            <span className="text-slate-600">Anonymous</span>
+            <span className="text-ink-3">Anonymous</span>
           )}
         </div>
 
         {rec.recommender_note && (
-          <p className="hidden md:block text-xs text-slate-400 italic truncate mt-1">
+          <p className="hidden md:block text-xs text-ink-2 italic truncate mt-1">
             &ldquo;{rec.recommender_note}&rdquo;
           </p>
         )}
@@ -126,8 +126,8 @@ export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, 
           title={isDone ? 'Undo, move back to inbox' : `${doneCfg.verb}, saves it to your library`}
           className={cn('group/done flex items-center gap-1.5 h-8 px-3 rounded-lg border text-xs font-bold transition-all hover:-translate-y-0.5',
             isDone
-              ? 'bg-green-500/25 border-green-500/50 text-green-300'
-              : 'bg-white/5 border-white/12 text-slate-300 hover:bg-white/10 hover:border-white/25 hover:text-white')}
+              ? 'bg-green-500/25 border-green-500/50 text-green-700'
+              : 'bg-sunken border-line text-ink-2 hover:bg-sunken hover:border-line-firm hover:text-ink')}
         >
           <DoneMark done={isDone} className="w-3.5 h-3.5" />
           <span className="hidden lg:inline">{isDone ? doneCfg.done : doneCfg.verb}</span>
@@ -135,12 +135,12 @@ export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, 
         <button
           onClick={() => onUpdate(rec.id, { status: isArchived ? 'new' : 'archived' })}
           title={isArchived ? 'Move back to inbox' : 'Archive'}
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-white hover:bg-white/10 border border-transparent hover:border-white/15 transition-all"
+          className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:text-ink hover:bg-sunken border border-transparent hover:border-line transition-all"
         >{isArchived ? <RotateCcw className="w-4 h-4" /> : <Archive className="w-4 h-4" />}</button>
         <button
           onClick={() => onDelete(rec.id)}
           title="Delete"
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/25 transition-all"
+          className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:text-red-700 hover:bg-red-500/10 border border-transparent hover:border-red-500/25 transition-all"
         ><Trash2 className="w-4 h-4" /></button>
       </div>
     </div>

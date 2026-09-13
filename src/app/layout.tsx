@@ -66,7 +66,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={`min-h-full ${outfit.className}`}>
         {/* Progressive enhancement flag: scroll-reveal CSS only hides content
             when JS actually runs — if a bundle ever fails, everything stays visible. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        {/* Theme must land before first paint or the page flashes the wrong
+            one on every load, so this runs inline rather than in React. */}
+        <script dangerouslySetInnerHTML={{ __html: `document.documentElement.classList.add('js');try{var t=localStorage.getItem('rcmndly-theme')||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}` }} />
         {children}
         <FeedbackWidget />
         <Toaster />

@@ -1,16 +1,10 @@
 import Link from 'next/link'
-import {
-  ArrowRight, Link2, Send, BellRing, Heart, Trophy, BookMarked, Sparkles,
-} from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { CATEGORY_META } from '@/lib/categories'
 import UsernameChecker from '@/components/landing/UsernameChecker'
 import SiteNav from '@/components/SiteNav'
 import ScrollReveal from '@/components/landing/ScrollReveal'
-import LiveDemo from '@/components/landing/LiveDemo'
-import RotatingWord from '@/components/landing/RotatingWord'
 import Faq from '@/components/landing/Faq'
-import MouseGlow from '@/components/landing/MouseGlow'
-import StoryShowcase from '@/components/landing/StoryShowcase'
 import type { Category } from '@/types'
 import type { Metadata } from 'next'
 import JsonLd from '@/components/JsonLd'
@@ -71,253 +65,149 @@ const JSONLD = [
   },
 ]
 
-const CATS: Category[] = ['movies', 'series', 'books', 'music', 'games', 'podcasts', 'places']
-
-const CATEGORY_TAGLINES: Record<Category, string> = {
-  movies:   'Friday night, sorted.',
-  series:   'Your next binge, queued.',
-  books:    'A shelf that grows itself.',
-  music:    'Songs before they’re everywhere.',
-  games:    'Co-op nights, planned.',
-  podcasts: 'Commutes, upgraded.',
-  places:   'Weekends, mapped.',
-}
-
-// ── Shared UI kit (unchanged look) ──
+// ── Shared UI kit ──
 function Section({ id, children, className = '' }: { id?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section id={id} className={`max-w-5xl mx-auto px-4 py-14 sm:py-20 scroll-mt-24 ${className}`}>
+    <section id={id} className={`max-w-4xl mx-auto px-4 scroll-mt-24 ${className}`}>
       {children}
     </section>
   )
 }
 
-function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: React.ReactNode; sub?: string }) {
-  return (
-    <ScrollReveal className="reveal-wow text-center mb-10">
-      {/* Marker-pen highlight rather than a bordered pill: the swash sits behind
-          the lower half of the letters, the way a highlighter actually lands. */}
-      <p className="inline-block mb-4 px-1.5 text-xs font-black uppercase tracking-[0.2em] text-blue-100"
-        style={{ background: 'linear-gradient(to top, rgba(59,130,246,0.55) 0%, rgba(59,130,246,0.55) 52%, transparent 52%)' }}>
-        {eyebrow}
-      </p>
-      <h2 className="font-black text-white tracking-tight leading-[1.1] text-balance" style={{ fontSize: 'clamp(2rem, 4.8vw, 3rem)' }}>
-        {title}
-      </h2>
-      {sub && <p className="text-slate-300 max-w-xl mx-auto mt-4 text-base sm:text-lg leading-relaxed text-pretty">{sub}</p>}
-    </ScrollReveal>
-  )
-}
-
-function Cell({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return (
-    <div className={`h-full p-5 sm:p-6 rounded-2xl border-2 border-white/10 bg-white/[0.05] backdrop-blur-xl shadow-lg shadow-black/20 transition-all hover:border-white/20 hover:bg-white/[0.07] ${className}`}>
-      {children}
-    </div>
-  )
-}
-
 export default function LandingPage() {
   return (
-    <div className="relative min-h-screen text-slate-100 overflow-x-hidden">
+    <div className="relative min-h-screen text-ink overflow-x-hidden">
       <JsonLd data={JSONLD} />
-
-      {/* ── Background blobs — static, blue/violet only ── */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-[15%] -left-[10%] w-[60%] h-[60%] rounded-full blur-[160px]"
-          style={{ background: 'rgba(37,99,235,0.22)' }} />
-        <div className="absolute top-[10%] right-[-10%] w-[45%] h-[45%] rounded-full blur-[150px]"
-          style={{ background: 'rgba(124,58,237,0.15)' }} />
-        <div className="absolute bottom-[-15%] left-[20%] w-[55%] h-[55%] rounded-full blur-[180px]"
-          style={{ background: 'rgba(29,78,216,0.18)' }} />
-      </div>
-
-      <MouseGlow />
       <SiteNav sections />
 
       <main className="relative z-10">
 
-        {/* ══════════ HERO — the best algorithm is your friends ══════════ */}
-        <Section id="claim" className="pt-12 lg:pt-16 pb-8 text-center">
-          <h1 className="animate-fade-in-up font-black tracking-tighter leading-[1.02] mb-6 max-w-3xl mx-auto text-white text-balance"
-            style={{ fontSize: 'clamp(3rem, 8.5vw, 5.5rem)' }}>
-            &ldquo;You have to<br />
-            <RotatingWord words={['watch this.', 'read this.', 'play this.', 'hear this.', 'go there.']} />&rdquo;
+        {/* ══ 1 · The claim, and the ask. Nothing else above the fold. ══ */}
+        <Section id="claim" className="pt-14 pb-16 sm:pt-20 sm:pb-20 text-center">
+          <h1 className="animate-fade-in-up font-black tracking-tighter leading-[1.06] mx-auto max-w-3xl text-balance text-ink"
+            style={{ fontSize: 'clamp(2.4rem, 6.5vw, 4rem)' }}>
+            Your friends&rsquo; best recommendations are buried in your chats.
           </h1>
-
-          <p className="animate-fade-in-up text-slate-300 text-lg sm:text-xl max-w-xl mx-auto leading-relaxed mb-9 text-pretty"
-            style={{ animationDelay: '0.2s' }}>
-            Recommendly turns those moments into your personal inbox for movies, books, games,
-            music and places, collected behind <span className="text-white font-semibold">one link that&rsquo;s yours</span>.
+          <p className="animate-fade-in-up text-ink-2 text-lg sm:text-xl max-w-lg mx-auto leading-relaxed mt-6 text-pretty"
+            style={{ animationDelay: '0.15s' }}>
+            Recommendly gives you one link that collects them instead.
           </p>
 
-          <div className="animate-fade-in-up max-w-md mx-auto" style={{ animationDelay: '0.3s' }}>
+          <div className="animate-fade-in-up max-w-md mx-auto mt-9" style={{ animationDelay: '0.25s' }}>
             <UsernameChecker />
-            <Link href="/auth/register"
-              className="inline-flex items-center gap-1.5 mt-3 text-sm font-semibold text-blue-400 hover:text-blue-300 transition-colors">
-              Or create your account directly <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <p className="text-xs text-ink-3 mt-3">Free. Your friends never need an account.</p>
           </div>
         </Section>
 
-        {/* ══════════ LIVE DEMO — see it happen ══════════ */}
-        <Section id="demo" className="pt-4">
-          <SectionHead
-            eyebrow="See it happen"
-            title={<>Your friend taps your link. <span className="text-brand">You collect the gold.</span></>}
-            sub="No app, no sign-up for them. Search, note, send. Watch it land:"
-          />
-          <ScrollReveal className="reveal-wow">
-            <LiveDemo />
-          </ScrollReveal>
-        </Section>
+        {/* ══ 2 · One picture instead of a paragraph. ══ */}
+        <div className="border-y border-line bg-sunken">
+          <Section id="demo" className="py-14 sm:py-20">
+            <ScrollReveal className="reveal-wow">
+              <div className="grid sm:grid-cols-[1fr_auto_1fr] gap-6 sm:gap-8 items-center">
+                {/* Before */}
+                <div>
+                  <p className="text-[11px] font-black uppercase tracking-[0.2em] text-ink-3 mb-3">Today</p>
+                  <div className="flex flex-col gap-2">
+                    {['watch severance!!', 'that book i told u about', 'the place from yesterday 🍕', 'ok but seriously watch it'].map((t, i) => (
+                      <span key={t}
+                        className="text-[13px] px-3.5 py-2 rounded-2xl self-start bg-surface border border-line text-ink-3"
+                        style={{ marginLeft: i % 2 ? 26 : 0, opacity: 1 - i * 0.19 }}>
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
 
-        {/* ══════════ HOW IT WORKS — from “you have to” to “seen it” ══════════ */}
-        <Section id="how-it-works">
-          <SectionHead
-            eyebrow="How it works"
-            title={<>From &ldquo;you have to see this&rdquo;<br className="hidden sm:block" /> <span className="text-brand">to actually seeing it.</span></>}
-          />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <ArrowRight className="w-6 h-6 mx-auto text-ink-3 rotate-90 sm:rotate-0" />
+
+                {/* After */}
+                <div>
+                  <p className="text-[11px] font-black uppercase tracking-[0.2em] text-brand-ink mb-3">With one link</p>
+                  <div className="rounded-2xl overflow-hidden bg-surface border border-line shadow-card">
+                    {(['series', 'books', 'movies'] as Category[]).map((cat, i) => {
+                      const m = CATEGORY_META[cat]
+                      const [title, from] = [['Severance', 'Anna'], ['Atomic Habits', 'Lucy'], ['Dune: Part Two', 'Mark']][i]
+                      return (
+                        <div key={cat} className={`flex items-center gap-3 px-4 py-3 ${i ? 'border-t border-line' : ''}`}>
+                          <span className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+                            style={{ background: `color-mix(in srgb, ${m.accent} 10%, transparent)` }}>
+                            <m.Icon className="w-4 h-4" style={{ color: m.accent }} />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-black text-ink truncate">{title}</span>
+                            <span className="block text-xs text-ink-3">from {from}</span>
+                          </span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+            </ScrollReveal>
+          </Section>
+        </div>
+
+        {/* ══ 3 · Three beats on one line, not three cards. ══ */}
+        <Section id="how-it-works" className="py-14 sm:py-20">
+          <div className="grid sm:grid-cols-3 gap-8 sm:gap-10">
             {[
-              { Icon: Link2,    title: 'Claim your link',   desc: 'Pick a username, make lists for what you collect: movie tips, café tips, anything.', accent: '#60a5fa' },
-              { Icon: Send,     title: 'Drop it anywhere',  desc: 'Group chat, Instagram bio, a reply to “any suggestions?”. Friends open it and send recs in seconds.', accent: '#818cf8' },
-              { Icon: BellRing, title: 'Never lose a tip',  desc: 'Every rec arrives with a poster, a personal note and where to stream it. Rate it when you’re done.', accent: '#a78bfa' },
-            ].map((st, i) => (
-              <ScrollReveal key={st.title} className="reveal-wow" delay={i * 130}>
-                <Cell>
-                  <span className="w-12 h-12 rounded-2xl flex items-center justify-center text-white mb-4 shadow-lg"
-                    style={{ background: `linear-gradient(135deg, ${st.accent}, ${st.accent}88)`, boxShadow: `0 8px 24px ${st.accent}33` }}>
-                    <st.Icon className="w-5 h-5" />
-                  </span>
-                  <h3 className="text-lg font-black text-white mb-1.5">{st.title}</h3>
-                  <p className="text-slate-300 text-[15px] leading-relaxed">{st.desc}</p>
-                </Cell>
+              ['Claim your link', 'Pick a username. That is the whole setup.'],
+              ['Drop it anywhere', 'Bio, group chat, a reply to “any tips?”'],
+              ['Watch them land', 'With a poster and a note about why.'],
+            ].map(([t, d], i) => (
+              <ScrollReveal key={t} className="reveal-wow" delay={i * 110}>
+                <span className="text-xs font-black text-brand-ink">{String(i + 1).padStart(2, '0')}</span>
+                <h2 className="text-lg font-black text-ink mt-1.5">{t}</h2>
+                <p className="text-[15px] text-ink-2 mt-1 leading-relaxed">{d}</p>
               </ScrollReveal>
             ))}
           </div>
         </Section>
 
-        {/* ══════════ SEVEN SHELVES — one per taste ══════════ */}
-        <Section>
-          <SectionHead
-            eyebrow="Seven shelves"
-            title={<>Whatever they recommend, <span className="text-brand">there&rsquo;s a shelf for it.</span></>}
-          />
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {CATS.map((key, i) => {
-              const m = CATEGORY_META[key]
-              return (
-                <ScrollReveal key={key} className="reveal-wow" delay={i * 80}>
-                  <Cell className="text-center group hover:-translate-y-1 transition-transform">
-                    <span className="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center border-2 mb-3.5 transition-transform group-hover:scale-110"
-                      style={{ background: `${m.accent}1f`, borderColor: `${m.accent}4d` }}>
-                      <m.Icon className="w-6 h-6" style={{ color: m.accent }} />
-                    </span>
-                    <h3 className="text-base font-black text-white mb-1">{m.label}</h3>
-                    <p className="text-[13px] text-slate-400 leading-snug">{CATEGORY_TAGLINES[key]}</p>
-                  </Cell>
-                </ScrollReveal>
-              )
-            })}
-          </div>
-        </Section>
-
-        {/* ══════════ AFTER THE REC — library, hearts, badges ══════════ */}
-        <Section>
-          <SectionHead
-            eyebrow="After you watch it"
-            title={<>Seen it? <span className="text-brand">Make it count.</span></>}
-            sub="Recommendly isn’t just an inbox. It remembers what you loved."
-          />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <ScrollReveal className="reveal-wow">
-              <Cell>
-                <div className="flex items-center gap-2.5 mb-2">
-                  <Heart className="w-5 h-5" style={{ color: '#fb7185', fill: '#fb7185' }} />
-                  <h3 className="text-lg font-black text-white">Rate with hearts</h3>
-                </div>
-                <p className="text-[15px] text-slate-300 leading-relaxed mb-4">Five hearts for the ones that deserve it. Your friends see what landed.</p>
-                <div className="flex gap-1">
-                  {[1, 2, 3, 4, 5].map(h => <Heart key={h} className="w-5 h-5" style={{ color: '#fb7185', fill: '#fb7185' }} />)}
-                </div>
-              </Cell>
+        {/* ══ 4 · Ask again, then stop. ══ */}
+        <div className="border-t border-line bg-sunken">
+          <Section className="py-16 sm:py-20 text-center">
+            <ScrollReveal className="reveal-zoom">
+              <h2 className="font-black text-ink tracking-tight leading-[1.1] text-balance"
+                style={{ fontSize: 'clamp(1.8rem, 4.2vw, 2.6rem)' }}>
+                Take your name before someone else does.
+              </h2>
+              <div className="max-w-md mx-auto mt-7">
+                <UsernameChecker />
+              </div>
+              <Link href="/auth/register"
+                className="inline-flex items-center gap-1.5 mt-4 text-sm font-semibold text-brand-ink hover:underline">
+                Or create your account directly <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </ScrollReveal>
-            <ScrollReveal className="reveal-wow" delay={120}>
-              <Cell>
-                <div className="flex items-center gap-2.5 mb-2">
-                  <BookMarked className="w-5 h-5 text-green-400" />
-                  <h3 className="text-lg font-black text-white">Build your library</h3>
-                </div>
-                <p className="text-[15px] text-slate-300 leading-relaxed mb-4">Everything you’ve watched, read, played and visited, in one place and forever findable.</p>
-                <p className="text-[13px] font-semibold text-slate-400 italic">“What was that show from last summer?” Solved.</p>
-              </Cell>
-            </ScrollReveal>
-            <ScrollReveal className="reveal-wow" delay={240}>
-              <Cell>
-                <div className="flex items-center gap-2.5 mb-2">
-                  <Trophy className="w-5 h-5 text-amber-400" />
-                  <h3 className="text-lg font-black text-white">Earn badges</h3>
-                </div>
-                <p className="text-[15px] text-slate-300 leading-relaxed mb-4">Over 100 to unlock: for collecting, finishing, rating and the odd 2 a.m. recommendation.</p>
-                <div className="flex items-center gap-2">
-                  <Trophy className="w-4 h-4 text-amber-400" />
-                  <span className="text-xs font-bold text-slate-400">37/108 earned</span>
-                </div>
-              </Cell>
-            </ScrollReveal>
-          </div>
-        </Section>
+          </Section>
+        </div>
 
-        {/* ══════════ SHARE YOUR TASTE — Instagram story ══════════ */}
-        <Section className="overflow-x-clip">
-          <StoryShowcase />
-        </Section>
-
-        {/* ══════════ FAQ ══════════ */}
-        <Section id="faq">
-          <SectionHead eyebrow="FAQ" title="Quick questions." />
-          <ScrollReveal className="reveal-wow max-w-2xl mx-auto" delay={100}>
+        {/* FAQ stays, below the close: the argument is finished by then, and
+            removing it would give up the FAQPage rich result in search. */}
+        <Section id="faq" className="py-14 sm:py-16">
+          <h2 className="text-center text-lg font-black text-ink mb-6">Quick questions</h2>
+          <ScrollReveal className="reveal-wow max-w-2xl mx-auto">
             <Faq />
           </ScrollReveal>
         </Section>
 
-        {/* ══════════ FINAL CTA ══════════ */}
-        <Section className="text-center pb-16">
-          <ScrollReveal className="reveal-zoom relative rounded-3xl border-2 border-white/10 bg-white/[0.04] backdrop-blur-xl px-6 py-12 sm:px-10 sm:py-14 overflow-hidden shadow-2xl shadow-black/30">
-            <span aria-hidden className="absolute inset-x-0 top-0 h-40 pointer-events-none"
-              style={{ background: 'linear-gradient(180deg, rgba(59,130,246,0.16), transparent)' }} />
-            <Sparkles className="relative w-8 h-8 text-blue-400 mx-auto mb-5" />
-            <h2 className="relative font-black text-white tracking-tight leading-[1.1] mb-4 text-balance" style={{ fontSize: 'clamp(2rem, 4.8vw, 3rem)' }}>
-              Your friends already know<br />
-              <span className="text-brand">your next favorite thing.</span>
-            </h2>
-            <p className="relative text-slate-300 mb-8 max-w-lg mx-auto text-base sm:text-lg leading-relaxed">
-              Give them one link to send it to. The rest collects itself.
-            </p>
-            <Link href="/auth/register"
-              className="relative inline-flex items-center gap-2 px-9 py-4 rounded-2xl text-white text-lg font-bold bg-brand transition-all hover:-translate-y-0.5 shadow-[0_14px_40px_rgba(59,130,246,0.4)] hover:shadow-[0_18px_50px_rgba(59,130,246,0.55)]">
-              Create your account <ArrowRight className="w-4 h-4" />
-            </Link>
-          </ScrollReveal>
-        </Section>
-
         {/* ── Footer ── */}
-        <footer className="border-t border-white/10 px-4 py-9">
-          <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+        <footer className="border-t border-line px-4 py-9">
+          <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <span className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-sm font-black bg-brand">R</span>
-              <span className="text-base font-bold text-white">Recommendly</span>
+              <span className="text-base font-bold text-ink">Recommendly</span>
             </div>
-            <p className="text-xs text-slate-500 text-center">
+            <p className="text-xs text-ink-3 text-center">
               © 2026 Recommendly · This product uses the TMDB API but is not endorsed or certified by TMDB.
             </p>
             <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
-              <a href="mailto:hello@rcmndly.com" className="text-[13px] font-medium text-slate-400 hover:text-white transition-colors">Contact</a>
-              <Link href="/privacy"       className="text-[13px] font-medium text-slate-400 hover:text-white transition-colors">Privacy</Link>
-              <Link href="/terms"         className="text-[13px] font-medium text-slate-400 hover:text-white transition-colors">Terms</Link>
-              <Link href="/auth/login"    className="text-[13px] font-medium text-slate-400 hover:text-white transition-colors">Sign in</Link>
-              <Link href="/auth/register" className="text-[13px] font-medium text-slate-400 hover:text-white transition-colors">Register</Link>
+              <a href="mailto:hello@rcmndly.com" className="text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">Contact</a>
+              <Link href="/privacy"       className="text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">Privacy</Link>
+              <Link href="/terms"         className="text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">Terms</Link>
+              <Link href="/auth/login"    className="text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">Sign in</Link>
+              <Link href="/auth/register" className="text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">Register</Link>
             </div>
           </div>
         </footer>

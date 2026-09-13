@@ -80,7 +80,7 @@ export default function ComingSoonScene() {
             }}>
             <div className="animate-float w-11 h-11 rounded-2xl border flex items-center justify-center backdrop-blur-sm shadow-lg shadow-black/30"
               style={{
-                background: `${m.accent}14`, borderColor: `${m.accent}38`,
+                background: `color-mix(in srgb, ${m.accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${m.accent} 22%, transparent)`,
                 animationDuration: `${o.dur}s`, animationDelay: `${o.delay}s`,
               }}>
               <m.Icon className="w-5 h-5" style={{ color: m.accent, opacity: 0.9 }} />
@@ -106,7 +106,7 @@ export default function ComingSoonScene() {
           </span>
         </div>
 
-        <p className="text-sm font-bold tracking-[0.3em] uppercase text-slate-400 mb-4">Recommendly</p>
+        <p className="text-sm font-bold tracking-[0.3em] uppercase text-ink-2 mb-4">Recommendly</p>
 
         <h1 className="font-black tracking-tighter mb-3"
           style={{
@@ -123,7 +123,7 @@ export default function ComingSoonScene() {
           Coming soon
         </h1>
 
-        <p className="text-2xl font-black text-white/20 tracking-[0.5em]">2026</p>
+        <p className="text-2xl font-black text-ink/20 tracking-[0.5em]">2026</p>
       </main>
     </div>
   )

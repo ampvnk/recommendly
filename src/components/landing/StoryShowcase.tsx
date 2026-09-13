@@ -39,9 +39,9 @@ function PhoneMock() {
             <div className="flex-1 h-0.5 rounded-full bg-white/25" />
           </div>
           <div className="absolute top-[52px] left-3 flex items-center gap-1.5">
-            <div className="w-5 h-5 rounded-full border border-white/30 bg-brand" />
-            <span className="text-[8px] text-white/80 font-semibold">your story</span>
-            <span className="text-[8px] text-white/40">now</span>
+            <div className="w-5 h-5 rounded-full border border-line-firm bg-brand" />
+            <span className="text-[8px] text-ink/80 font-semibold">your story</span>
+            <span className="text-[8px] text-ink/40">now</span>
           </div>
 
           {/* Story content */}
@@ -49,24 +49,24 @@ function PhoneMock() {
             {/* Logo */}
             <div className="flex items-center gap-1.5 mb-5">
               <span className="w-4 h-4 rounded-[4px] flex items-center justify-center text-white text-[8px] font-black bg-brand">R</span>
-              <span className="text-[10px] font-extrabold text-white">Recommendly</span>
+              <span className="text-[10px] font-extrabold text-ink">Recommendly</span>
             </div>
 
             {/* Category chip */}
-            <span className="px-2.5 py-0.5 rounded-full border border-blue-400/40 bg-white/8 text-blue-300 text-[8px] font-semibold mb-3">
+            <span className="px-2.5 py-0.5 rounded-full border border-blue-400/40 bg-sunken text-blue-300 text-[8px] font-semibold mb-3">
               Movies
             </span>
 
-            <p className="text-[9px] text-slate-400 mb-0.5">Recommend me</p>
-            <p className="text-white font-black text-lg leading-tight mb-1.5">Weekend<br />movies</p>
-            <p className="text-[8px] text-slate-400 italic mb-5">"Horror only, surprise me!"</p>
+            <p className="text-[9px] text-ink-2 mb-0.5">Recommend me</p>
+            <p className="text-ink font-black text-lg leading-tight mb-1.5">Weekend<br />movies</p>
+            <p className="text-[8px] text-ink-2 italic mb-5">"Horror only, surprise me!"</p>
 
             {/* Link sticker placeholder */}
-            <div className="w-[80%] border-2 border-dashed border-white/30 rounded-xl py-2.5 mb-4">
-              <p className="text-[8px] text-white/50 font-semibold">↑ place your link sticker here</p>
+            <div className="w-[80%] border-2 border-dashed border-line-firm rounded-xl py-2.5 mb-4">
+              <p className="text-[8px] text-ink/50 font-semibold">↑ place your link sticker here</p>
             </div>
 
-            <p className="text-[7px] text-slate-500">no sign-up needed</p>
+            <p className="text-[7px] text-ink-3">no sign-up needed</p>
           </div>
 
           {/* Home indicator */}
@@ -90,13 +90,13 @@ export default function StoryShowcase() {
 
       {/* Copy */}
       <ScrollReveal className="reveal-wow-left text-center md:text-left order-2 md:order-1">
-        <p className="inline-block mb-3 px-1.5 text-xs font-black uppercase tracking-[0.2em] text-pink-100"
-          style={{ background: 'linear-gradient(to top, rgba(236,72,153,0.55) 0%, rgba(236,72,153,0.55) 52%, transparent 52%)' }}>Made for Instagram</p>
-        <h2 className="font-black text-white tracking-tight mb-4" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.75rem)' }}>
+        <p className="inline-block mb-3 px-1.5 text-xs font-black uppercase tracking-[0.2em] text-pink-700"
+          style={{ background: 'linear-gradient(to top, rgba(190,63,130,0.16) 0%, rgba(190,63,130,0.16) 52%, transparent 52%)' }}>Made for Instagram</p>
+        <h2 className="font-black text-ink tracking-tight mb-4" style={{ fontSize: 'clamp(1.75rem, 4vw, 2.75rem)' }}>
           One tap.<br />
           Story-ready.
         </h2>
-        <p className="text-slate-400 leading-relaxed mb-7 max-w-sm mx-auto md:mx-0">
+        <p className="text-ink-2 leading-relaxed mb-7 max-w-sm mx-auto md:mx-0">
           Every list comes with a designed story image, generated in your dashboard
           and sized for Instagram. Post it, drop your link sticker in the marked spot,
           and recommendations start rolling in.
@@ -111,7 +111,7 @@ export default function StoryShowcase() {
             <div key={i} className="frost flex items-center gap-3 px-4 py-2.5 rounded-xl text-left">
               <span className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 text-[10px] font-black text-white bg-brand">{i + 1}</span>
               <Icon className="w-4 h-4 text-blue-400 flex-shrink-0" />
-              <p className="text-xs text-slate-300 leading-snug">{text}</p>
+              <p className="text-xs text-ink-2 leading-snug">{text}</p>
             </div>
           ))}
         </div>

@@ -50,8 +50,8 @@ export default function LoginPage() {
           <div className="flex items-center justify-center mb-4">
             <span className="w-8 h-8 rounded-lg bg-brand flex items-center justify-center text-white text-sm font-black">R</span>
           </div>
-          <h1 className="text-2xl font-bold text-white">Welcome back</h1>
-          <p className="text-slate-400 text-sm mt-1">Sign in to your account</p>
+          <h1 className="text-2xl font-bold text-ink">Welcome back</h1>
+          <p className="text-ink-2 text-sm mt-1">Sign in to your account</p>
         </div>
 
         <div className="glass rounded-2xl p-6">
@@ -61,7 +61,7 @@ export default function LoginPage() {
             <Input id="password" label="Password" type="password" placeholder="••••••••"
               value={password} onChange={e => setPassword(e.target.value)} required />
             <div className="text-right -mt-2">
-              <Link href="/auth/forgot-password" className="text-xs text-slate-500 hover:text-blue-400 transition-colors">
+              <Link href="/auth/forgot-password" className="text-xs text-ink-3 hover:text-blue-700 transition-colors">
                 Forgot password?
               </Link>
             </div>
@@ -69,25 +69,25 @@ export default function LoginPage() {
             <label className="flex items-center gap-3 cursor-pointer group select-none">
               <input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} className="sr-only" />
               <div className={`w-4 h-4 rounded flex items-center justify-center border transition-all flex-shrink-0 ${
-                remember ? 'bg-blue-600 border-blue-600' : 'bg-white/5 border-white/20 group-hover:border-white/40'
+                remember ? 'bg-blue-600 border-blue-600' : 'bg-sunken border-line-firm group-hover:border-line-firm'
               }`}>
                 {remember && (
-                  <svg className="w-2.5 h-2.5 text-white" viewBox="0 0 10 8" fill="none">
+                  <svg className="w-2.5 h-2.5 text-ink" viewBox="0 0 10 8" fill="none">
                     <path d="M1 4l3 3 5-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                   </svg>
                 )}
               </div>
-              <span className="text-sm text-slate-300 group-hover:text-white transition-colors">Remember me</span>
+              <span className="text-sm text-ink-2 group-hover:text-ink transition-colors">Remember me</span>
             </label>
 
-            {error && <p className="text-sm text-red-400 text-center">{error}</p>}
+            {error && <p className="text-sm text-red-700 text-center">{error}</p>}
             <Button type="submit" loading={loading} size="lg" className="w-full mt-1">Sign in</Button>
           </form>
         </div>
 
-        <p className="text-center text-sm text-slate-500 mt-4">
+        <p className="text-center text-sm text-ink-3 mt-4">
           Don't have an account?{' '}
-          <Link href="/auth/register" className="text-blue-400 hover:text-blue-300">Sign up</Link>
+          <Link href="/auth/register" className="text-blue-700 hover:text-blue-700">Sign up</Link>
         </p>
       </div>
     </div>

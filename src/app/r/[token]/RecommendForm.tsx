@@ -134,34 +134,34 @@ export default function RecommendForm({
         {/* Success */}
         <div>
           <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center"
-            style={{ background: `${cfg.color}1a`, border: `1px solid ${cfg.color}44` }}>
+            style={{ background: `color-mix(in srgb, ${cfg.color} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${cfg.color} 27%, transparent)` }}>
             <CheckCircle2 className="w-8 h-8" style={{ color: cfg.color }} />
           </div>
-          <h2 className="text-2xl font-black text-white tracking-tight">Sent!</h2>
-          <p className="text-slate-400 text-sm mt-1.5 max-w-xs">
+          <h2 className="text-2xl font-black text-ink tracking-tight">Sent!</h2>
+          <p className="text-ink-2 text-sm mt-1.5 max-w-xs">
             {ownerName} will find it in their inbox, with your note attached.
           </p>
         </div>
 
         <button onClick={reset}
-          className="frost px-5 py-2.5 rounded-xl text-sm font-bold text-slate-200 hover:text-white hover:bg-white/10 transition-all">
+          className="frost px-5 py-2.5 rounded-xl text-sm font-bold text-ink hover:text-ink hover:bg-sunken transition-all">
           Recommend another →
         </button>
 
         {/* Divider */}
         <div className="w-full flex items-center gap-3">
-          <div className="flex-1 h-px bg-white/8" />
-          <span className="text-xs text-slate-600">want your own?</span>
-          <div className="flex-1 h-px bg-white/8" />
+          <div className="flex-1 h-px bg-sunken" />
+          <span className="text-xs text-ink-3">want your own?</span>
+          <div className="flex-1 h-px bg-sunken" />
         </div>
 
         {/* Upsell */}
         <div className="frost w-full p-5 rounded-2xl flex flex-col items-center gap-3">
           <div className="flex items-center gap-2">
             <span className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-black flex-shrink-0 bg-brand">R</span>
-            <p className="text-base font-bold text-white">Get your own inbox</p>
+            <p className="text-base font-bold text-ink">Get your own inbox</p>
           </div>
-          <p className="text-xs text-slate-400 leading-relaxed">
+          <p className="text-xs text-ink-2 leading-relaxed">
             Create lists for movies, books, music &amp; more. Share a link and people recommend without signing up. Just like this.
           </p>
           <a
@@ -170,7 +170,7 @@ export default function RecommendForm({
           >
             Create your account →
           </a>
-          <a href="/auth/login" className="text-xs text-slate-500 hover:text-slate-300 transition-colors">
+          <a href="/auth/login" className="text-xs text-ink-3 hover:text-ink-2 transition-colors">
             Already have an account? Sign in
           </a>
         </div>
@@ -178,7 +178,7 @@ export default function RecommendForm({
     )
   }
 
-  const stepDone = 'border-white/10 bg-white/[0.04]'
+  const stepDone = 'border-line bg-sunken'
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
@@ -190,10 +190,10 @@ export default function RecommendForm({
         {selected ? (
           /* ── Selected item — big, confident confirmation ── */
           <div className="flex items-center gap-3 p-3 rounded-xl border-2"
-            style={{ borderColor: `${cfg.color}55`, background: `${cfg.color}12` }}>
+            style={{ borderColor: `color-mix(in srgb, ${cfg.color} 33%, transparent)`, background: `color-mix(in srgb, ${cfg.color} 7%, transparent)` }}>
             {category === 'places' ? (
               <div className="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0"
-                style={{ background: `${cfg.color}22` }}>
+                style={{ background: `color-mix(in srgb, ${cfg.color} 13%, transparent)` }}>
                 <MapPin className="w-6 h-6" style={{ color: cfg.color }} />
               </div>
             ) : selected.metadata.poster_url ? (
@@ -201,17 +201,17 @@ export default function RecommendForm({
                 src={selected.metadata.poster_url}
                 alt={selected.title}
                 width={44} height={62}
-                className="rounded-md object-cover flex-shrink-0 shadow-lg"
+                className="rounded-md object-cover flex-shrink-0 shadow-card"
               />
             ) : (
               <div className="w-11 h-[62px] rounded-md flex items-center justify-center flex-shrink-0"
-                style={{ background: `${cfg.color}22` }}>
+                style={{ background: `color-mix(in srgb, ${cfg.color} 13%, transparent)` }}>
                 <PenLine className="w-5 h-5" style={{ color: cfg.color }} />
               </div>
             )}
             <div className="flex-1 min-w-0">
-              <p className="font-bold text-white text-base leading-snug">{selected.title}</p>
-              <p className="text-sm text-slate-400 mt-0.5 truncate">
+              <p className="font-bold text-ink text-base leading-snug">{selected.title}</p>
+              <p className="text-sm text-ink-2 mt-0.5 truncate">
                 {category === 'places'
                   ? selected.metadata.description
                   : <>
@@ -224,7 +224,7 @@ export default function RecommendForm({
             <button
               type="button"
               onClick={() => { setSelected(null); setQuery('') }}
-              className="text-xs font-semibold text-slate-400 hover:text-white px-3 py-2 rounded-lg hover:bg-white/10 transition-all flex-shrink-0"
+              className="text-xs font-semibold text-ink-2 hover:text-ink px-3 py-2 rounded-lg hover:bg-sunken transition-all flex-shrink-0"
             >
               Change
             </button>
@@ -232,38 +232,38 @@ export default function RecommendForm({
         ) : (
           /* ── Search input — large and obvious ── */
           <div className="relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3" />
             <input
               type="text"
               value={query}
               onChange={e => { setQuery(e.target.value); setDismissed(false) }}
               placeholder={`Start typing a ${cfg.label.toLowerCase().replace(/s$/, '')}…`}
-              className="w-full pl-11 pr-11 py-3 rounded-xl bg-white/5 border-2 border-white/10 text-white text-[15px] placeholder-slate-600 focus:outline-none transition-all"
+              className="w-full pl-11 pr-11 py-3 rounded-xl bg-sunken border-2 border-line text-ink text-[15px] placeholder-ink-3 focus:outline-none transition-all"
               style={{ caretColor: cfg.color }}
-              onFocus={e => (e.currentTarget.style.borderColor = `${cfg.color}66`)}
+              onFocus={e => (e.currentTarget.style.borderColor = `color-mix(in srgb, ${cfg.color} 40%, transparent)`)}
               onBlur={e => (e.currentTarget.style.borderColor = '')}
               autoComplete="off"
             />
             {searching && (
-              <Loader2 className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 animate-spin" />
+              <Loader2 className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-2 animate-spin" />
             )}
           </div>
         )}
 
         {/* ── Dropdown results ── */}
         {!selected && !dismissed && query.trim().length >= 2 && (results.length > 0 || !searching) && (
-          <div className="absolute top-full left-0 right-0 z-20 mt-2 bg-[#0a1033]/98 backdrop-blur-2xl shadow-2xl shadow-black/70 rounded-2xl overflow-hidden border border-white/15">
+          <div className="absolute top-full left-0 right-0 z-20 mt-2 bg-surface  shadow-card  rounded-2xl overflow-hidden border border-line">
             <div className="max-h-64 overflow-y-auto modal-scroll">
             {results.map((r, i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => { setSelected(r); setResults([]) }}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 hover:bg-white/10 transition-colors text-left border-b border-white/5 last:border-0"
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 hover:bg-sunken transition-colors text-left border-b border-line last:border-0"
               >
                 {category === 'places' ? (
                   <div className="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0"
-                    style={{ background: `${cfg.color}1a` }}>
+                    style={{ background: `color-mix(in srgb, ${cfg.color} 10%, transparent)` }}>
                     <MapPin className="w-5 h-5" style={{ color: cfg.color }} />
                   </div>
                 ) : r.metadata.poster_url ? (
@@ -274,11 +274,11 @@ export default function RecommendForm({
                     className="rounded object-cover flex-shrink-0"
                   />
                 ) : (
-                  <div className="w-10 h-14 rounded-md bg-white/10 flex-shrink-0" />
+                  <div className="w-10 h-14 rounded-md bg-sunken flex-shrink-0" />
                 )}
                 <div className="flex-1 min-w-0">
-                  <p className="text-[15px] font-semibold text-white truncate">{r.title}</p>
-                  <p className="text-xs text-slate-500 truncate">
+                  <p className="text-[15px] font-semibold text-ink truncate">{r.title}</p>
+                  <p className="text-xs text-ink-3 truncate">
                     {category === 'places'
                       ? r.metadata.description
                       : <>
@@ -297,15 +297,15 @@ export default function RecommendForm({
             <button
               type="button"
               onClick={() => { setSelected({ title: query.trim(), metadata: {} }); setResults([]) }}
-              className={`w-full flex items-center gap-3.5 px-4 py-3.5 hover:bg-white/10 transition-colors text-left ${results.length > 0 ? 'border-t border-white/15 bg-white/[0.04]' : ''}`}
+              className={`w-full flex items-center gap-3.5 px-4 py-3.5 hover:bg-sunken transition-colors text-left ${results.length > 0 ? 'border-t border-line bg-sunken' : ''}`}
             >
               <div className="w-11 h-11 rounded-lg flex items-center justify-center flex-shrink-0 border border-dashed"
-                style={{ borderColor: `${cfg.color}55` }}>
+                style={{ borderColor: `color-mix(in srgb, ${cfg.color} 33%, transparent)` }}>
                 <PenLine className="w-4 h-4" style={{ color: cfg.color }} />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[15px] font-semibold text-white truncate">Add &ldquo;{query.trim()}&rdquo;</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-[15px] font-semibold text-ink truncate">Add &ldquo;{query.trim()}&rdquo;</p>
+                <p className="text-xs text-ink-3">
                   {results.length === 0
                     ? 'Nothing found. Use your own text as the title'
                     : 'Not in the list? Use your own text'}
@@ -322,20 +322,20 @@ export default function RecommendForm({
         <StepHeader n={2} accent={cfg.color} title="Who's it from?" hint={viewer && useOwnName ? undefined : 'optional'} />
         {viewer && useOwnName ? (
           <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl border-2"
-            style={{ borderColor: `${cfg.color}44`, background: `${cfg.color}0f` }}>
-            <span className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 border border-white/15">
+            style={{ borderColor: `color-mix(in srgb, ${cfg.color} 27%, transparent)`, background: `color-mix(in srgb, ${cfg.color} 6%, transparent)` }}>
+            <span className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0 border border-line">
               <Avatar src={viewer.avatarUrl} seed={viewer.username} size={36} className="w-full h-full object-cover" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-bold text-white truncate">{viewer.name}</span>
-              <span className="block text-[11px] text-slate-500">
+              <span className="block text-[15px] font-bold text-ink truncate">{viewer.name}</span>
+              <span className="block text-[11px] text-ink-3">
                 {viewer.isOwner ? 'This is your own list' : 'Sending as yourself'}
               </span>
             </span>
             <button
               type="button"
               onClick={() => { setUseOwnName(false); setName('') }}
-              className="text-[11px] font-semibold text-slate-400 hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-white/10 transition-all flex-shrink-0"
+              className="text-[11px] font-semibold text-ink-2 hover:text-ink px-2.5 py-1.5 rounded-lg hover:bg-sunken transition-all flex-shrink-0"
             >
               Not you?
             </button>
@@ -349,15 +349,15 @@ export default function RecommendForm({
               onChange={e => setName(e.target.value)}
               placeholder="Your name, so they know who to thank"
               maxLength={80}
-              className={`w-full px-4 py-3 rounded-xl bg-white/5 border-2 text-white text-[15px] placeholder-slate-600 focus:outline-none transition-all ${stepDone}`}
-              onFocus={e => (e.currentTarget.style.borderColor = `${cfg.color}66`)}
+              className={`w-full px-4 py-3 rounded-xl bg-sunken border-2 text-ink text-[15px] placeholder-ink-3 focus:outline-none transition-all ${stepDone}`}
+              onFocus={e => (e.currentTarget.style.borderColor = `color-mix(in srgb, ${cfg.color} 40%, transparent)`)}
               onBlur={e => (e.currentTarget.style.borderColor = '')}
               autoComplete="name"
             />
             {viewer && (
               <button type="button"
                 onClick={() => { setUseOwnName(true); setName(viewer.name) }}
-                className="text-[11px] text-slate-500 hover:text-slate-300 transition-colors mt-1.5">
+                className="text-[11px] text-ink-3 hover:text-ink-2 transition-colors mt-1.5">
                 ← Send as {viewer.name}
               </button>
             )}
@@ -373,8 +373,8 @@ export default function RecommendForm({
           value={note} onChange={e => setNote(e.target.value)}
           placeholder="A line about why they'll love it. This is the part people remember."
           maxLength={500}
-          className={`w-full px-4 py-3 rounded-xl bg-white/5 border-2 text-white text-[15px] placeholder-slate-600 focus:outline-none transition-all resize-none ${stepDone}`}
-          onFocus={e => (e.currentTarget.style.borderColor = `${cfg.color}66`)}
+          className={`w-full px-4 py-3 rounded-xl bg-sunken border-2 text-ink text-[15px] placeholder-ink-3 focus:outline-none transition-all resize-none ${stepDone}`}
+          onFocus={e => (e.currentTarget.style.borderColor = `color-mix(in srgb, ${cfg.color} 40%, transparent)`)}
           onBlur={e => (e.currentTarget.style.borderColor = '')}
         />
       </div>
@@ -383,17 +383,17 @@ export default function RecommendForm({
       <button
         type="submit"
         disabled={!selected || loading}
-        className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-white text-[15px] font-black transition-all hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
+        className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-ink text-[15px] font-black transition-all hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0 disabled:cursor-not-allowed"
         style={{
-          background: selected ? `linear-gradient(135deg, ${cfg.color}, ${cfg.color}bb)` : 'rgba(255,255,255,0.06)',
-          boxShadow: selected ? `0 14px 36px ${cfg.color}44` : 'none',
+          background: selected ? `linear-gradient(135deg, ${cfg.color}, color-mix(in srgb, ${cfg.color} 73%, transparent))` : 'rgba(255,255,255,0.06)',
+          boxShadow: selected ? `0 14px 36px color-mix(in srgb, ${cfg.color} 27%, transparent)` : 'none',
         }}
       >
         {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-4 h-4" />}
         {loading ? 'Sending…' : `Send to ${ownerName}`}
       </button>
       {!selected && (
-        <p className="text-center text-[11px] text-slate-600 -mt-2">Pick something above to send it</p>
+        <p className="text-center text-[11px] text-ink-3 -mt-2">Pick something above to send it</p>
       )}
     </form>
   )
@@ -404,11 +404,11 @@ function StepHeader({ n, title, hint, accent }: { n: number; title: string; hint
   return (
     <div className="flex items-center gap-2 mb-1.5">
       <span className="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-black flex-shrink-0"
-        style={{ background: `${accent}22`, color: accent }}>
+        style={{ background: `color-mix(in srgb, ${accent} 13%, transparent)`, color: accent }}>
         {n}
       </span>
-      <span className="text-[15px] font-bold text-white">{title}</span>
-      {hint && <span className="text-[11px] text-slate-600 font-medium">{hint}</span>}
+      <span className="text-[15px] font-bold text-ink">{title}</span>
+      {hint && <span className="text-[11px] text-ink-3 font-medium">{hint}</span>}
     </div>
   )
 }
