@@ -103,12 +103,15 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
   const accent = meta.accent
   const ownerName = typedOwner.display_name || typedOwner.username
 
+  // No horizontal padding on the wrapper: the nav is a child of it, and
+  // padding there inset the bar's hairline 16px from each edge instead of
+  // letting it span the viewport. It belongs to the content below.
   return (
-    <div className="min-h-screen flex flex-col px-4">
+    <div className="min-h-screen flex flex-col">
       <SiteNav />
 
       {/* ── Content — two columns on desktop so nothing needs scrolling ── */}
-      <main className="flex-1 flex items-center justify-center py-3 lg:py-8">
+      <main className="flex-1 flex items-center justify-center px-4 py-3 lg:py-8">
         <div className="w-full max-w-5xl lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12 lg:items-center">
 
           {/* ── Left — who's asking. Photo beside the text on phones (wide,
