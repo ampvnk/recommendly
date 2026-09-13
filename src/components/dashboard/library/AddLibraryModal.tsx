@@ -70,16 +70,13 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
   return (
     <div className="fixed inset-0 z-70 flex items-center justify-center p-4 bg-ink/40 " onClick={onClose}>
       <div
-        className="relative frost-strong rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-card  animate-pop-in"
+        className="frost-strong rounded-card w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden animate-pop-in"
         onClick={e => e.stopPropagation()}
       >
-        <div aria-hidden className="absolute -top-28 left-1/2 -translate-x-1/2 w-72 h-52 rounded-full blur-[90px] pointer-events-none transition-all duration-700"
-          style={{ background: meta.accent, opacity: 0.14 }} />
-
         {/* Fixed header — stays put while the content scrolls */}
-        <div className="relative shrink-0 px-5 sm:px-6 pt-5 sm:pt-6 pb-4">
+        <div className="shrink-0 px-5 sm:px-6 pt-5 sm:pt-6 pb-4">
           <div className="flex items-center justify-between mb-1">
-            <h2 className="text-lg font-bold text-ink">Add to your library</h2>
+            <h2 className="text-lg font-black text-ink">Add to your library</h2>
             <button onClick={onClose} className="p-1.5 rounded-lg text-ink-3 hover:text-ink hover:bg-sunken transition-colors" aria-label="Close">
               <X className="w-4 h-4" />
             </button>
@@ -87,7 +84,7 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
           <p className="text-xs text-ink-3">Something you&rsquo;ve already {CATEGORY_DONE[category].done.toLowerCase()}, no recommendation needed.</p>
         </div>
 
-        <div className="relative overflow-y-auto overflow-x-hidden modal-scroll px-5 sm:px-6 pb-5 sm:pb-6">
+        <div className="overflow-y-auto overflow-x-hidden modal-scroll px-5 sm:px-6 pb-5 sm:pb-6">
           <div className="flex flex-col gap-5">
             {/* Category */}
             <div className="grid grid-cols-4 gap-2">
@@ -127,19 +124,27 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
                 </button>
               </div>
             ) : (
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3" />
-                <input
-                  type="text" value={query} ref={desktopAutoFocus}
-                  onChange={e => setQuery(e.target.value)}
-                  placeholder={`Search ${meta.label.toLowerCase()}...`}
-                  className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 focus:outline-none focus:border-line-firm transition-all"
-                  style={{ caretColor: meta.accent }}
-                />
-                {searching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-2 animate-spin" />}
+              <div className="flex flex-col gap-2">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3 pointer-events-none" />
+                  <input
+                    type="text" value={query} ref={desktopAutoFocus}
+                    onChange={e => setQuery(e.target.value)}
+                    placeholder={`Search ${meta.label.toLowerCase()}...`}
+                    className="w-full h-11 pl-10 pr-9 rounded-ui bg-surface border border-line-firm text-ink placeholder-ink-3
+                      outline-none transition-[border-color,box-shadow]
+                      focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
+                    style={{ caretColor: meta.accent }}
+                  />
+                  {searching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-2 animate-spin" />}
+                </div>
 
+                {/* In the flow, not floating over it. As a dropdown this was
+                    clipped twice — by the modal's overflow-hidden and by the
+                    scrolling body — so only its first row was ever visible.
+                    Inline, it extends the form and the modal scrolls to it. */}
                 {query.trim().length >= 2 && !searching && (
-                  <div className="absolute top-full left-0 right-0 z-10 mt-1 bg-surface/97  shadow-card  rounded-xl overflow-hidden border border-line max-h-60 overflow-y-auto">
+                  <div className="rounded-ui overflow-hidden border border-line bg-surface">
                     {results.map((r, i) => (
                       <button key={i} type="button"
                         onClick={() => { setPicked(r); setResults([]) }}
