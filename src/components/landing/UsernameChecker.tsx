@@ -52,8 +52,13 @@ export default function UsernameChecker() {
     <div className="w-full">
       {/* One row, no card and no label: the placeholder already says what the
           field is for, and the manual keeps the ask to a single gesture. */}
+      {/* autoComplete="off" on the form as well as the field: Safari decides
+          whether to offer a password per form, not per input, and a lone
+          text field next to a submit button is exactly what it reads as the
+          first step of a sign-up. */}
       <form
         onSubmit={e => { e.preventDefault(); handleClaim() }}
+        autoComplete="off"
         className="flex gap-2"
       >
         <div className="relative flex-1 min-w-0">
@@ -70,6 +75,18 @@ export default function UsernameChecker() {
             aria-label="Choose your username"
             spellCheck={false}
             autoCapitalize="none"
+            autoCorrect="off"
+            enterKeyHint="go"
+            // Nothing here is a credential. The name avoids the words Safari
+            // and the password managers pattern-match on, and each manager
+            // gets the opt-out flag it actually reads.
+            name="handle"
+            id="claim-handle"
+            autoComplete="off"
+            data-1p-ignore
+            data-lpignore="true"
+            data-bwignore
+            data-form-type="other"
             className="w-full h-12 pl-[3.4rem] sm:pl-[7.5rem] pr-10 rounded-xl bg-surface border-2 border-line-firm text-ink placeholder-ink-3 font-medium focus:outline-none focus:border-brand transition-all"
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2">

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Search, UserX } from 'lucide-react'
 import SiteNav from '@/components/SiteNav'
+import { desktopAutoFocus } from '@/lib/utils'
 import DeadEnd, { deadEndAction, DeadEndArrow } from '@/components/states/DeadEnd'
 
 /**
@@ -60,13 +61,16 @@ export default function ProfileNotFound() {
             </p>
           }
         >
-          <form onSubmit={search} className="w-full flex flex-col gap-1.5 text-left">
+          <form onSubmit={search} autoComplete="off" className="w-full flex flex-col gap-1.5 text-left">
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-ink-3 pointer-events-none select-none">
                 rcmndly.com/u/
               </span>
               <input
-                autoFocus
+                // Focus on a pointer device only. On a phone this is a dead
+                // end, and throwing the keyboard up over it the moment it
+                // opens covers the page the person came to read.
+                ref={desktopAutoFocus}
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 // Implicit form submission does not fire here, so Enter is
@@ -76,6 +80,11 @@ export default function ProfileNotFound() {
                 aria-label="Search for a username"
                 spellCheck={false}
                 autoCapitalize="none"
+                autoCorrect="off"
+                name="handle"
+                autoComplete="off"
+                data-1p-ignore
+                data-lpignore="true"
                 className="w-full h-11 pl-[7.5rem] pr-11 rounded-ui bg-surface border border-line-firm text-ink placeholder-ink-3 outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
               />
               <button
