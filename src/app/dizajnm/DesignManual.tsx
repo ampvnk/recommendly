@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import Screens from './Screens'
 import Stories from './Stories'
+import States from './States'
 
 /**
  * Proposed light design system for Recommendly.
@@ -396,8 +397,15 @@ export default function DesignManual() {
             <Stories dark={dark} hue={hue} />
           </Section>
 
-          {/* ── 07 Dark ── */}
-          <Section n="07" title="Dark is not the light one inverted"
+          {/* ── 07 States ── */}
+          <Section n="07" title="The states nobody designs"
+            lede="Loading, dead ends, feedback, the first five minutes after sign-up, and the one thing that arrives in a person's inbox. These decide whether the product feels finished."
+          >
+            <States dark={dark} hue={hue} />
+          </Section>
+
+          {/* ── 08 Dark ── */}
+          <Section n="08" title="Dark is not the light one inverted"
             lede="Flip the toggle at the top of the page and every component above re-tints. Four things change that a colour inversion would get wrong.">
             <div className="dm-card overflow-hidden mb-4">
               {[
@@ -456,7 +464,7 @@ export default function DesignManual() {
           </Section>
 
           {/* ── 06 Rules ── */}
-          <Section n="08" title="The rules that keep it clean"
+          <Section n="09" title="The rules that keep it clean"
             lede="A palette does not stay tidy on its own. These five are what stop it drifting back.">
             <div className="dm-card overflow-hidden">
               {[
