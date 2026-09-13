@@ -134,16 +134,35 @@ export default function SiteNav({
         )}
 
         {/* Dashboard — always one tap away while signed in, on every page and
-            every screen size. Label collapses to the icon when space is tight. */}
+            every screen size. Label collapses to the icon when space is tight.
+
+            The one coloured thing among the links, because it is the only one
+            that leads anywhere a signed-in person wants to go; wearing the
+            same grey as "FAQ" it disappeared. Still a wash and not the brand
+            gradient: the gradient belongs to the primary CTA alone. On the
+            dashboard itself it drops to a plain current-page chip, since a
+            button pointing at the page you are on is noise. */}
         {profile && (
-          <>
-            <Link href="/dashboard" aria-label="Dashboard"
-              className={cn(linkCls, 'flex items-center gap-1.5 flex-shrink-0',
-                pathname === '/dashboard' && 'bg-sunken text-ink')}>
-              <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
-              <span className="hidden sm:inline">Dashboard</span>
-            </Link>
-          </>
+          <Link
+            href="/dashboard"
+            aria-label="Dashboard"
+            aria-current={pathname === '/dashboard' ? 'page' : undefined}
+            className={cn(
+              'flex items-center gap-1.5 flex-shrink-0 px-3 py-1.5 rounded-ui border',
+              'text-sm font-bold transition-colors',
+              pathname === '/dashboard'
+                ? 'bg-sunken border-line text-ink-2'
+                : 'hover:brightness-95'
+            )}
+            style={pathname === '/dashboard' ? undefined : {
+              background: 'var(--brand-wash)',
+              borderColor: 'color-mix(in srgb, var(--brand) 32%, transparent)',
+              color: 'var(--brand-ink)',
+            }}
+          >
+            <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
+            <span className="hidden sm:inline">Dashboard</span>
+          </Link>
         )}
 
         {/* Push the account cluster to the far edge */}
