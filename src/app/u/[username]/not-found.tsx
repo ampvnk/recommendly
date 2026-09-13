@@ -2,8 +2,9 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { Search, UserPlus, ArrowRight, UserX } from 'lucide-react'
+import { Search, UserX } from 'lucide-react'
 import SiteNav from '@/components/SiteNav'
+import DeadEnd, { deadEndAction, DeadEndArrow } from '@/components/states/DeadEnd'
 
 /**
  * Shown when /u/<name> has no profile behind it.
@@ -14,6 +15,10 @@ import SiteNav from '@/components/SiteNav'
  *
  * Route params are not passed to not-found.tsx, so the attempted name is read
  * back off the path.
+ *
+ * The one dead end that earns a second control. A mistyped name is the common
+ * case here, and retyping it is not the same offer as signing up, so the
+ * search sits above the action rather than beside it.
  */
 export default function ProfileNotFound() {
   const pathname = usePathname()
@@ -34,32 +39,26 @@ export default function ProfileNotFound() {
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col">
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-[15%] -left-[10%] w-[55%] h-[55%] rounded-full blur-[150px]"
-          style={{ background: 'rgba(37,99,235,0.05)' }} />
-        <div className="absolute bottom-[-15%] right-[-10%] w-[50%] h-[50%] rounded-full blur-[140px]"
-          style={{ background: 'rgba(124,58,237,0.05)' }} />
-      </div>
-
+    <div className="min-h-screen flex flex-col">
       <SiteNav />
 
-      <main className="relative z-10 w-full max-w-lg mx-auto px-4 flex-1 flex flex-col justify-center py-10">
-        <div className="frost-strong rounded-3xl p-6 sm:p-8 shadow-card  text-center">
-
-          <span className="w-14 h-14 rounded-2xl bg-sunken border-2 border-line flex items-center justify-center mx-auto mb-5">
-            <UserX className="w-7 h-7 text-ink-2" />
-          </span>
-
-          <h1 className="text-2xl sm:text-3xl font-black text-ink tracking-tight text-balance">
-            {attempted ? <>Nobody has taken <span className="text-brand">@{attempted}</span> yet</> : 'That profile doesn’t exist'}
-          </h1>
-          <p className="text-ink-2 mt-3 leading-relaxed text-pretty">
-            Either it’s a typo, or the name is still free. Try another spelling below,
-            or take the name for yourself.
-          </p>
-
-          <form onSubmit={search} className="mt-6 flex flex-col gap-2.5">
+      <main className="flex-1 flex items-center justify-center px-4 py-12">
+        <DeadEnd
+          icon={UserX}
+          tone="var(--cat-movies)"
+          title={
+            attempted
+              ? <>Nobody has taken <span className="text-brand">@{attempted}</span> yet</>
+              : 'That profile doesn’t exist'
+          }
+          body="Either it’s a typo, or the name is still free. Try another spelling, or take the name for yourself."
+          footer={
+            <p className="text-xs text-ink-3">
+              Free, and your friends never need an account to send you recommendations.
+            </p>
+          }
+        >
+          <form onSubmit={search} className="w-full flex flex-col gap-1.5 text-left">
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-ink-3 pointer-events-none select-none">
                 rcmndly.com/u/
@@ -75,43 +74,31 @@ export default function ProfileNotFound() {
                 aria-label="Search for a username"
                 spellCheck={false}
                 autoCapitalize="none"
-                className="w-full h-12 pl-[7.5rem] pr-11 rounded-xl bg-sunken border-2 border-line text-ink placeholder-ink-3 focus:outline-none focus:border-blue-500/50 transition-all"
+                className="w-full h-11 pl-[7.5rem] pr-11 rounded-ui bg-surface border border-line-firm text-ink placeholder-ink-3 outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
               />
               <button
                 type="submit"
                 disabled={!valid}
                 aria-label="Search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-ink-2 hover:text-ink hover:bg-sunken disabled:opacity-40 disabled:hover:bg-transparent transition-all"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-ink-2 hover:text-ink hover:bg-sunken disabled:opacity-40 disabled:hover:bg-transparent transition-colors"
               >
                 <Search className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-xs text-ink-3 text-left">
+            <p className="text-xs text-ink-3">
               {query.trim() && !valid
                 ? 'At least 3 characters, lowercase letters, numbers and _ only.'
                 : 'Press Enter to look again.'}
             </p>
           </form>
 
-          <div className="flex items-center gap-3 my-6">
-            <span className="flex-1 h-px bg-sunken" />
-            <span className="text-[11px] font-bold uppercase tracking-widest text-ink-3">or</span>
-            <span className="flex-1 h-px bg-sunken" />
-          </div>
-
           <Link
             href={valid ? `/auth/register?username=${encodeURIComponent(clean)}` : '/auth/register'}
-            className="group w-full inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl text-white font-bold bg-brand transition-all hover:-translate-y-0.5 shadow-[0_10px_30px_rgba(59,130,246,0.35)] hover:shadow-[0_14px_36px_rgba(59,130,246,0.45)]"
+            className={`${deadEndAction} w-full`}
           >
-            <UserPlus className="w-4 h-4" />
-            {valid ? <>Claim @{clean}</> : 'Create your account'}
-            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+            {valid ? <>Claim @{clean}</> : 'Create your account'} <DeadEndArrow />
           </Link>
-
-          <p className="text-xs text-ink-3 mt-4">
-            Free, and your friends never need an account to send you recommendations.
-          </p>
-        </div>
+        </DeadEnd>
       </main>
     </div>
   )

@@ -1,12 +1,12 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
-import { Lock, Check } from 'lucide-react'
+import { Lock, Check, MailWarning } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { desktopAutoFocus } from '@/lib/utils'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
+import DeadEnd, { DeadEndLink } from '@/components/states/DeadEnd'
 
 // Landing page of the password-reset email link.
 // Supabase signs the user in via the recovery token before this page loads.
@@ -41,16 +41,19 @@ export default function UpdatePasswordPage() {
     }
   }
 
+  // The same dead end as /auth/auth-error, reached from the other direction:
+  // the link parsed but no session came back with it.
   if (hasSession === false) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 py-10">
-        <div className="glass rounded-2xl p-8 text-center max-w-sm">
-          <p className="text-ink font-semibold mb-2">This link has expired</p>
-          <p className="text-ink-2 text-sm mb-6">Password reset links are single-use and expire quickly.</p>
-          <Link href="/auth/forgot-password" className="text-blue-700 hover:text-blue-700 text-sm">
-            Request a new one →
-          </Link>
-        </div>
+      <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center px-4 py-12">
+        <DeadEnd
+          icon={MailWarning}
+          tone="var(--cat-books)"
+          title="This link has expired"
+          body="Password reset links are single-use and expire quickly. Ask for a fresh one and it will be in your inbox in a minute."
+        >
+          <DeadEndLink href="/auth/forgot-password">Send a new link</DeadEndLink>
+        </DeadEnd>
       </div>
     )
   }
