@@ -26,16 +26,18 @@ type Toast = { type: 'success' | 'error'; message: string }
 
 type TabKey = 'profile' | 'photo' | 'taste' | 'social' | 'notifications' | 'email' | 'password' | 'danger'
 
-const TABS: { key: TabKey; label: string; icon: React.ElementType; accent: string; desc: string }[] = [
-  { key: 'profile',  label: 'Personal info',   icon: User,      accent: '#818cf8', desc: 'Name, username, country, bio' },
-  { key: 'photo',    label: 'Profile photo',   icon: Camera,    accent: '#60a5fa', desc: 'Upload or remove your photo' },
-  { key: 'taste',    label: 'Taste',           icon: Sparkles,  accent: '#22c55e', desc: 'Genres & favorites on your profile' },
-  { key: 'social',   label: 'Social links',    icon: LinkIcon,  accent: '#a78bfa', desc: 'X, Instagram, TikTok, GitHub, website' },
-  { key: 'notifications', label: 'Notifications', icon: BellRing, accent: '#2dd4bf', desc: 'Daily digest of new recommendations' },
-  { key: 'email',    label: 'Email',           icon: Mail,      accent: '#f59e0b', desc: 'Change your email address' },
-  { key: 'password', label: 'Password',        icon: Lock,      accent: '#f87171', desc: 'Change your password' },
-  { key: 'danger',   label: 'Delete account',  icon: ShieldAlert, accent: '#ef4444', desc: 'Permanently remove everything' },
+const TABS: { key: TabKey; label: string; icon: React.ElementType; desc: string }[] = [
+  { key: 'profile',  label: 'Personal info',   icon: User,      desc: 'Name, username, country, bio' },
+  { key: 'photo',    label: 'Profile photo',   icon: Camera,    desc: 'Upload or remove your photo' },
+  { key: 'taste',    label: 'Taste',           icon: Sparkles,  desc: 'Genres & favorites on your profile' },
+  { key: 'social',   label: 'Social links',    icon: LinkIcon,  desc: 'X, Instagram, TikTok, GitHub, website' },
+  { key: 'notifications', label: 'Notifications', icon: BellRing, desc: 'Daily digest of new recommendations' },
+  { key: 'email',    label: 'Email',           icon: Mail,      desc: 'Change your email address' },
+  { key: 'password', label: 'Password',        icon: Lock,      desc: 'Change your password' },
+  { key: 'danger',   label: 'Delete account',  icon: ShieldAlert, desc: 'Permanently remove everything' },
 ]
+
+const DANGER = 'var(--cat-games)'
 
 const GENRE_GROUPS = [
   { key: 'movie_genres'  as const, label: 'Movie genres',  accent: CATEGORY_META.movies.accent, options: GENRES.movies },
@@ -44,17 +46,14 @@ const GENRE_GROUPS = [
   { key: 'book_genres'   as const, label: 'Book genres',   accent: CATEGORY_META.books.accent,  options: GENRES.books  },
 ]
 
-function Section({ title, icon: Icon, accent = '#60a5fa', className = '', children }: {
-  title: string; icon: React.ElementType; accent?: string; className?: string; children: React.ReactNode
+function Section({ title, icon: Icon, danger = false, className = '', children }: {
+  title: string; icon: React.ElementType; danger?: boolean; className?: string; children: React.ReactNode
 }) {
   return (
-    <div className={`frost-strong rounded-3xl overflow-hidden shadow-card  ${className}`}>
-      <div className="flex items-center gap-3 px-4 sm:px-6 py-4 border-b border-line">
-        <div className="w-8 h-8 rounded-xl flex items-center justify-center border"
-          style={{ background: `color-mix(in srgb, ${accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${accent} 19%, transparent)` }}>
-          <Icon className="w-4 h-4" style={{ color: accent }} />
-        </div>
-        <h2 className="text-sm font-bold text-ink">{title}</h2>
+    <div className={`frost-strong rounded-card overflow-hidden ${className}`}>
+      <div className="flex items-center gap-2.5 px-4 sm:px-6 py-4 border-b border-line">
+        <Icon className="w-4 h-4 flex-shrink-0" style={{ color: danger ? DANGER : 'var(--ink-3)' }} />
+        <h2 className="text-sm font-black" style={{ color: danger ? DANGER : 'var(--ink)' }}>{title}</h2>
       </div>
       <div className="px-4 py-4 sm:px-6 sm:py-5">{children}</div>
     </div>
@@ -63,12 +62,14 @@ function Section({ title, icon: Icon, accent = '#60a5fa', className = '', childr
 
 function ToastMsg({ toast }: { toast: Toast }) {
   return (
-    <div className={cn(
-      'flex items-center gap-2 text-sm px-4 py-2.5 rounded-xl border',
-      toast.type === 'success'
-        ? 'bg-green-500/10 border-green-500/20 text-green-700'
-        : 'bg-red-500/10 border-red-500/20 text-red-700'
-    )}>
+    <div
+      className="flex items-center gap-2 text-sm px-4 py-2.5 rounded-ui border"
+      style={{
+        background: `color-mix(in srgb, ${toast.type === 'success' ? 'var(--cat-music)' : DANGER} 12%, transparent)`,
+        borderColor: `color-mix(in srgb, ${toast.type === 'success' ? 'var(--cat-music)' : DANGER} 32%, transparent)`,
+        color: toast.type === 'success' ? 'var(--cat-music)' : DANGER,
+      }}
+    >
       {toast.type === 'success' ? <Check className="w-4 h-4 flex-shrink-0" /> : <AlertCircle className="w-4 h-4 flex-shrink-0" />}
       {toast.message}
     </div>
@@ -395,27 +396,35 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
   return (
     <div className="flex flex-col md:flex-row gap-4 items-start">
 
-      {/* ── Settings menu ── */}
-      <div className="frost-strong rounded-2xl md:rounded-3xl p-1.5 md:p-2 shadow-card  w-full md:w-64 md:flex-shrink-0 flex md:flex-col gap-1 overflow-x-auto md:overflow-visible scrollbar-none">
-        {TABS.map(({ key, label, icon: Icon, accent, desc }) => (
-          <button
-            key={key}
-            onClick={() => setActiveTab(key)}
-            className={cn(
-              'flex items-center gap-2 md:gap-3 px-3 py-2 md:py-2.5 rounded-xl md:rounded-2xl text-left transition-all flex-shrink-0 md:w-full whitespace-nowrap',
-              activeTab === key ? 'bg-sunken' : 'hover:bg-sunken'
-            )}
-          >
-            <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg md:rounded-xl flex items-center justify-center border flex-shrink-0"
-              style={{ background: `color-mix(in srgb, ${accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${accent} 19%, transparent)` }}>
-              <Icon className="w-4 h-4" style={{ color: accent }} />
-            </div>
-            <div className="min-w-0">
-              <p className={cn('text-sm font-semibold truncate', activeTab === key ? 'text-ink' : 'text-ink-2')}>{label}</p>
-              <p className="text-[11px] text-ink-3 truncate hidden md:block">{desc}</p>
-            </div>
-          </button>
-        ))}
+      {/* ── Settings menu ──
+           One card with hairline rows, so the whole list of what the account
+           can do is visible at once. On a phone it stays a horizontal strip:
+           eight stacked rows would push the section itself below the fold. ── */}
+      <div className="frost-strong rounded-ui overflow-hidden w-full md:w-64 md:flex-shrink-0 flex md:flex-col overflow-x-auto md:overflow-x-visible scrollbar-none">
+        {TABS.map(({ key, label, icon: Icon, desc }) => {
+          const on = activeTab === key
+          const danger = key === 'danger'
+          return (
+            <button
+              key={key}
+              onClick={() => setActiveTab(key)}
+              className={cn(
+                'flex items-center gap-2.5 px-3 py-2.5 text-left transition-colors flex-shrink-0 md:w-full whitespace-nowrap',
+                // Hairlines run between rows: down the list on desktop,
+                // between the chips on the phone's horizontal strip.
+                'border-l first:border-l-0 md:border-l-0 md:border-t md:first:border-t-0 border-line',
+                on ? 'bg-sunken' : 'hover:bg-sunken'
+              )}
+            >
+              <Icon className="w-4 h-4 flex-shrink-0" style={{ color: danger ? DANGER : 'var(--ink-3)' }} />
+              <span className="min-w-0">
+                <span className="block text-[13px] font-bold truncate"
+                  style={{ color: danger ? DANGER : on ? 'var(--ink)' : 'var(--ink-2)' }}>{label}</span>
+                <span className="block text-[11px] text-ink-3 truncate hidden md:block">{desc}</span>
+              </span>
+            </button>
+          )
+        })}
       </div>
 
       {/* ── Active section ── */}
@@ -423,10 +432,10 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
 
       {/* ── Avatar ── */}
       {activeTab === 'photo' && (
-      <Section title="Profile photo" icon={Camera} accent="#60a5fa">
+      <Section title="Profile photo" icon={Camera}>
         <div className="flex items-center gap-5">
           <div className="relative flex-shrink-0">
-            <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-line">
+            <div className="w-20 h-20 rounded-full overflow-hidden border border-line">
               <Avatar src={avatarPreview} seed={profile.username} size={80} />
             </div>
             {avatarLoading && (
@@ -458,7 +467,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
 
       {/* ── Profile info ── */}
       {activeTab === 'profile' && (
-      <Section title="Personal info" icon={User} accent="#818cf8">
+      <Section title="Personal info" icon={User}>
         <form onSubmit={handleProfileSave} className="flex flex-col gap-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
@@ -483,8 +492,12 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
           </div>
 
           {username !== profile.username && username.length >= 3 && (
-            <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl bg-amber-500/8 border border-amber-500/20">
-              <AlertCircle className="w-3.5 h-3.5 text-amber-700 flex-shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2 px-3 py-2.5 rounded-ui border"
+              style={{
+                background: 'color-mix(in srgb, var(--cat-books) 12%, transparent)',
+                borderColor: 'color-mix(in srgb, var(--cat-books) 32%, transparent)',
+              }}>
+              <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: 'var(--cat-books)' }} />
               <p className="text-xs text-ink-2 leading-relaxed">
                 Changing your username breaks your old profile link
                 (<span className="text-ink-2">/u/{profile.username}</span>) and any story images
@@ -502,7 +515,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
               id="birth_date" type="date" required
               value={birthDate} onChange={e => setBirthDate(e.target.value)}
               max={maxBirthDate()}
-              className="w-full h-11 px-4 rounded-xl bg-sunken border border-line text-ink focus:outline-none focus:border-blue-500/50 transition-all appearance-none [color-scheme:dark]"
+              className="w-full h-11 px-4 appearance-none rounded-ui bg-surface border border-line-firm text-ink placeholder-ink-3 outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
             />
           </div>
 
@@ -512,7 +525,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
               id="bio" rows={3} maxLength={200}
               placeholder="A few words about you..."
               value={bio} onChange={e => setBio(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 focus:outline-none focus:border-blue-500/50 transition-all resize-none"
+              className="w-full px-4 py-2.5 resize-none rounded-ui bg-surface border border-line-firm text-ink placeholder-ink-3 outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
             />
             <p className="text-xs text-ink-3 text-right">{bio.length}/200</p>
           </div>
@@ -529,18 +542,20 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
             type="button"
             onClick={toggleIndexable}
             disabled={indexableSaving}
-            className={cn(
-              'w-full flex items-start gap-3 p-4 rounded-2xl border text-left transition-all disabled:opacity-60',
-              indexable
-                ? 'bg-indigo-500/8 border-indigo-500/25'
-                : 'bg-sunken border-line hover:bg-sunken'
-            )}
+            className="w-full flex items-start gap-3 p-4 rounded-ui border text-left transition-colors disabled:opacity-60"
+            style={indexable
+              ? {
+                  background: 'var(--brand-wash)',
+                  borderColor: 'color-mix(in srgb, var(--brand) 32%, transparent)',
+                }
+              : { background: 'var(--sunken)', borderColor: 'var(--line)' }}
           >
             {indexable
-              ? <Globe className="w-4 h-4 text-indigo-700 flex-shrink-0 mt-0.5" />
+              ? <Globe className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: 'var(--brand-ink)' }} />
               : <EyeOff className="w-4 h-4 text-ink-3 flex-shrink-0 mt-0.5" />}
             <span className="min-w-0">
-              <span className={cn('block text-sm font-semibold', indexable ? 'text-indigo-700' : 'text-ink-2')}>
+              <span className="block text-sm font-bold"
+                style={{ color: indexable ? 'var(--brand-ink)' : 'var(--ink-2)' }}>
                 Show my profile in search engines {indexable ? '· on' : '· off'}
               </span>
               <span className="block text-xs text-ink-3 leading-relaxed mt-0.5">
@@ -555,10 +570,9 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
       </Section>
       )}
 
-      {/* ── Social links ── */}
       {/* ── Taste ── */}
       {activeTab === 'taste' && (
-      <Section title="Taste" icon={Sparkles} accent="#22c55e">
+      <Section title="Taste" icon={Sparkles}>
         <form onSubmit={handleTasteSave} className="flex flex-col gap-6">
           {GENRE_GROUPS.map(group => (
             <div key={group.key}>
@@ -571,13 +585,20 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
                       key={g}
                       type="button"
                       onClick={() => toggleGenre(group.key, g)}
+                      // Same chip as onboarding: a wash and the hue as text.
+                      // A solid fill put --ink on a mid-tone colour, which on
+                      // paper is dark-on-dark.
                       className={cn(
-                        'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all',
-                        active ? 'text-ink' : 'bg-sunken text-ink-2 border-line hover:bg-sunken hover:text-ink'
+                        'inline-flex items-center h-8 px-3 rounded-ui text-[13px] font-bold border transition-colors',
+                        active ? '' : 'bg-surface text-ink-2 border-line-firm hover:bg-sunken hover:text-ink'
                       )}
-                      style={active ? { background: group.accent, borderColor: group.accent } : undefined}
+                      style={active ? {
+                        background: `color-mix(in srgb, ${group.accent} 12%, transparent)`,
+                        borderColor: `color-mix(in srgb, ${group.accent} 40%, transparent)`,
+                        color: group.accent,
+                      } : undefined}
                     >
-                      {active && <Check className="w-3 h-3 inline mr-1 -mt-0.5" />}
+                      {active && <Check className="w-3.5 h-3.5 mr-1.5" />}
                       {g}
                     </button>
                   )
@@ -615,7 +636,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
       )}
 
       {activeTab === 'social' && (
-      <Section title="Social links" icon={LinkIcon} accent="#a78bfa">
+      <Section title="Social links" icon={LinkIcon}>
         <div className="flex flex-col gap-3">
           {[
             { key: 'twitter', icon: XIcon, label: 'X', placeholder: '@username' },
@@ -634,7 +655,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
                   placeholder={placeholder}
                   value={social[key as keyof SocialLinks] ?? ''}
                   onChange={e => setSocial(s => ({ ...s, [key]: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 text-sm focus:outline-none focus:border-blue-500/50 transition-all"
+                  className="w-full px-3 py-2 text-sm rounded-ui bg-surface border border-line-firm text-ink placeholder-ink-3 outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
                 />
               </div>
             </div>
@@ -646,7 +667,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
 
       {/* ── Notifications ── */}
       {activeTab === 'notifications' && (
-      <Section title="Notifications" icon={BellRing} accent="#2dd4bf">
+      <Section title="Notifications" icon={BellRing}>
         <button
           type="button"
           onClick={toggleDigest}
@@ -677,7 +698,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
 
       {/* ── Email change ── */}
       {activeTab === 'email' && (
-      <Section title="Change email" icon={Mail} accent="#f59e0b">
+      <Section title="Change email" icon={Mail}>
         <form onSubmit={handleEmailChange} className="flex flex-col gap-4">
           <Input
             id="current_email" label="Current email"
@@ -700,7 +721,7 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
 
       {/* ── Password change ── */}
       {activeTab === 'password' && (
-      <Section title="Change password" icon={Lock} accent="#f87171">
+      <Section title="Change password" icon={Lock}>
         <form onSubmit={handlePasswordChange} className="flex flex-col gap-4">
           <Input
             id="new_password" label="New password" type="password"
@@ -724,9 +745,13 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
 
       {/* ── Delete account ── */}
       {activeTab === 'danger' && (
-      <Section title="Delete account" icon={ShieldAlert} accent="#ef4444">
+      <Section title="Delete account" icon={ShieldAlert} danger>
         <form onSubmit={handleDeleteAccount} className="flex flex-col gap-4">
-          <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-red-500/8 border border-red-500/20">
+          <div className="flex items-start gap-2.5 px-4 py-3 rounded-ui border"
+            style={{
+              background: `color-mix(in srgb, ${DANGER} 12%, transparent)`,
+              borderColor: `color-mix(in srgb, ${DANGER} 32%, transparent)`,
+            }}>
             <AlertCircle className="w-4 h-4 text-red-700 flex-shrink-0 mt-0.5" />
             <div className="text-xs text-ink-2 leading-relaxed">
               <p className="font-semibold text-red-700 mb-1">This cannot be undone.</p>

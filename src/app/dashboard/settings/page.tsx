@@ -20,19 +20,9 @@ export default async function SettingsPage() {
   if (!profile) redirect('/auth/login')
 
   return (
-    <div className="min-h-screen relative">
-      {/* Background blobs — same language as dashboard/landing */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-[15%] -left-[10%] w-[55%] h-[55%] rounded-full blur-[150px]"
-          style={{ background: 'rgba(37,99,235,0.05)' }} />
-        <div className="absolute top-[20%] right-[-10%] w-[45%] h-[45%] rounded-full blur-[140px]"
-          style={{ background: 'rgba(124,58,237,0.05)' }} />
-        <div className="absolute bottom-[-15%] left-[20%] w-[50%] h-[50%] rounded-full blur-[160px]"
-          style={{ background: 'rgba(29,78,216,0.05)' }} />
-      </div>
-
+    <div className="min-h-screen">
       <SiteNav initialProfile={profile} />
-      <main className="relative z-10 max-w-5xl mx-auto px-4 py-8">
+      <main className="max-w-5xl mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-2xl font-black tracking-tight text-ink">Settings</h1>
           <p className="text-ink-2 text-sm mt-1">Update your profile and account</p>

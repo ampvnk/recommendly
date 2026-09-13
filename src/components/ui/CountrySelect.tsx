@@ -89,10 +89,11 @@ export default function CountrySelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         className={cn(
-          'w-full h-11 pl-4 pr-9 rounded-xl bg-sunken border border-line text-ink text-left',
-          'focus:outline-none focus:border-blue-500/50 transition-all',
-          disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:border-line-firm',
-          open && 'border-blue-500/50'
+          'w-full h-11 pl-4 pr-9 rounded-ui bg-surface border border-line-firm text-ink text-left',
+          'outline-none transition-[border-color,box-shadow]',
+          'focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]',
+          disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:bg-sunken',
+          open && 'border-[var(--brand)] shadow-[0_0_0_3px_var(--brand-wash)]'
         )}
       >
         <span className="block truncate">{selected.name}</span>
@@ -105,7 +106,7 @@ export default function CountrySelect({
       {/* The panel is opaque on purpose: a translucent one lets the form text
           behind it bleed through and the list becomes unreadable. */}
       {open && (
-        <div className="absolute z-50 left-0 right-0 top-full mt-2 rounded-2xl border border-line bg-surface shadow-card  overflow-hidden">
+        <div className="absolute z-50 left-0 right-0 top-full mt-2 rounded-ui border border-line bg-surface shadow-lift overflow-hidden">
           <div className="relative border-b border-line">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-3 pointer-events-none" />
             <input
@@ -141,7 +142,7 @@ export default function CountrySelect({
                 >
                   <span className="flex-1 truncate">{c.name}</span>
                   <span className="text-[11px] text-ink-3 font-mono flex-shrink-0">{c.code}</span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-blue-700 flex-shrink-0" />}
+                  {isSelected && <Check className="w-3.5 h-3.5 flex-shrink-0" style={{ color: 'var(--brand-ink)' }} />}
                 </button>
               )
             })}
