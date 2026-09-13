@@ -34,7 +34,7 @@ export default function InviteModal({ username, used, limit, referrals, onClose 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-sunken " onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 " onClick={onClose}>
       <div className="relative frost-strong rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-card  animate-pop-in" onClick={e => e.stopPropagation()}>
         <div aria-hidden className="absolute -top-28 left-1/2 -translate-x-1/2 w-72 h-52 rounded-full blur-[90px] pointer-events-none" style={{ background: '#6366f1', opacity: 0.16 }} />
 

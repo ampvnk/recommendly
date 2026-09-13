@@ -79,7 +79,7 @@ export default function OnboardingTour({ steps, finishLabel, onClose, onFinish }
           <span className="absolute -inset-1 rounded-2xl border-2 border-blue-400/50 animate-ping" style={{ animationDuration: '1.6s' }} />
         </div>
       ) : (
-        <div className="absolute inset-0 bg-surface/85 backdrop-blur-[2px]" />
+        <div className="absolute inset-0 bg-ink/60 backdrop-blur-[2px]" />
       )}
 
       {/* Card — always dead-center via flexbox. The positioning wrapper carries

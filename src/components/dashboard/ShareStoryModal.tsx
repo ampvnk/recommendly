@@ -4,15 +4,25 @@ import { X, Download, Check, Copy, Share2, Loader2, ImageDown } from 'lucide-rea
 import type { RecommendationList, Category } from '@/types'
 
 // Category visuals for the story canvas
+// Light story. Most feeds are photos or dark, so paper reads as deliberate,
+// and `accent` is the shelf colour from the design system.
+const INK = '#1A1916', INK_2 = '#57544D', INK_3 = '#8E8A80'
+const PAPER = '#FBFAF8', SUNKEN = '#F3F2EF', LINE_FIRM = '#D4D1C9'
+
 const CAT_STYLE: Record<Category, { label: string; a: string; b: string; accent: string }> = {
-  movies: { label: 'Movies', a: '#1d4ed8', b: '#7c3aed', accent: '#60a5fa' },
-  series: { label: 'Series', a: '#6d28d9', b: '#2563eb', accent: '#a78bfa' },
-  books:  { label: 'Books',  a: '#c2410c', b: '#db2777', accent: '#fb923c' },
-  music:  { label: 'Music',  a: '#15803d', b: '#0d9488', accent: '#4ade80' },
-  games:    { label: 'Games',    a: '#b91c1c', b: '#7c3aed', accent: '#f87171' },
-  podcasts: { label: 'Podcasts', a: '#0e7490', b: '#2563eb', accent: '#22d3ee' },
-  places:   { label: 'Places',   a: '#be185d', b: '#c2410c', accent: '#f472b6' },
+  movies: { label: 'Movies', a: '#2B5CE0', b: '#7250D8', accent: '#2B5CE0' },
+  series: { label: 'Series', a: '#7250D8', b: '#2B5CE0', accent: '#7250D8' },
+  books:  { label: 'Books',  a: '#B4700F', b: '#BE3F82', accent: '#B4700F' },
+  music:  { label: 'Music',  a: '#1E8E52', b: '#0E8598', accent: '#1E8E52' },
+  games:    { label: 'Games',    a: '#C93F36', b: '#7250D8', accent: '#C93F36' },
+  podcasts: { label: 'Podcasts', a: '#0E8598', b: '#2B5CE0', accent: '#0E8598' },
+  places:   { label: 'Places',   a: '#BE3F82', b: '#B4700F', accent: '#BE3F82' },
 }
+
+// Instagram draws its profile row over the top of a story and its reply bar
+// over the bottom. Nothing readable may sit outside this band.
+const SAFE_TOP = 250
+const SAFE_BOTTOM = 1670
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath()
@@ -152,7 +162,7 @@ function drawStory(canvas: HTMLCanvasElement, list: RecommendationList) {
   const cat = CAT_STYLE[list.category]
 
   // ── Background ──
-  ctx.fillStyle = '#04071a'
+  ctx.fillStyle = PAPER
   ctx.fillRect(0, 0, W, H)
 
   // Blobs
@@ -163,12 +173,11 @@ function drawStory(canvas: HTMLCanvasElement, list: RecommendationList) {
     ctx.fillStyle = g
     ctx.fillRect(0, 0, W, H)
   }
-  blob(150, 300, 700, cat.a, 0.45)
-  blob(950, 1700, 800, cat.b, 0.40)
-  blob(550, 1000, 500, cat.a, 0.18)
+  blob(150, 380, 700, cat.a, 0.10)
+  blob(950, 1560, 800, cat.b, 0.09)
 
   // ── Logo (top, properly centered group) ──
-  const logoY = 150
+  const logoY = SAFE_TOP + 60
   const logoSize = 72
   const gap = 28
   ctx.font = '800 52px Outfit, system-ui, sans-serif'
@@ -187,22 +196,23 @@ function drawStory(canvas: HTMLCanvasElement, list: RecommendationList) {
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillText('R', groupX + logoSize / 2, logoY + logoSize / 2 + 2)
+  ctx.fillStyle = INK_2
   ctx.font = '800 52px Outfit, system-ui, sans-serif'
   ctx.textAlign = 'left'
   ctx.fillText('Recommendly', groupX + logoSize + gap, logoY + logoSize / 2 + 2)
 
   // ── Category chip (vector icon + label) ──
-  const chipY = 520
+  const chipY = 560
   const chipH = 92
   const iconSize = 46
   ctx.font = '600 44px Outfit, system-ui, sans-serif'
   const labelW = ctx.measureText(cat.label).width
   const chipW = 56 + iconSize + 22 + labelW + 56
   const chipX = (W - chipW) / 2
-  ctx.fillStyle = 'rgba(255,255,255,0.08)'
+  ctx.fillStyle = cat.accent + '1f'
   roundRect(ctx, chipX, chipY, chipW, chipH, chipH / 2)
   ctx.fill()
-  ctx.strokeStyle = cat.accent + '60'
+  ctx.strokeStyle = cat.accent + '4d'
   ctx.lineWidth = 2
   roundRect(ctx, chipX, chipY, chipW, chipH, chipH / 2)
   ctx.stroke()
@@ -213,14 +223,14 @@ function drawStory(canvas: HTMLCanvasElement, list: RecommendationList) {
   ctx.textAlign = 'center'
 
   // ── Headline ──
-  ctx.fillStyle = '#94a3b8'
+  ctx.fillStyle = INK_2
   ctx.font = '500 44px Outfit, system-ui, sans-serif'
-  ctx.fillText('Recommend me', W / 2, 720)
+  ctx.fillText('Recommend me', W / 2, 760)
 
-  ctx.fillStyle = '#ffffff'
+  ctx.fillStyle = INK
   ctx.font = '900 96px Outfit, system-ui, sans-serif'
   const titleLines = wrapText(ctx, list.title, W - 160, 3)
-  let y = 830
+  let y = 880
   for (const line of titleLines) {
     ctx.fillText(line, W / 2, y)
     y += 110
@@ -228,7 +238,7 @@ function drawStory(canvas: HTMLCanvasElement, list: RecommendationList) {
 
   // ── Description ──
   if (list.description) {
-    ctx.fillStyle = '#cbd5e1'
+    ctx.fillStyle = INK_2
     ctx.font = 'italic 400 46px Outfit, system-ui, sans-serif'
     const descLines = wrapText(ctx, `"${list.description}"`, W - 240, 3)
     y += 20
@@ -239,9 +249,9 @@ function drawStory(canvas: HTMLCanvasElement, list: RecommendationList) {
   }
 
   // ── Link sticker placeholder ──
-  const stY = 1320, stH = 190, stW = W - 280
+  const stY = 1270, stH = 190, stW = W - 280
   ctx.setLineDash([18, 14])
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)'
+  ctx.strokeStyle = LINE_FIRM
   ctx.lineWidth = 4
   roundRect(ctx, (W - stW) / 2, stY, stW, stH, 40)
   ctx.stroke()
@@ -253,16 +263,22 @@ function drawStory(canvas: HTMLCanvasElement, list: RecommendationList) {
   const arrowSize = 44
   const totalW = arrowSize + 18 + phW
   const phX = (W - totalW) / 2
-  drawArrowUp(ctx, phX + arrowSize / 2, stY + stH / 2, arrowSize, 'rgba(255,255,255,0.55)')
-  ctx.fillStyle = 'rgba(255,255,255,0.55)'
+  drawArrowUp(ctx, phX + arrowSize / 2, stY + stH / 2, arrowSize, INK_3)
+  ctx.fillStyle = INK_3
   ctx.textAlign = 'left'
   ctx.fillText(phText, phX + arrowSize + 18, stY + stH / 2 + 2)
   ctx.textAlign = 'center'
 
-  // ── Bottom: short brand mention ──
-  ctx.fillStyle = '#64748b'
+  // ── Bottom line, kept clear of Instagram's reply bar ──
+  const footY = SAFE_BOTTOM - 60
   ctx.font = '500 38px Outfit, system-ui, sans-serif'
-  ctx.fillText('no sign-up needed', W / 2, 1680)
+  const footText = 'no sign-up needed'
+  const footW = ctx.measureText(footText).width
+  ctx.fillStyle = SUNKEN
+  roundRect(ctx, (W - footW - 64) / 2, footY - 34, footW + 64, 68, 34)
+  ctx.fill()
+  ctx.fillStyle = INK_3
+  ctx.fillText(footText, W / 2, footY + 2)
 }
 
 export default function ShareStoryModal({ list, shareUrl, onClose }: {
@@ -360,8 +376,8 @@ export default function ShareStoryModal({ list, shareUrl, onClose }: {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/70 backdrop-blur-sm" onClick={onClose}>
-      <div className="frost-strong rounded-3xl shadow-2xl shadow-black/60 w-full max-w-sm max-h-[92vh] flex flex-col overflow-hidden animate-pop-in"
+    <div className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-ink/40" onClick={onClose}>
+      <div className="frost-strong rounded-3xl shadow-lift w-full max-w-sm max-h-[92vh] flex flex-col overflow-hidden animate-pop-in"
         onClick={e => e.stopPropagation()}>
 
         {/* Fixed header — stays put while the preview scrolls */}

@@ -90,7 +90,7 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-sunken " onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 " onClick={onClose}>
       <div
         className="relative frost-strong rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-card  animate-pop-in"
         onClick={e => e.stopPropagation()}

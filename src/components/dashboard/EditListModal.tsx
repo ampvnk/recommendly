@@ -66,7 +66,7 @@ export default function EditListModal({ list, onClose, onDeleted, onSaved }: {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-sunken " onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 " onClick={onClose}>
       <div className="frost-strong rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-card  animate-pop-in" onClick={e => e.stopPropagation()}>
         {/* Fixed header — stays put while the form scrolls */}
         <div className="shrink-0 flex items-center justify-between px-6 pt-6 pb-5">
