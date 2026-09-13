@@ -61,14 +61,17 @@ export default async function DashboardPage() {
     }
   }
 
-  // Shelf allowance (base 2 + referrals). Degrades to base 2 if migration 017
-  // hasn't run yet.
+  // Shelf allowance (base 2 + referrals, none for admins). Degrades to base 2
+  // if migration 017 hasn't run, and to limited if 025 hasn't: `unlimited`
+  // simply reads as undefined against the older function.
   let shelfLimit = 2
   let referralCount = 0
+  let unlimitedShelves = false
   const { data: shelfData } = await supabase.rpc('my_shelf_limit')
   if (Array.isArray(shelfData) && shelfData[0]) {
     shelfLimit = shelfData[0].allowed ?? 2
     referralCount = shelfData[0].referrals ?? 0
+    unlimitedShelves = shelfData[0].unlimited === true
   }
 
   // Personal library — degrades to empty if the table doesn't exist yet
@@ -113,6 +116,7 @@ export default async function DashboardPage() {
       newBadges={newBadges}
       recommenders={recommenders}
       shelfLimit={shelfLimit}
+      unlimitedShelves={unlimitedShelves}
       referralCount={referralCount}
     />
   )

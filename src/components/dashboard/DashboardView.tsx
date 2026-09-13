@@ -131,7 +131,7 @@ export interface RecommenderProfile {
 }
 
 // ── Main DashboardView ───────────────────────────────────────────
-export default function DashboardView({ profile, lists, library = [], earnedDates = {}, newBadges = [], recommenders = {}, shelfLimit = 2, referralCount = 0 }: {
+export default function DashboardView({ profile, lists, library = [], earnedDates = {}, newBadges = [], recommenders = {}, shelfLimit = 2, referralCount = 0, unlimitedShelves = false }: {
   profile: Profile
   lists: RecommendationList[]
   library?: LibraryItem[]
@@ -139,6 +139,8 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
   newBadges?: string[]
   recommenders?: Record<string, RecommenderProfile>
   shelfLimit?: number
+  /** Admins have no shelf limit; see migration 025. */
+  unlimitedShelves?: boolean
   referralCount?: number
 }) {
   const router = useRouter()
@@ -520,7 +522,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 </span>
               )}
             </button>
-            {localLists.length >= shelfLimit ? (
+            {!unlimitedShelves && localLists.length >= shelfLimit ? (
               <button
                 data-tour="new-list"
                 onClick={() => setShowInvite(true)}
@@ -533,11 +535,14 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
               <button
                 data-tour="new-list"
                 onClick={() => setShowCreate(true)}
-                title={`${localLists.length}/${shelfLimit} shelves used`}
+                title={unlimitedShelves ? 'New list' : `${localLists.length}/${shelfLimit} shelves used`}
                 className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-bold rounded-full bg-brand shadow-lift transition-transform hover:-translate-y-0.5"
               >
                 <Plus className="w-4 h-4" /> New list
-                <span className="text-[11px] font-bold text-white/70">{localLists.length}/{shelfLimit}</span>
+                {/* No counter when there is nothing to count towards. */}
+                {!unlimitedShelves && (
+                  <span className="text-[11px] font-bold text-white/70">{localLists.length}/{shelfLimit}</span>
+                )}
               </button>
             )}
           </div>
