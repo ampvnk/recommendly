@@ -44,8 +44,8 @@ function CopyBtn({ url, size = 'md' }: { url: string; size?: 'sm' | 'md' }) {
       'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card hover:',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40',
       copied
-        ? 'bg-green-500/20 border-green-500/50 text-green-700'
-        : 'bg-blue-500/12 border-blue-500/35 text-blue-700 hover:bg-blue-500/20 hover:border-blue-500/50',
+        ? 'bg-green-500/15 border-green-500/40 text-green-700'
+        : 'bg-surface border-line-firm text-ink-2 hover:text-ink hover:bg-sunken hover:border-line-firm',
       size === 'sm' ? 'h-8 px-3 text-xs' : 'h-9 px-3.5 text-[13px]'
     )}>
       {copied
@@ -81,7 +81,7 @@ function ActionBtn({
   icon: React.ElementType
   label: string
   tip: string
-  tone?: 'neutral' | 'green' | 'blue' | 'pink' | 'red'
+  tone?: 'neutral' | 'green' | 'red'
   active?: boolean
   onClick?: () => void
   href?: string
@@ -90,10 +90,8 @@ function ActionBtn({
   tipAlign?: 'center' | 'right'
 }) {
   const TONES = {
-    neutral: 'bg-sunken border-line text-ink-2 hover:text-ink hover:bg-sunken hover:border-line-firm',
+    neutral: 'bg-surface border-line-firm text-ink-2 hover:text-ink hover:bg-sunken',
     green:   'bg-green-500/12 border-green-500/35 text-green-700 hover:bg-green-500/20 hover:border-green-500/50',
-    blue:    'bg-blue-500/12 border-blue-500/35 text-blue-700 hover:bg-blue-500/20 hover:border-blue-500/50',
-    pink:    'bg-pink-500/12 border-pink-500/35 text-pink-700 hover:bg-pink-500/20 hover:border-pink-500/50',
     red:     'bg-sunken border-line text-ink-2 hover:text-red-700 hover:bg-red-500/15 hover:border-red-500/40',
   }
   const cls = cn(
@@ -639,7 +637,6 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                   <ActionBtn
                     icon={Share2}
                     label="Story"
-                    tone="pink"
                     tip="Generate a ready-made image for your Instagram story, with a spot for the link sticker."
                     onClick={() => setShowShare(true)}
                     iconMotion="group-hover/act:scale-110 group-hover/act:-rotate-12"
