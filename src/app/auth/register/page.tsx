@@ -100,16 +100,16 @@ function RegisterForm() {
         <div className="w-full max-w-sm">
           <div className="glass rounded-2xl p-8 text-center">
             <div className="frost w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-5"
-              style={{ background: 'rgba(37,99,235,0.14)', borderColor: 'rgba(59,130,246,0.30)' }}>
+              style={{ background: 'rgba(37,99,235,0.05)', borderColor: 'rgba(59,130,246,0.30)' }}>
               <Mail className="w-7 h-7 text-blue-400" />
             </div>
-            <h1 className="text-xl font-black text-white tracking-tight mb-2">Check your email</h1>
-            <p className="text-slate-400 text-sm leading-relaxed">
+            <h1 className="text-xl font-black text-ink tracking-tight mb-2">Check your email</h1>
+            <p className="text-ink-2 text-sm leading-relaxed">
               We sent a confirmation link to{' '}
-              <span className="text-white font-semibold">{form.email}</span>.
+              <span className="text-ink font-semibold">{form.email}</span>.
               Click it to activate your account and you&apos;ll land right in your onboarding.
             </p>
-            <p className="text-xs text-slate-600 mt-6">
+            <p className="text-xs text-ink-3 mt-6">
               Wrong email?{' '}
               <button onClick={() => setConfirmEmailSent(false)} className="text-blue-400 hover:text-blue-300 transition-colors">
                 Go back
@@ -125,8 +125,8 @@ function RegisterForm() {
     <div className="min-h-screen flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-white">Create account</h1>
-          <p className="text-slate-400 text-sm mt-1">Start collecting recommendations</p>
+          <h1 className="text-2xl font-bold text-ink">Create account</h1>
+          <p className="text-ink-2 text-sm mt-1">Start collecting recommendations</p>
         </div>
         <div className="glass rounded-2xl p-5 sm:p-6">
           <form onSubmit={handleRegister} className="flex flex-col gap-4">
@@ -173,7 +173,7 @@ function RegisterForm() {
 
             {/* Birth date — used to confirm the 16+ age requirement */}
             <div className="flex flex-col gap-1.5 min-w-0">
-              <label htmlFor="birth_date" className="text-sm font-medium text-slate-300">
+              <label htmlFor="birth_date" className="text-sm font-medium text-ink-2">
                 Birth date
               </label>
               <input
@@ -183,13 +183,13 @@ function RegisterForm() {
                 value={form.birth_date}
                 onChange={update('birth_date')}
                 max={maxBirthDate()}
-                className="w-full min-w-0 h-11 px-4 rounded-xl bg-white/5 border border-white/10 text-slate-100 focus:outline-none focus:border-blue-500/50 transition-all appearance-none [color-scheme:dark]"
+                className="w-full min-w-0 h-11 px-4 rounded-xl bg-sunken border border-line text-ink focus:outline-none focus:border-blue-500/50 transition-all appearance-none [color-scheme:dark]"
               />
             </div>
 
             {/* Country selector */}
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="country" className="text-sm font-medium text-slate-300">
+              <label htmlFor="country" className="text-sm font-medium text-ink-2">
                 Your country
               </label>
               <CountrySelect
@@ -201,7 +201,7 @@ function RegisterForm() {
               {/* Info box */}
               <div className="flex items-start gap-2 mt-1 px-3 py-2.5 rounded-xl bg-blue-500/8 border border-blue-500/15">
                 <Info className="w-3.5 h-3.5 text-blue-400 flex-shrink-0 mt-0.5" />
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <p className="text-xs text-ink-2 leading-relaxed">
                   Your country tunes search results when friends look something up to recommend
                   to you, so local titles, releases and charts surface first instead of results
                   from another market.
@@ -214,7 +214,7 @@ function RegisterForm() {
             {emailTaken && (
               <div className="rounded-xl border border-amber-500/25 bg-amber-500/8 px-4 py-3 text-center">
                 <p className="text-sm text-amber-200 font-semibold">This email already has an account</p>
-                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                <p className="text-xs text-ink-2 mt-1 leading-relaxed">
                   <Link href="/auth/login" className="text-blue-400 hover:text-blue-300 underline">Sign in</Link>
                   {' '}instead, or{' '}
                   <Link href="/auth/forgot-password" className="text-blue-400 hover:text-blue-300 underline">reset your password</Link>
@@ -230,13 +230,13 @@ function RegisterForm() {
                 required
                 checked={agreed}
                 onChange={e => setAgreed(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded border-white/20 bg-white/5 accent-blue-600 cursor-pointer"
+                className="mt-0.5 w-4 h-4 rounded border-line-firm bg-sunken accent-blue-600 cursor-pointer"
               />
-              <span className="text-[11px] text-slate-400 leading-relaxed">
+              <span className="text-[11px] text-ink-2 leading-relaxed">
                 I confirm I am at least 16 years old and agree to the{' '}
-                <Link href="/terms" target="_blank" className="text-slate-300 underline hover:text-white transition-colors">Terms of Service</Link>
+                <Link href="/terms" target="_blank" className="text-ink-2 underline hover:text-ink transition-colors">Terms of Service</Link>
                 {' '}and{' '}
-                <Link href="/privacy" target="_blank" className="text-slate-300 underline hover:text-white transition-colors">Privacy Policy</Link>.
+                <Link href="/privacy" target="_blank" className="text-ink-2 underline hover:text-ink transition-colors">Privacy Policy</Link>.
               </span>
             </label>
 
@@ -244,15 +244,15 @@ function RegisterForm() {
               Create account
             </Button>
 
-            <p className="text-[11px] text-slate-600 text-center leading-relaxed">
+            <p className="text-[11px] text-ink-3 text-center leading-relaxed">
               By creating an account you agree to our{' '}
-              <Link href="/terms" className="text-slate-400 hover:text-white transition-colors underline">Terms of Service</Link>
+              <Link href="/terms" className="text-ink-2 hover:text-ink transition-colors underline">Terms of Service</Link>
               {' '}and{' '}
-              <Link href="/privacy" className="text-slate-400 hover:text-white transition-colors underline">Privacy Policy</Link>.
+              <Link href="/privacy" className="text-ink-2 hover:text-ink transition-colors underline">Privacy Policy</Link>.
             </p>
           </form>
         </div>
-        <p className="text-center text-sm text-slate-500 mt-4">
+        <p className="text-center text-sm text-ink-3 mt-4">
           Already have an account?{' '}
           <Link href="/auth/login" className="text-blue-400 hover:text-blue-300">
             Sign in

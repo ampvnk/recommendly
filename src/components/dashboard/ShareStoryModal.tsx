@@ -368,16 +368,16 @@ export default function ShareStoryModal({ list, shareUrl, onClose }: {
         <div className="shrink-0 flex items-center justify-between px-5 sm:px-6 pt-5 sm:pt-6 pb-4">
           <div className="flex items-center gap-2">
             <Share2 className="w-4 h-4 text-pink-400" />
-            <h3 className="text-sm font-bold text-white">Share to Instagram Story</h3>
+            <h3 className="text-sm font-bold text-ink">Share to Instagram Story</h3>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-500 hover:text-white hover:bg-white/10 transition-all" aria-label="Close">
+          <button onClick={onClose} className="p-1.5 rounded-lg text-ink-3 hover:text-ink hover:bg-sunken transition-all" aria-label="Close">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="overflow-y-auto modal-scroll px-5 sm:px-6 pb-5 sm:pb-6">
         {/* Preview */}
-        <div className="rounded-2xl overflow-hidden border border-white/10 mb-4 bg-black/40">
+        <div className="rounded-2xl overflow-hidden border border-line mb-4 bg-black/40">
           <canvas ref={canvasRef} className="w-full h-auto block" style={{ aspectRatio: '1080 / 1920' }} />
         </div>
 
@@ -392,7 +392,7 @@ export default function ShareStoryModal({ list, shareUrl, onClose }: {
                 Share to Instagram Story
               </button>
               <button onClick={saveImage} disabled={busy !== null}
-                className="frost flex items-center justify-center gap-2 w-full px-4 py-3 text-slate-200 hover:text-white text-sm font-semibold rounded-xl transition-all hover:bg-white/10 disabled:opacity-60">
+                className="frost flex items-center justify-center gap-2 w-full px-4 py-3 text-ink hover:text-ink text-sm font-semibold rounded-xl transition-all hover:bg-sunken disabled:opacity-60">
                 {busy === 'save' ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageDown className="w-4 h-4" />}
                 Save to photos
               </button>
@@ -404,26 +404,26 @@ export default function ShareStoryModal({ list, shareUrl, onClose }: {
             </button>
           )}
           <button onClick={copyLink}
-            className="frost flex items-center justify-center gap-2 w-full px-4 py-3 text-slate-300 hover:text-white text-sm font-semibold rounded-xl transition-all hover:bg-white/10">
+            className="frost flex items-center justify-center gap-2 w-full px-4 py-3 text-ink-2 hover:text-ink text-sm font-semibold rounded-xl transition-all hover:bg-sunken">
             {copied ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
             {copied ? 'Link copied!' : 'Copy list link for the sticker'}
           </button>
         </div>
 
-        <p className="text-[11px] text-slate-500 leading-relaxed mt-4">
+        <p className="text-[11px] text-ink-3 leading-relaxed mt-4">
           {canShareFiles ? (
             <>
-              <span className="text-slate-300 font-semibold">On your phone:</span> tap{' '}
-              <span className="text-slate-300">Share to Instagram Story</span>, pick{' '}
-              <span className="text-slate-300">Stories</span>, then add Instagram&apos;s{' '}
-              <span className="text-slate-300">Link sticker</span> with your copied list link. Or{' '}
-              <span className="text-slate-300">Save to photos</span> to post it later.
+              <span className="text-ink-2 font-semibold">On your phone:</span> tap{' '}
+              <span className="text-ink-2">Share to Instagram Story</span>, pick{' '}
+              <span className="text-ink-2">Stories</span>, then add Instagram&apos;s{' '}
+              <span className="text-ink-2">Link sticker</span> with your copied list link. Or{' '}
+              <span className="text-ink-2">Save to photos</span> to post it later.
             </>
           ) : (
             <>
-              <span className="text-slate-300 font-semibold">How to:</span> download the image, add it to your story,
-              then use Instagram&apos;s <span className="text-slate-300">Link sticker</span> and paste your copied list link
-              into the dashed area. <span className="text-slate-400">Tip: open this on your phone to share to Instagram in one tap.</span>
+              <span className="text-ink-2 font-semibold">How to:</span> download the image, add it to your story,
+              then use Instagram&apos;s <span className="text-ink-2">Link sticker</span> and paste your copied list link
+              into the dashed area. <span className="text-ink-2">Tip: open this on your phone to share to Instagram in one tap.</span>
             </>
           )}
         </p>

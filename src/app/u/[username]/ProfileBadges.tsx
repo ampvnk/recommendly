@@ -44,8 +44,8 @@ export default function ProfileBadges({ earnedIds }: { earnedIds: string[] }) {
             <open.Icon className="w-4 h-4" style={{ color: open.accent }} />
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-bold text-white">{open.name}</p>
-            <p className="text-xs text-slate-400">{open.desc}</p>
+            <p className="text-sm font-bold text-ink">{open.name}</p>
+            <p className="text-xs text-ink-2">{open.desc}</p>
           </div>
         </div>
       )}

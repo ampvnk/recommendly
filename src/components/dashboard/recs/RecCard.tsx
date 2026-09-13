@@ -17,16 +17,16 @@ function PersonalNote({ value, onSave }: { value: string | null; onSave: (note: 
   const [draft, setDraft] = useState(value ?? '')
 
   if (!open && !value) return (
-    <button onClick={() => setOpen(true)} className="flex items-center gap-1 text-[11px] text-slate-600 hover:text-slate-400 transition-colors">
+    <button onClick={() => setOpen(true)} className="flex items-center gap-1 text-[11px] text-ink-3 hover:text-ink-2 transition-colors">
       <PenLine className="w-3 h-3" /> Add note
     </button>
   )
 
   if (!open && value) return (
     <div className="flex items-start gap-1.5 group/note">
-      <PenLine className="w-3.5 h-3.5 text-slate-600 mt-0.5 flex-shrink-0" />
-      <p className="text-[13px] text-slate-300 italic flex-1 leading-relaxed">&ldquo;{value}&rdquo;</p>
-      <button onClick={() => { setDraft(value); setOpen(true) }} className="opacity-0 group-hover/note:opacity-100 transition-opacity text-slate-600 hover:text-slate-300">
+      <PenLine className="w-3.5 h-3.5 text-ink-3 mt-0.5 flex-shrink-0" />
+      <p className="text-[13px] text-ink-2 italic flex-1 leading-relaxed">&ldquo;{value}&rdquo;</p>
+      <button onClick={() => { setDraft(value); setOpen(true) }} className="opacity-0 group-hover/note:opacity-100 transition-opacity text-ink-3 hover:text-ink-2">
         <PenLine className="w-3 h-3" />
       </button>
     </div>
@@ -40,7 +40,7 @@ function PersonalNote({ value, onSave }: { value: string | null; onSave: (note: 
         onChange={e => setDraft(e.target.value)}
         placeholder="Your note after watching..."
         ref={desktopAutoFocus}
-        className="w-full px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-blue-500/40 resize-none"
+        className="w-full px-2.5 py-1.5 rounded-lg bg-sunken border border-line text-xs text-ink placeholder-ink-3 focus:outline-none focus:border-blue-500/40 resize-none"
       />
       <div className="flex gap-1.5">
         <button onClick={() => { onSave(draft); setOpen(false) }}
@@ -48,7 +48,7 @@ function PersonalNote({ value, onSave }: { value: string | null; onSave: (note: 
           Save
         </button>
         <button onClick={() => setOpen(false)}
-          className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 text-[11px] transition-colors">
+          className="px-2.5 py-1 rounded-lg bg-sunken hover:bg-sunken text-ink-2 text-[11px] transition-colors">
           Cancel
         </button>
         {value && (
@@ -90,8 +90,8 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
   return (
     <div
       className={cn(
-        'relative group rounded-2xl border-2 backdrop-blur-xl flex flex-col overflow-hidden shadow-lg shadow-black/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/50',
-        selected ? 'border-blue-500/60 bg-blue-500/8' : 'border-white/10 bg-white/[0.04] hover:border-white/20',
+        'relative group rounded-2xl border-2 backdrop-blur-xl flex flex-col overflow-hidden shadow-card  transition-all duration-300 hover:-translate-y-1 hover:shadow-card hover:',
+        selected ? 'border-blue-500/60 bg-blue-500/8' : 'border-line bg-sunken hover:border-line-firm',
         selectMode && 'cursor-pointer',
         isArchived && 'opacity-70'
       )}
@@ -110,9 +110,9 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
         )}>
           <button onClick={e => { e.stopPropagation(); onSelect(rec.id) }}
             className={cn('w-5 h-5 rounded-md flex items-center justify-center border-2 transition-all',
-              selected ? 'bg-blue-600 border-blue-500' : 'bg-black/70 border-white/30 hover:border-white/60'
+              selected ? 'bg-blue-600 border-blue-500' : 'bg-black/70 border-line-firm hover:border-white/60'
             )}>
-            {selected && <Check className="w-3 h-3 text-white" />}
+            {selected && <Check className="w-3 h-3 text-ink" />}
           </button>
         </div>
 
@@ -133,7 +133,7 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
               <Icon className="w-7 h-7" style={{ color: accent }} />
             </div>
           ) : (
-            <div className="w-16 h-[92px] rounded-xl bg-black/50 border border-white/10 flex-shrink-0 overflow-hidden shadow-lg">
+            <div className="w-16 h-[92px] rounded-xl bg-black/50 border border-line flex-shrink-0 overflow-hidden shadow-card">
               {meta?.poster_url
                 ? <Image src={meta.poster_url} alt={rec.item_title} width={64} height={92} className="w-full h-full object-cover" />
                 : <div className="w-full h-full flex items-center justify-center" style={{ background: `${accent}18` }}>
@@ -143,8 +143,8 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
             </div>
           )}
           <div className="flex-1 min-w-0 flex flex-col">
-            <h4 className="font-black text-[15px] leading-tight text-white line-clamp-2">{rec.item_title}</h4>
-            <p className="text-xs text-slate-400 mt-1 truncate">
+            <h4 className="font-black text-[15px] leading-tight text-ink line-clamp-2">{rec.item_title}</h4>
+            <p className="text-xs text-ink-2 mt-1 truncate">
               {[meta?.year, meta?.author || meta?.artist, listCategory === 'places' ? meta?.description : null]
                 .filter(Boolean).join(' · ') || CATEGORY_CONFIG[listCategory].label}
             </p>
@@ -156,11 +156,11 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
 
         {/* Why they recommended it — the most valuable part of the card */}
         {notes.map((n, i) => (
-          <div key={i} className="relative rounded-xl px-3.5 py-2.5 bg-white/[0.05] border border-white/10">
+          <div key={i} className="relative rounded-xl px-3.5 py-2.5 bg-sunken border border-line">
             <Quote aria-hidden className="absolute top-2 right-2.5 w-4 h-4 opacity-20" style={{ color: accent }} />
-            <p className="text-[13px] text-slate-200 italic leading-relaxed pr-5">{n.note}</p>
+            <p className="text-[13px] text-ink italic leading-relaxed pr-5">{n.note}</p>
             {groupCount > 1 && n.name && (
-              <p className="text-[11px] text-slate-500 mt-1 not-italic">{n.name}</p>
+              <p className="text-[11px] text-ink-3 mt-1 not-italic">{n.name}</p>
             )}
           </div>
         ))}
@@ -182,7 +182,7 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
               'group/done flex items-center gap-1.5 h-9 px-3.5 rounded-xl border text-xs font-bold transition-all hover:-translate-y-0.5',
               isDone
                 ? 'bg-green-500/25 border-green-500/50 text-green-300'
-                : 'bg-white/5 border-white/12 text-slate-300 hover:bg-white/10 hover:border-white/25 hover:text-white'
+                : 'bg-sunken border-line text-ink-2 hover:bg-sunken hover:border-line-firm hover:text-ink'
             )}
           >
             <DoneMark done={isDone} className="w-4 h-4" />
@@ -191,14 +191,14 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
           <button
             onClick={() => onUpdate(rec.id, { status: isArchived ? 'new' : 'archived' })}
             title={isArchived ? 'Move back to inbox' : 'Tuck away without marking it done'}
-            className="flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white/5 border border-white/10 text-slate-400 text-xs font-bold transition-all hover:text-white hover:bg-white/10 hover:-translate-y-0.5"
+            className="flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-sunken border border-line text-ink-2 text-xs font-bold transition-all hover:text-ink hover:bg-sunken hover:-translate-y-0.5"
           >
             {isArchived ? <><RotateCcw className="w-4 h-4" /> Restore</> : <><Archive className="w-4 h-4" /> Archive</>}
           </button>
           <button
             onClick={() => onDelete(rec.id)}
             title="Delete"
-            className="ml-auto w-9 h-9 rounded-xl flex items-center justify-center text-slate-600 hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/25 transition-all"
+            className="ml-auto w-9 h-9 rounded-xl flex items-center justify-center text-ink-3 hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/25 transition-all"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -206,29 +206,29 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
       </div>
 
       {/* Footer — who sent it, with a face */}
-      <div className="relative flex items-center gap-2 px-4 py-2.5 border-t border-white/8 bg-black/20">
+      <div className="relative flex items-center gap-2 px-4 py-2.5 border-t border-line bg-black/20">
         {from ? (
           <a href={`/u/${from.username}`} target="_blank" rel="noopener noreferrer"
             onClick={e => e.stopPropagation()}
             title={`@${from.username} · verified account`}
             className="flex items-center gap-2 min-w-0 group/from">
-            <span className="w-6 h-6 rounded-full overflow-hidden flex-shrink-0 border border-white/20">
+            <span className="w-6 h-6 rounded-full overflow-hidden flex-shrink-0 border border-line-firm">
               <Avatar src={from.avatar_url} seed={from.username} size={24} className="w-full h-full object-cover" />
             </span>
             <span className="text-xs font-bold text-blue-400 group-hover/from:text-blue-300 truncate transition-colors">
               {from.display_name || from.username}
             </span>
-            <span className="text-[10px] text-slate-600 flex-shrink-0">· verified</span>
+            <span className="text-[10px] text-ink-3 flex-shrink-0">· verified</span>
           </a>
         ) : rec.recommender_name ? (
           <>
-            <span className="w-6 h-6 rounded-full overflow-hidden flex-shrink-0 border border-white/15 opacity-80">
+            <span className="w-6 h-6 rounded-full overflow-hidden flex-shrink-0 border border-line opacity-80">
               <Avatar seed={rec.recommender_name} size={24} className="w-full h-full object-cover" />
             </span>
-            <span className="text-xs font-semibold text-slate-300 truncate">{rec.recommender_name}</span>
+            <span className="text-xs font-semibold text-ink-2 truncate">{rec.recommender_name}</span>
           </>
         ) : (
-          <span className="text-xs text-slate-600">Anonymous</span>
+          <span className="text-xs text-ink-3">Anonymous</span>
         )}
       </div>
     </div>

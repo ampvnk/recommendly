@@ -81,11 +81,11 @@ export default function SiteNav({
     return () => document.removeEventListener('pointerdown', onClick)
   }, [])
 
-  const linkCls = 'px-3 py-2 rounded-full text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all'
+  const linkCls = 'px-3 py-2 rounded-full text-sm font-medium text-ink-2 hover:text-ink hover:bg-sunken transition-all'
 
   return (
     <header className="sticky top-0 z-50 flex justify-center pt-3 sm:pt-4 px-3 pb-2">
-      <nav className="frost flex items-center gap-1 px-2 py-1.5 rounded-full shadow-xl shadow-black/40 max-w-[calc(100vw-1.5rem)]">
+      <nav className="frost flex items-center gap-1 px-2 py-1.5 rounded-full shadow-card  max-w-[calc(100vw-1.5rem)]">
 
         {back && (
           <>
@@ -93,21 +93,21 @@ export default function SiteNav({
               <ArrowLeft className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Back</span>
             </Link>
-            <span className="w-px h-4 bg-white/10" />
+            <span className="w-px h-4 bg-sunken" />
           </>
         )}
 
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 group flex-shrink-0">
           <span className="w-6 h-6 rounded-md flex items-center justify-center text-white text-xs font-black transition-transform group-hover:scale-110 group-hover:-rotate-6 bg-brand">R</span>
-          <span className="text-sm font-bold tracking-tight text-white hidden sm:inline">Recommendly</span>
+          <span className="text-sm font-bold tracking-tight text-ink hidden sm:inline">Recommendly</span>
           <BetaBadge />
         </Link>
 
         {/* Section links — landing only, desktop */}
         {sections && (
           <>
-            <span className="hidden md:block w-px h-4 bg-white/10" />
+            <span className="hidden md:block w-px h-4 bg-sunken" />
             {SECTIONS.map(s => (
               <a key={s.href} href={s.href} className={cn(linkCls, 'hidden md:block')}>{s.label}</a>
             ))}
@@ -118,17 +118,17 @@ export default function SiteNav({
             every screen size. Label collapses to the icon when space is tight. */}
         {profile && (
           <>
-            <span className="w-px h-4 bg-white/10 flex-shrink-0" />
+            <span className="w-px h-4 bg-sunken flex-shrink-0" />
             <Link href="/dashboard" aria-label="Dashboard"
               className={cn(linkCls, 'flex items-center gap-1.5 flex-shrink-0',
-                pathname === '/dashboard' && 'bg-white/12 text-white')}>
+                pathname === '/dashboard' && 'bg-sunken text-ink')}>
               <LayoutDashboard className="w-4 h-4 flex-shrink-0" />
               <span className="hidden sm:inline">Dashboard</span>
             </Link>
           </>
         )}
 
-        <span className="w-px h-4 bg-white/10 flex-shrink-0" />
+        <span className="w-px h-4 bg-sunken flex-shrink-0" />
 
         {/* ── Right side ── */}
         {profile ? (
@@ -136,15 +136,15 @@ export default function SiteNav({
              dashboard header card now. The avatar just shows who is signed in
              and doubles as the way in. */
           <Link href="/dashboard" aria-label="Dashboard"
-            className="ml-0.5 flex-shrink-0 flex items-center rounded-full p-1 hover:bg-white/10 transition-all">
-            <span className="w-8 h-8 rounded-full overflow-hidden bg-white/10 border-2 border-white/20 flex-shrink-0 block">
+            className="ml-0.5 flex-shrink-0 flex items-center rounded-full p-1 hover:bg-sunken transition-all">
+            <span className="w-8 h-8 rounded-full overflow-hidden bg-sunken border-2 border-line-firm flex-shrink-0 block">
               <Avatar src={profile.avatar_url} seed={profile.username} size={32} className="w-full h-full object-cover" />
             </span>
           </Link>
         ) : loaded ? (
           <>
             <Link href="/auth/login"
-              className="px-2.5 sm:px-3 py-2 rounded-full text-sm font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-all flex-shrink-0">
+              className="px-2.5 sm:px-3 py-2 rounded-full text-sm font-medium text-ink hover:text-ink hover:bg-sunken transition-all flex-shrink-0">
               Sign in
             </Link>
             <Link href="/auth/register"
@@ -162,14 +162,14 @@ export default function SiteNav({
         {sections && (
           <div className="relative md:hidden flex-shrink-0" ref={navRef}>
             <button onClick={() => setNavOpen(o => !o)} aria-label="Menu"
-              className="flex items-center justify-center w-9 h-9 rounded-full text-slate-200 hover:text-white hover:bg-white/10 transition-all">
+              className="flex items-center justify-center w-9 h-9 rounded-full text-ink hover:text-ink hover:bg-sunken transition-all">
               {navOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
             {navOpen && (
-              <div className="frost-strong absolute right-0 top-full mt-2 w-52 rounded-2xl shadow-2xl shadow-black/60 overflow-hidden animate-pop-in p-1.5 flex flex-col">
+              <div className="frost-strong absolute right-0 top-full mt-2 w-52 rounded-2xl shadow-card  overflow-hidden animate-pop-in p-1.5 flex flex-col">
                 {SECTIONS.map(s => (
                   <a key={s.href} href={s.href} onClick={() => setNavOpen(false)}
-                    className="px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 active:bg-white/10 hover:text-white hover:bg-white/8 transition-all">
+                    className="px-3 py-2.5 rounded-xl text-sm font-medium text-ink-2 active:bg-sunken hover:text-ink hover:bg-sunken transition-all">
                     {s.label}
                   </a>
                 ))}

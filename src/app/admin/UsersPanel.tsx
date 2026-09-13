@@ -76,8 +76,8 @@ export default function UsersPanel({ initialUsers, available }: {
     return (
       <div className="flex items-start gap-2 px-3.5 py-3 rounded-xl bg-amber-500/8 border border-amber-500/20">
         <TriangleAlert className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
-        <p className="text-xs text-slate-400 leading-relaxed">
-          User tools not available. Run <span className="text-slate-300">supabase/migrations/021_admin_user_tools.sql</span> in the Supabase SQL editor.
+        <p className="text-xs text-ink-2 leading-relaxed">
+          User tools not available. Run <span className="text-ink-2">supabase/migrations/021_admin_user_tools.sql</span> in the Supabase SQL editor.
         </p>
       </div>
     )
@@ -90,14 +90,14 @@ export default function UsersPanel({ initialUsers, available }: {
       {/* Search + AI scan */}
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ink-3" />
           <input
             type="text" value={query}
             onChange={e => search(e.target.value)}
             placeholder="Search username, name or email…"
-            className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/40 transition-all"
+            className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-sunken border border-line text-sm text-ink placeholder-ink-3 focus:outline-none focus:border-blue-500/40 transition-all"
           />
-          {searching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500 animate-spin" />}
+          {searching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-ink-3 animate-spin" />}
         </div>
         <button
           onClick={scanWithAi}
@@ -111,7 +111,7 @@ export default function UsersPanel({ initialUsers, available }: {
       </div>
 
       {/* Legend */}
-      <p className="text-[11px] text-slate-600 flex items-center gap-3 px-1">
+      <p className="text-[11px] text-ink-3 flex items-center gap-3 px-1">
         <span className="flex items-center gap-1"><ShieldQuestion className="w-3 h-3 text-amber-400" /> word-filter match{flaggedCount > 0 && <strong className="text-amber-400">({flaggedCount})</strong>}</span>
         <span className="flex items-center gap-1"><Sparkles className="w-3 h-3 text-violet-400" /> AI-flagged{aiFlags.size > 0 && <strong className="text-violet-400">({aiFlags.size})</strong>}</span>
       </p>
@@ -119,7 +119,7 @@ export default function UsersPanel({ initialUsers, available }: {
       {/* Rows */}
       <div className="flex flex-col gap-1.5">
         {users.length === 0 && (
-          <div className="frost rounded-2xl py-10 text-center text-sm text-slate-500">No users match.</div>
+          <div className="frost rounded-2xl py-10 text-center text-sm text-ink-3">No users match.</div>
         )}
         {users.map(u => {
           const wordFlag = usernameHasProfanity(u.username) || containsProfanity(u.display_name)
@@ -133,16 +133,16 @@ export default function UsersPanel({ initialUsers, available }: {
               !wordFlag && aiReason && 'ring-violet-500/40'
             )}>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-white truncate flex items-center gap-1.5">
+                <p className="text-sm font-bold text-ink truncate flex items-center gap-1.5">
                   @{u.username}
                   {wordFlag && <ShieldQuestion className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />}
                   {aiReason && <Sparkles className="w-3.5 h-3.5 text-violet-400 flex-shrink-0" />}
                 </p>
-                <p className="text-[11px] text-slate-500 truncate">
+                <p className="text-[11px] text-ink-3 truncate">
                   {u.display_name && u.display_name !== u.username ? `${u.display_name} · ` : ''}{u.email}
                   {aiReason && <span className="text-violet-400"> · AI: {aiReason}</span>}
                 </p>
-                <p className="text-[10px] text-slate-600 mt-0.5">
+                <p className="text-[10px] text-ink-3 mt-0.5">
                   joined {fmtDate(u.created_at)} · {u.list_count} lists · {u.rec_count} recs
                 </p>
               </div>
@@ -150,7 +150,7 @@ export default function UsersPanel({ initialUsers, available }: {
               {confirmDeleteId === u.id ? (
                 <div className="flex items-center gap-1.5 flex-shrink-0">
                   <button onClick={() => setConfirmDeleteId(null)}
-                    className="h-8 px-3 rounded-lg text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/10 transition-all">
+                    className="h-8 px-3 rounded-lg text-xs font-semibold text-ink-2 hover:text-ink hover:bg-sunken transition-all">
                     Keep
                   </button>
                   <button onClick={() => remove(u)} disabled={isBusy}
@@ -163,12 +163,12 @@ export default function UsersPanel({ initialUsers, available }: {
                 <div className="flex items-center gap-1.5 flex-shrink-0">
                   <button onClick={() => rename(u)} disabled={isBusy}
                     title="Force-rename to a neutral handle (user_xxxxxx)"
-                    className="flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/10 transition-all disabled:opacity-50">
+                    className="flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold text-ink-2 hover:text-ink hover:bg-sunken transition-all disabled:opacity-50">
                     {isBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Pencil className="w-3.5 h-3.5" />}
                     Rename
                   </button>
                   <button onClick={() => setConfirmDeleteId(u.id)}
-                    className="flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-all">
+                    className="flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold text-ink-3 hover:text-red-400 hover:bg-red-500/10 transition-all">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>

@@ -52,12 +52,12 @@ export default function UsernameChecker() {
       <div className="relative">
       <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-3/4 h-10 bg-blue-500/15 rounded-full blur-2xl pointer-events-none" />
       <div className="glass rounded-2xl p-6 relative">
-        <p className="text-sm font-medium text-slate-300 mb-3 text-center">
+        <p className="text-sm font-medium text-ink-2 mb-3 text-center">
           Check if your username is available
         </p>
 
         <div className="relative">
-          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm font-medium pointer-events-none">
+          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-3 text-sm font-medium pointer-events-none">
             <span className="hidden sm:inline">rcmndly.com</span>/u/
           </span>
           <input
@@ -66,10 +66,10 @@ export default function UsernameChecker() {
             onChange={e => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
             placeholder="yourname"
             maxLength={30}
-            className="w-full pl-[3.4rem] sm:pl-[7.5rem] pr-10 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-slate-600 focus:outline-none focus:border-blue-500/40 transition-all font-medium"
+            className="w-full pl-[3.4rem] sm:pl-[7.5rem] pr-10 py-3 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 focus:outline-none focus:border-blue-500/40 transition-all font-medium"
           />
           <div className="absolute right-3 top-1/2 -translate-y-1/2">
-            {status === 'checking' && <Loader2 className="w-4 h-4 text-slate-400 animate-spin" />}
+            {status === 'checking' && <Loader2 className="w-4 h-4 text-ink-2 animate-spin" />}
             {status === 'available' && <Check className="w-4 h-4 text-green-400" />}
             {status === 'taken' && <X className="w-4 h-4 text-red-400" />}
           </div>
@@ -84,7 +84,7 @@ export default function UsernameChecker() {
             <p className="text-xs text-red-400 text-center">Already taken. Try another.</p>
           )}
           {status === 'invalid' && username.length > 0 && (
-            <p className="text-xs text-slate-500 text-center">
+            <p className="text-xs text-ink-3 text-center">
               Min. 3 chars · only letters, numbers and _
             </p>
           )}
@@ -94,7 +94,7 @@ export default function UsernameChecker() {
         {status === 'available' && (
           <button
             onClick={handleClaim}
-            className="mt-3 w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-xl transition-all text-sm shadow-lg shadow-blue-900/30"
+            className="mt-3 w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-xl transition-all text-sm shadow-card shadow-blue-900/30"
           >
             Claim <span className="font-bold">@{username}</span>
             <ArrowRight className="w-4 h-4" />

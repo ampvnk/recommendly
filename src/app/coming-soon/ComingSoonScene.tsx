@@ -106,7 +106,7 @@ export default function ComingSoonScene() {
           </span>
         </div>
 
-        <p className="text-sm font-bold tracking-[0.3em] uppercase text-slate-400 mb-4">Recommendly</p>
+        <p className="text-sm font-bold tracking-[0.3em] uppercase text-ink-2 mb-4">Recommendly</p>
 
         <h1 className="font-black tracking-tighter mb-3"
           style={{
@@ -123,7 +123,7 @@ export default function ComingSoonScene() {
           Coming soon
         </h1>
 
-        <p className="text-2xl font-black text-white/20 tracking-[0.5em]">2026</p>
+        <p className="text-2xl font-black text-ink/20 tracking-[0.5em]">2026</p>
       </main>
     </div>
   )

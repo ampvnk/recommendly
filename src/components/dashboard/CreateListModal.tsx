@@ -92,7 +92,7 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="relative frost-strong rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-2xl shadow-black/50 animate-pop-in"
+        className="relative frost-strong rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden shadow-card  animate-pop-in"
         onClick={e => e.stopPropagation()}
       >
         {/* Accent glow — re-tints with the selected category */}
@@ -101,8 +101,8 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
 
         {/* Fixed header — stays put while the form scrolls */}
         <div className="relative shrink-0 flex items-center justify-between px-5 sm:px-6 pt-5 sm:pt-6 pb-4">
-          <h2 className="text-lg font-bold text-white">New list</h2>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-slate-500 hover:text-white hover:bg-white/10 transition-colors" aria-label="Close">
+          <h2 className="text-lg font-bold text-ink">New list</h2>
+          <button onClick={onClose} className="p-1.5 rounded-lg text-ink-3 hover:text-ink hover:bg-sunken transition-colors" aria-label="Close">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -121,7 +121,7 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
                     type="button"
                     onClick={() => pickCategory(cat)}
                     className={`group flex flex-col items-center gap-1.5 pt-3 pb-2.5 rounded-2xl border transition-all duration-200 hover:-translate-y-0.5 ${
-                      selected ? '' : 'bg-white/[0.03] border-white/8 hover:bg-white/[0.06]'
+                      selected ? '' : 'bg-sunken border-line hover:bg-sunken'
                     }`}
                     style={selected
                       ? { background: `${m.accent}14`, borderColor: `${m.accent}55`, boxShadow: `0 8px 24px ${m.accent}22` }
@@ -138,18 +138,18 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
                 )
               })}
               {/* Teaser cell — completes the 4×2 grid */}
-              <div className="flex flex-col items-center justify-center gap-1.5 pt-3 pb-2.5 rounded-2xl border border-dashed border-white/10 bg-white/[0.01] cursor-default"
+              <div className="flex flex-col items-center justify-center gap-1.5 pt-3 pb-2.5 rounded-2xl border border-dashed border-line bg-white/[0.01] cursor-default"
                 title="Games, podcasts, places… and more shelves are coming">
                 <span className="w-8 h-8 rounded-xl flex items-center justify-center">
-                  <Sparkles className="w-4 h-4 text-slate-700" />
+                  <Sparkles className="w-4 h-4 text-ink-3" />
                 </span>
-                <span className="text-[10px] font-bold text-slate-700">Soon</span>
+                <span className="text-[10px] font-bold text-ink-3">Soon</span>
               </div>
             </div>
 
             {/* ── Name + one-tap suggestions ── */}
             <div className="flex flex-col gap-2">
-              <label htmlFor="list-title" className="text-sm font-medium text-slate-300">List name</label>
+              <label htmlFor="list-title" className="text-sm font-medium text-ink-2">List name</label>
               <input
                 id="list-title"
                 type="text"
@@ -158,7 +158,7 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
                 placeholder={`e.g. ${SUGGESTIONS[category][0]}`}
                 maxLength={60}
                 required
-                className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-white/25 transition-all"
+                className="w-full px-4 py-2.5 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 focus:outline-none focus:border-line-firm transition-all"
                 style={{ caretColor: meta.accent }}
               />
               <div className="flex flex-wrap gap-1.5">
@@ -170,7 +170,7 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
                       type="button"
                       onClick={() => setTitle(active ? '' : sug)}
                       className={`text-[11px] font-medium px-2.5 py-1 rounded-full border transition-all ${
-                        active ? '' : 'border-white/10 bg-white/[0.03] text-slate-400 hover:text-white hover:bg-white/10'
+                        active ? '' : 'border-line bg-sunken text-ink-2 hover:text-ink hover:bg-sunken'
                       }`}
                       style={active ? { background: `${meta.accent}18`, borderColor: `${meta.accent}50`, color: meta.accent } : undefined}
                     >
@@ -184,21 +184,21 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
             {/* ── Optional note, tucked away until needed ── */}
             {showNote ? (
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="list-note" className="text-sm font-medium text-slate-300">Note for friends</label>
+                <label htmlFor="list-note" className="text-sm font-medium text-ink-2">Note for friends</label>
                 <textarea
                   id="list-note" rows={2} ref={desktopAutoFocus}
                   placeholder={NOTE_PLACEHOLDER[category]}
                   value={description}
                   onChange={e => setDescription(e.target.value)}
                   maxLength={200}
-                  className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-100 placeholder-slate-600 focus:outline-none focus:border-white/25 transition-all resize-none"
+                  className="w-full px-4 py-2.5 rounded-xl bg-sunken border border-line text-ink placeholder-ink-3 focus:outline-none focus:border-line-firm transition-all resize-none"
                 />
               </div>
             ) : (
               <button
                 type="button"
                 onClick={() => setShowNote(true)}
-                className="self-start inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-300 transition-colors"
+                className="self-start inline-flex items-center gap-1.5 text-xs text-ink-3 hover:text-ink-2 transition-colors"
               >
                 <MessageSquarePlus className="w-3.5 h-3.5" />
                 Add a note for friends (optional)
@@ -207,17 +207,17 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
 
             {/* ── Live preview — what friends will see ── */}
             <div>
-              <p className="text-[10px] uppercase tracking-widest text-slate-600 font-bold mb-1.5">Friends will see</p>
+              <p className="text-[10px] uppercase tracking-widest text-ink-3 font-bold mb-1.5">Friends will see</p>
               <div className="frost rounded-2xl px-3.5 py-3 flex items-center gap-3">
                 <span className="w-9 h-9 rounded-xl flex items-center justify-center border flex-shrink-0 transition-all duration-300"
                   style={{ background: `${meta.accent}14`, borderColor: `${meta.accent}35` }}>
                   <meta.Icon className="w-4 h-4" style={{ color: meta.accent }} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-white truncate">
+                  <p className="text-sm font-bold text-ink truncate">
                     {title.trim() || SUGGESTIONS[category][0]}
                   </p>
-                  <p className="text-[11px] text-slate-500 flex items-center gap-1">
+                  <p className="text-[11px] text-ink-3 flex items-center gap-1">
                     <LinkIcon className="w-3 h-3" /> rcmndly.com/r/•••••
                   </p>
                 </div>
@@ -234,7 +234,7 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
             <button
               type="submit"
               disabled={loading || !title.trim()}
-              className="w-full py-3 rounded-2xl font-bold text-white transition-all hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0 flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-2xl font-bold text-ink transition-all hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0 flex items-center justify-center gap-2"
               style={{ background: `linear-gradient(135deg, ${meta.accent}, ${meta.accent}99)`, boxShadow: `0 12px 32px ${meta.accent}30` }}
             >
               {loading

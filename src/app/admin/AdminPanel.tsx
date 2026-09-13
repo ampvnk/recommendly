@@ -52,15 +52,15 @@ export default function AdminPanel({ initialEnabled, initialMode, initialMessage
   const active = MODES.find(m => m.key === (enabled ? appliedMode : mode))!
 
   return (
-    <div className="frost-strong rounded-3xl overflow-hidden shadow-xl shadow-black/30">
+    <div className="frost-strong rounded-3xl overflow-hidden shadow-card ">
       {/* Header + status */}
-      <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-white/8">
+      <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-line">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-xl flex items-center justify-center border"
             style={{ background: 'rgba(96,165,250,0.08)', borderColor: 'rgba(96,165,250,0.3)' }}>
             <active.Icon className="w-4 h-4 text-blue-400" />
           </div>
-          <h2 className="text-sm font-bold text-white">Site status</h2>
+          <h2 className="text-sm font-bold text-ink">Site status</h2>
         </div>
         <span className={cn(
           'flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full border',
@@ -87,14 +87,14 @@ export default function AdminPanel({ initialEnabled, initialMode, initialMessage
               <button key={m.key} type="button" onClick={() => setMode(m.key)}
                 className={cn(
                   'text-left p-3.5 rounded-2xl border transition-all',
-                  selected ? '' : 'bg-white/[0.03] border-white/8 hover:bg-white/[0.06]'
+                  selected ? '' : 'bg-sunken border-line hover:bg-sunken'
                 )}
                 style={selected ? { background: `${m.accent}14`, borderColor: `${m.accent}50` } : undefined}>
                 <span className="flex items-center gap-2 mb-1">
                   <m.Icon className="w-4 h-4" style={{ color: selected ? m.accent : '#64748b' }} />
                   <span className="text-sm font-bold" style={{ color: selected ? m.accent : '#cbd5e1' }}>{m.label}</span>
                 </span>
-                <span className="text-[11px] text-slate-500 leading-snug">{m.desc}</span>
+                <span className="text-[11px] text-ink-3 leading-snug">{m.desc}</span>
               </button>
             )
           })}
@@ -102,12 +102,12 @@ export default function AdminPanel({ initialEnabled, initialMode, initialMessage
 
         {mode === 'maintenance' && (
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="mnt-msg" className="text-sm font-medium text-slate-300">Message for visitors (optional)</label>
+            <label htmlFor="mnt-msg" className="text-sm font-medium text-ink-2">Message for visitors (optional)</label>
             <textarea
               id="mnt-msg" rows={2} maxLength={200}
               value={message} onChange={e => setMessage(e.target.value)}
               placeholder="e.g. Upgrading the database, back within the hour."
-              className="w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-blue-500/40 transition-all resize-none"
+              className="w-full px-4 py-2.5 rounded-xl bg-sunken border border-line text-sm text-ink placeholder-ink-3 focus:outline-none focus:border-blue-500/40 transition-all resize-none"
             />
           </div>
         )}
@@ -116,7 +116,7 @@ export default function AdminPanel({ initialEnabled, initialMode, initialMessage
           onClick={() => apply(modeChanged ? true : !enabled)}
           disabled={saving}
           className={cn(
-            'w-full py-3 rounded-2xl font-bold text-white transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 flex items-center justify-center gap-2',
+            'w-full py-3 rounded-2xl font-bold text-ink transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 flex items-center justify-center gap-2',
             enabled && !modeChanged
               ? 'bg-gradient-to-r from-green-600 to-emerald-600 shadow-[0_12px_32px_rgba(34,197,94,0.3)]'
               : mode === 'coming_soon'
@@ -133,10 +133,10 @@ export default function AdminPanel({ initialEnabled, initialMode, initialMessage
                 : mode === 'coming_soon' ? 'Enable coming soon' : 'Enable maintenance'}
         </button>
 
-        <ul className="text-[11px] text-slate-500 leading-relaxed list-disc pl-4 flex flex-col gap-1">
+        <ul className="text-[11px] text-ink-3 leading-relaxed list-disc pl-4 flex flex-col gap-1">
           <li>Takes effect within ~10 seconds (middleware cache).</li>
           <li>You keep full access via a bypass cookie in this browser. Open an incognito window to see what visitors see.</li>
-          <li><span className="text-slate-400">/admin</span> and <span className="text-slate-400">/auth</span> stay reachable; every other page and API is blocked for visitors.</li>
+          <li><span className="text-ink-2">/admin</span> and <span className="text-ink-2">/auth</span> stay reachable; every other page and API is blocked for visitors.</li>
         </ul>
       </div>
     </div>

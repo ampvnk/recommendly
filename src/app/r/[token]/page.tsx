@@ -14,19 +14,19 @@ const CAT_BG: Record<Category, {
   accent: string; ring: string; iconBg: string; label: string
 }> = {
   movies: {
-    blobA: 'rgba(37,99,235,0.25)',
-    blobB: 'rgba(29,78,216,0.18)',
+    blobA: 'rgba(37,99,235,0.05)',
+    blobB: 'rgba(29,78,216,0.05)',
     accent: '#3B82F6',
     ring: 'rgba(59,130,246,0.20)',
-    iconBg: 'rgba(37,99,235,0.15)',
+    iconBg: 'rgba(37,99,235,0.05)',
     label: 'Movies',
   },
   series: {
-    blobA: 'rgba(124,58,237,0.25)',
+    blobA: 'rgba(124,58,237,0.05)',
     blobB: 'rgba(109,40,217,0.18)',
     accent: '#A78BFA',
     ring: 'rgba(167,139,250,0.20)',
-    iconBg: 'rgba(124,58,237,0.15)',
+    iconBg: 'rgba(124,58,237,0.05)',
     label: 'Series',
   },
   books: {
@@ -180,7 +180,7 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
         <div className="absolute bottom-[-20%] right-[-15%] w-[55%] h-[55%] rounded-full blur-[150px]"
           style={{ background: cfg.blobB }} />
         <div className="absolute top-[35%] left-[45%] w-[35%] h-[35%] rounded-full blur-[130px]"
-          style={{ background: 'rgba(124,58,237,0.08)' }} />
+          style={{ background: 'rgba(124,58,237,0.05)' }} />
       </div>
 
       {/* ── Mini navbar ── */}
@@ -197,19 +197,19 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
             <div className="relative flex-shrink-0 lg:inline-block lg:mb-5">
               <div aria-hidden className="absolute -inset-3 rounded-full blur-2xl"
                 style={{ background: cfg.iconBg }} />
-              <div className="relative w-14 h-14 lg:w-24 lg:h-24 rounded-full overflow-hidden border-2 shadow-2xl shadow-black/50"
+              <div className="relative w-14 h-14 lg:w-24 lg:h-24 rounded-full overflow-hidden border-2 shadow-card "
                 style={{ borderColor: cfg.accent }}>
                 <Avatar src={typedOwner.avatar_url} seed={typedOwner.username || 'user'} size={96}
                   className="w-full h-full object-cover" />
               </div>
-              <span className="absolute -bottom-1 -right-1 w-6 h-6 lg:w-9 lg:h-9 rounded-full flex items-center justify-center border-2 shadow-lg"
+              <span className="absolute -bottom-1 -right-1 w-6 h-6 lg:w-9 lg:h-9 rounded-full flex items-center justify-center border-2 shadow-card"
                 style={{ background: '#070c28', borderColor: cfg.accent }}>
                 <Icon className="w-3 h-3 lg:w-4 lg:h-4" style={{ color: cfg.accent }} />
               </span>
             </div>
 
             <div className="min-w-0 flex-1">
-            <h1 className="font-black text-white tracking-tight leading-[1.05]"
+            <h1 className="font-black text-ink tracking-tight leading-[1.05]"
               style={{ fontSize: 'clamp(1.25rem, 4.2vw, 2.75rem)' }}>
               Recommend something to{' '}
               <span style={{ color: cfg.accent }}>{ownerName}</span>
@@ -223,10 +223,10 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
                 <Icon className="w-3 h-3" style={{ color: cfg.accent }} />
               </span>
               <span className="text-left min-w-0">
-                <span className="block text-[9px] uppercase tracking-widest font-bold text-slate-500 leading-none">
+                <span className="block text-[9px] uppercase tracking-widest font-bold text-ink-3 leading-none">
                   {cfg.label} list
                 </span>
-                <span className="block text-[13px] font-bold text-white truncate mt-0.5">{typedList.title}</span>
+                <span className="block text-[13px] font-bold text-ink truncate mt-0.5">{typedList.title}</span>
               </span>
             </div>
             </div>
@@ -236,17 +236,17 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
             {typedList.description && (
               <div className="mt-3 lg:mt-5 mx-auto lg:mx-0 max-w-md rounded-xl px-4 py-3 border text-left"
                 style={{ background: cfg.iconBg, borderColor: cfg.ring }}>
-                <p className="text-slate-200 text-[13px] leading-relaxed italic">
+                <p className="text-ink text-[13px] leading-relaxed italic">
                   &ldquo;{typedList.description}&rdquo;
                 </p>
-                <p className="text-[11px] text-slate-500 mt-1.5">{ownerName}</p>
+                <p className="text-[11px] text-ink-3 mt-1.5">{ownerName}</p>
               </div>
             )}
 
             {/* Upsell — sits in this column on desktop, saving vertical space */}
-            <p className="hidden lg:block text-sm text-slate-500 mt-6">
+            <p className="hidden lg:block text-sm text-ink-3 mt-6">
               Want your own recommendation inbox?{' '}
-              <Link href="/" className="font-bold transition-colors hover:text-white"
+              <Link href="/" className="font-bold transition-colors hover:text-ink"
                 style={{ color: cfg.accent }}>
                 Get yours &rarr;
               </Link>
@@ -255,7 +255,7 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
 
           {/* ── Right — the form ── */}
           <div>
-            <div className="frost-strong rounded-3xl p-4 sm:p-6 shadow-2xl shadow-black/50">
+            <div className="frost-strong rounded-3xl p-4 sm:p-6 shadow-card ">
               <RecommendForm
                 listId={typedList.id}
                 category={typedList.category}
@@ -266,21 +266,21 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
             </div>
 
             <div className="mt-2 text-center lg:text-left">
-              <p className="lg:hidden text-[13px] text-slate-500">
+              <p className="lg:hidden text-[13px] text-ink-3">
                 Want your own inbox?{' '}
-                <Link href="/" className="font-bold transition-colors hover:text-white"
+                <Link href="/" className="font-bold transition-colors hover:text-ink"
                   style={{ color: cfg.accent }}>
                   Get yours &rarr;
                 </Link>
               </p>
-              <p className="text-[10px] text-slate-700 leading-relaxed mt-1">
+              <p className="text-[10px] text-ink-3 leading-relaxed mt-1">
                 Shared with {ownerName} &middot;{' '}
-                <Link href="/privacy" className="underline hover:text-slate-400 transition-colors">Privacy</Link>
+                <Link href="/privacy" className="underline hover:text-ink-2 transition-colors">Privacy</Link>
                 {' · '}
-                <Link href="/terms" className="underline hover:text-slate-400 transition-colors">Terms</Link>
+                <Link href="/terms" className="underline hover:text-ink-2 transition-colors">Terms</Link>
                 {' · '}
                 <a href={`mailto:support@rcmndly.com?subject=${encodeURIComponent(`Report list: ${token}`)}`}
-                  className="underline hover:text-slate-400 transition-colors">Report</a>
+                  className="underline hover:text-ink-2 transition-colors">Report</a>
                 <span className="hidden sm:inline"> &middot; Uses the TMDB API, not endorsed or certified by TMDB.</span>
               </p>
             </div>

@@ -79,7 +79,7 @@ export default function OnboardingTour({ steps, finishLabel, onClose, onFinish }
           <span className="absolute -inset-1 rounded-2xl border-2 border-blue-400/50 animate-ping" style={{ animationDuration: '1.6s' }} />
         </div>
       ) : (
-        <div className="absolute inset-0 bg-[#020617]/85 backdrop-blur-[2px]" />
+        <div className="absolute inset-0 bg-surface/85 backdrop-blur-[2px]" />
       )}
 
       {/* Card — always dead-center via flexbox. The positioning wrapper carries
@@ -88,30 +88,30 @@ export default function OnboardingTour({ steps, finishLabel, onClose, onFinish }
           the mobile "card stuck off-screen" bug. Pure flex centering has no
           coordinates to get wrong. The spotlight still marks the target. */}
       <div className="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
-      <div className="frost-strong rounded-2xl p-4 shadow-2xl shadow-black/60 animate-pop-in w-full max-w-[320px] pointer-events-auto">
+      <div className="frost-strong rounded-2xl p-4 shadow-card  animate-pop-in w-full max-w-[320px] pointer-events-auto">
         {!step.target && (
           <span className="w-9 h-9 rounded-xl flex items-center justify-center text-white mb-3 bg-brand">
             <Sparkles className="w-4 h-4" />
           </span>
         )}
-        <h3 className="text-sm font-black text-white mb-1">{step.title}</h3>
-        <p className="text-[13px] text-slate-400 leading-relaxed">{step.desc}</p>
+        <h3 className="text-sm font-black text-ink mb-1">{step.title}</h3>
+        <p className="text-[13px] text-ink-2 leading-relaxed">{step.desc}</p>
 
         <div className="flex items-center justify-between mt-4">
           {/* Progress dots */}
           <div className="flex items-center gap-1.5">
             {active.map((_, i) => (
-              <span key={i} className={cn('rounded-full transition-all', i === idx ? 'w-4 h-1.5 bg-blue-400' : 'w-1.5 h-1.5 bg-white/20')} />
+              <span key={i} className={cn('rounded-full transition-all', i === idx ? 'w-4 h-1.5 bg-blue-400' : 'w-1.5 h-1.5 bg-line')} />
             ))}
           </div>
 
           <div className="flex items-center gap-1.5">
-            <button onClick={onClose} className="px-2.5 py-1.5 text-[11px] font-semibold text-slate-500 hover:text-slate-300 transition-colors">
+            <button onClick={onClose} className="px-2.5 py-1.5 text-[11px] font-semibold text-ink-3 hover:text-ink-2 transition-colors">
               Skip
             </button>
             {idx > 0 && (
               <button onClick={() => setIdx(i => i - 1)} aria-label="Back"
-                className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition-all">
+                className="w-8 h-8 rounded-full bg-sunken border border-line flex items-center justify-center text-ink-2 hover:text-ink hover:bg-sunken transition-all">
                 <ArrowLeft className="w-3.5 h-3.5" />
               </button>
             )}

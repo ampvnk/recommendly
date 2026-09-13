@@ -18,17 +18,17 @@ export default function BadgesModal({ stats, earnedDates, highlight, onClose }: 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="frost-strong rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl shadow-black/50 animate-pop-in" onClick={e => e.stopPropagation()}>
+      <div className="frost-strong rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden shadow-card  animate-pop-in" onClick={e => e.stopPropagation()}>
 
         {/* Fixed header — stays put while the badge grid scrolls */}
-        <div className="shrink-0 px-5 sm:px-6 pt-5 sm:pt-6 pb-3 border-b border-white/8">
+        <div className="shrink-0 px-5 sm:px-6 pt-5 sm:pt-6 pb-3 border-b border-line">
           <div className="flex items-center justify-between mb-1">
-            <h2 className="text-lg font-bold text-white">Badges</h2>
-            <button onClick={onClose} className="p-1.5 rounded-lg text-slate-500 hover:text-white hover:bg-white/10 transition-colors" aria-label="Close">
+            <h2 className="text-lg font-bold text-ink">Badges</h2>
+            <button onClick={onClose} className="p-1.5 rounded-lg text-ink-3 hover:text-ink hover:bg-sunken transition-colors" aria-label="Close">
               <X className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-xs text-slate-500">{earnedCount} of {BADGES.length} earned</p>
+          <p className="text-xs text-ink-3">{earnedCount} of {BADGES.length} earned</p>
         </div>
 
         <div className="overflow-y-auto modal-scroll px-5 sm:px-6 pt-4 pb-5 sm:pb-6">
@@ -48,10 +48,10 @@ export default function BadgesModal({ stats, earnedDates, highlight, onClose }: 
             return (
               <div key={group}>
                 <div className="flex items-baseline justify-between mb-2 px-0.5">
-                  <h3 className="text-[11px] font-bold uppercase tracking-widest text-slate-500">
+                  <h3 className="text-[11px] font-bold uppercase tracking-widest text-ink-3">
                     {BADGE_GROUP_LABELS[group]}
                   </h3>
-                  <span className="text-[10px] text-slate-600 font-semibold">{groupEarned}/{groupBadges.length}</span>
+                  <span className="text-[10px] text-ink-3 font-semibold">{groupEarned}/{groupBadges.length}</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   {groupBadges.map(badge => {
@@ -63,7 +63,7 @@ export default function BadgesModal({ stats, earnedDates, highlight, onClose }: 
                       <div key={badge.id}
                         className={cn(
                           'relative flex flex-col items-center text-center gap-2 p-3.5 rounded-2xl border transition-all',
-                          earned ? 'bg-white/[0.05] border-white/12' : 'bg-white/[0.02] border-white/6',
+                          earned ? 'bg-sunken border-line' : 'bg-white/[0.02] border-line',
                           isNew && 'ring-2 ring-amber-400/60 animate-pop-in'
                         )}>
                         {isNew && (
@@ -78,18 +78,18 @@ export default function BadgesModal({ stats, earnedDates, highlight, onClose }: 
                           <badge.Icon className="w-5 h-5" style={{ color: earned ? badge.accent : '#475569' }} />
                         </div>
                         <div className="min-w-0">
-                          <p className={cn('text-xs font-bold leading-tight', earned ? 'text-white' : 'text-slate-500')}>{badge.name}</p>
-                          <p className="text-[10px] text-slate-500 leading-snug mt-0.5">{badge.desc}</p>
+                          <p className={cn('text-xs font-bold leading-tight', earned ? 'text-ink' : 'text-ink-3')}>{badge.name}</p>
+                          <p className="text-[10px] text-ink-3 leading-snug mt-0.5">{badge.desc}</p>
                         </div>
                         {earned ? (
-                          <p className="text-[9px] text-slate-600 mt-auto">{date ? fmtDate(date) : 'Earned'}</p>
+                          <p className="text-[9px] text-ink-3 mt-auto">{date ? fmtDate(date) : 'Earned'}</p>
                         ) : (
                           <div className="w-full mt-auto">
-                            <div className="h-1 rounded-full bg-white/8 overflow-hidden">
+                            <div className="h-1 rounded-full bg-sunken overflow-hidden">
                               <div className="h-full rounded-full transition-all"
                                 style={{ width: `${Math.round((current / target) * 100)}%`, background: badge.accent, opacity: 0.7 }} />
                             </div>
-                            <p className="text-[9px] text-slate-600 mt-1">{current}/{target}</p>
+                            <p className="text-[9px] text-ink-3 mt-1">{current}/{target}</p>
                           </div>
                         )}
                       </div>

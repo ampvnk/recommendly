@@ -99,7 +99,7 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
               'flex items-center gap-2 h-9 px-3.5 rounded-full text-sm font-semibold whitespace-nowrap border transition-all flex-shrink-0',
               tab === t.key
                 ? 'bg-blue-600/15 border-blue-500/40 text-blue-300'
-                : 'bg-white/[0.06] text-slate-400 border-white/12 hover:bg-white/10 hover:text-white hover:border-white/25'
+                : 'bg-sunken text-ink-2 border-line hover:bg-sunken hover:text-ink hover:border-line-firm'
             )}>
             <t.Icon className="w-3.5 h-3.5" />
             {t.label}
@@ -125,9 +125,9 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
                 <div key={t.label} className="frost rounded-2xl p-4">
                   <div className="flex items-center gap-1.5 mb-2">
                     <t.Icon className="w-3.5 h-3.5" style={{ color: t.accent }} />
-                    <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">{t.label}</p>
+                    <p className="text-[10px] uppercase tracking-widest text-ink-3 font-bold">{t.label}</p>
                   </div>
-                  <p className="text-2xl font-black text-white leading-none">{t.value}</p>
+                  <p className="text-2xl font-black text-ink leading-none">{t.value}</p>
                   {t.delta !== null && (
                     <p className="text-[10px] mt-1.5" style={{ color: t.delta > 0 ? t.accent : '#475569' }}>
                       {t.delta > 0 ? `+${t.delta} this week` : 'none this week'}
@@ -139,7 +139,7 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
 
             {categoryRows.length > 0 && (
               <div className="frost rounded-2xl p-4">
-                <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold mb-3">Recommendations by category</p>
+                <p className="text-[10px] uppercase tracking-widest text-ink-3 font-bold mb-3">Recommendations by category</p>
                 <div className="flex flex-col gap-2.5">
                   {categoryRows.map(([cat, count]) => {
                     const m = CATEGORY_META[cat]
@@ -147,12 +147,12 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
                       <div key={cat} className="flex items-center gap-3">
                         <span className="flex items-center gap-1.5 w-24 flex-shrink-0">
                           <m.Icon className="w-3.5 h-3.5" style={{ color: m.accent }} />
-                          <span className="text-xs font-semibold text-slate-300">{m.label}</span>
+                          <span className="text-xs font-semibold text-ink-2">{m.label}</span>
                         </span>
                         <div className="flex-1 h-2 rounded-full bg-white/6 overflow-hidden">
                           <div className="h-full rounded-full" style={{ width: `${(count / maxCat) * 100}%`, background: m.accent, opacity: 0.8 }} />
                         </div>
-                        <span className="text-xs font-bold text-slate-400 w-8 text-right">{count}</span>
+                        <span className="text-xs font-bold text-ink-2 w-8 text-right">{count}</span>
                       </div>
                     )
                   })}
@@ -171,8 +171,8 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
           <MigrationHint file="012_feedback_admin.sql" what="Reading feedback needs the admin policies" />
         ) : items.length === 0 ? (
           <div className="frost rounded-2xl py-14 flex flex-col items-center gap-3">
-            <MessageSquare className="w-7 h-7 text-slate-600" />
-            <p className="text-slate-500 text-sm">No feedback yet</p>
+            <MessageSquare className="w-7 h-7 text-ink-3" />
+            <p className="text-ink-3 text-sm">No feedback yet</p>
           </div>
         ) : (
           <div className="flex flex-col gap-2.5">
@@ -189,14 +189,14 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: st.accent }}>{st.label}</span>
-                        <span className="text-[10px] text-slate-600">{fmtDate(f.created_at)}</span>
+                        <span className="text-[10px] text-ink-3">{fmtDate(f.created_at)}</span>
                         {f.page && (
-                          <span className="inline-flex items-center gap-1 text-[10px] text-slate-600">
+                          <span className="inline-flex items-center gap-1 text-[10px] text-ink-3">
                             <ExternalLink className="w-2.5 h-2.5" />{f.page}
                           </span>
                         )}
                       </div>
-                      <p className="text-sm text-slate-200 leading-relaxed mt-1.5 whitespace-pre-wrap break-words">{f.message}</p>
+                      <p className="text-sm text-ink leading-relaxed mt-1.5 whitespace-pre-wrap break-words">{f.message}</p>
                       {f.email && (
                         <a href={`mailto:${f.email}`} className="text-xs text-blue-400 hover:text-blue-300 transition-colors mt-1.5 inline-block">
                           {f.email}
@@ -209,14 +209,14 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
                         title={f.resolved ? 'Reopen' : 'Mark resolved'}
                         className={cn('flex items-center gap-1 h-7 px-2.5 rounded-full border text-[11px] font-bold transition-all hover:-translate-y-0.5',
                           f.resolved
-                            ? 'bg-white/5 border-white/10 text-slate-400'
+                            ? 'bg-sunken border-line text-ink-2'
                             : 'bg-green-500/10 border-green-500/25 text-green-400 hover:bg-green-500/20')}>
                         {f.resolved ? <><RotateCcw className="w-3 h-3" /> Reopen</> : <><Check className="w-3 h-3" /> Resolve</>}
                       </button>
                       <button
                         onClick={() => remove(f.id)}
                         title="Delete"
-                        className="flex items-center justify-center h-7 rounded-full text-slate-600 hover:text-red-400 hover:bg-red-500/10 transition-all">
+                        className="flex items-center justify-center h-7 rounded-full text-ink-3 hover:text-red-400 hover:bg-red-500/10 transition-all">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -245,8 +245,8 @@ function MigrationHint({ file, what }: { file: string; what: string }) {
   return (
     <div className="flex items-start gap-2 px-3.5 py-3 rounded-xl bg-amber-500/8 border border-amber-500/20">
       <TriangleAlert className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
-      <p className="text-xs text-slate-400 leading-relaxed">
-        {what}. Run <span className="text-slate-300">supabase/migrations/{file}</span> in the Supabase SQL editor.
+      <p className="text-xs text-ink-2 leading-relaxed">
+        {what}. Run <span className="text-ink-2">supabase/migrations/{file}</span> in the Supabase SQL editor.
       </p>
     </div>
   )
