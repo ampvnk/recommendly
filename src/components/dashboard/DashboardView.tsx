@@ -17,6 +17,7 @@ import EditListModal from './EditListModal'
 import BadgesModal from './BadgesModal'
 import LibraryView from './library/LibraryView'
 import OnboardingTour, { type TourStep } from './OnboardingTour'
+import { scoreColor } from '@/components/ui/ScoreRating'
 import InviteModal from './InviteModal'
 import SiteNav from '@/components/SiteNav'
 import AddLibraryModal from './library/AddLibraryModal'
@@ -720,16 +721,26 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 {showFilters && (
                   <div className="flex flex-wrap items-center gap-3 px-4 py-3 rounded-2xl bg-sunken border border-line">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-ink-3">Min. rating:</span>
-                      <div className="flex gap-1">
-                        {[0,1,2,3,4,5].map(n => (
-                          <button key={n} onClick={() => setFilterRating(n)}
-                            className={cn('h-7 px-2.5 rounded-full text-xs font-semibold border transition-all',
-                              filterRating === n ? 'bg-rose-500/20 text-rose-700 border-rose-500/30' : 'bg-sunken text-ink-3 hover:text-ink border-line hover:bg-sunken'
-                            )}>
-                            {n === 0 ? 'All' : `${n}♥`}
-                          </button>
-                        ))}
+                      <span className="text-xs text-ink-3">Min. score:</span>
+                      {/* Whole numbers only. Filtering to "at least 7.3" is a
+                          question nobody asks, and eleven chips would not fit. */}
+                      <div className="flex flex-wrap gap-1">
+                        {[0, 2, 4, 6, 8, 9].map(n => {
+                          const on = filterRating === n
+                          return (
+                            <button key={n} onClick={() => setFilterRating(n)}
+                              className={cn('h-7 px-2.5 rounded-ui text-xs font-bold border transition-colors',
+                                on ? '' : 'bg-surface text-ink-3 hover:text-ink border-line-firm hover:bg-sunken'
+                              )}
+                              style={on ? {
+                                background: `color-mix(in srgb, ${scoreColor(n || 10)} 14%, transparent)`,
+                                borderColor: `color-mix(in srgb, ${scoreColor(n || 10)} 40%, transparent)`,
+                                color: n === 0 ? 'var(--ink)' : scoreColor(n),
+                              } : undefined}>
+                              {n === 0 ? 'All' : `${n}+`}
+                            </button>
+                          )
+                        })}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -738,7 +749,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                         className="h-7 bg-sunken border border-line text-xs font-semibold text-ink-2 rounded-full px-3 focus:outline-none hover:bg-sunken transition-all cursor-pointer">
                         <option value="newest">Newest</option>
                         <option value="oldest">Oldest</option>
-                        <option value="rating">Rating</option>
+                        <option value="rating">Score</option>
                         <option value="alpha">A–Z</option>
                       </select>
                     </div>

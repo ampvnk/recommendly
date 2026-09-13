@@ -4,7 +4,7 @@ import { Check, Trash2, Archive, RotateCcw } from 'lucide-react'
 import type { Recommendation, Category } from '@/types'
 import { CATEGORY_CONFIG } from '@/types'
 import { CATEGORY_ICON, CATEGORY_DONE } from '@/lib/categories'
-import StarRating from '@/components/ui/StarRating'
+import ScoreRating, { scoreColor, formatScore } from '@/components/ui/ScoreRating'
 import DoneMark from './DoneMark'
 import { cn } from '@/lib/utils'
 
@@ -78,7 +78,7 @@ export default function PosterTile({ rec, listCategory, onUpdate, onDelete, onDo
           <p className="text-[10px] text-ink-2 italic leading-snug line-clamp-2 mt-1">&ldquo;{rec.recommender_note}&rdquo;</p>
         )}
         <div className="mt-2" onClick={e => e.stopPropagation()}>
-          <StarRating value={rec.rating} onChange={v => onUpdate(rec.id, { rating: v })} accent={accent} />
+          <ScoreRating value={rec.rating} onChange={v => onUpdate(rec.id, { rating: v })} size="sm" />
         </div>
         <div className="flex gap-1.5 mt-2" onClick={e => e.stopPropagation()}>
           <button
@@ -110,13 +110,20 @@ export default function PosterTile({ rec, listCategory, onUpdate, onDelete, onDo
         </span>
       )}
 
-      {/* Rating badge (always visible if rated) */}
-      {rec.rating ? (
-        <span className={cn(
-          'absolute z-20 px-2 py-0.5 rounded-full bg-sunken border border-line text-[10px] font-black text-rose-700 group-hover:opacity-0 transition-opacity',
-          groupCount > 1 ? 'top-9 right-2' : 'top-2 right-2'
-        )}>
-          ♥ {rec.rating}
+      {/* Score badge (always visible if rated) */}
+      {rec.rating !== null && rec.rating !== undefined ? (
+        <span
+          className={cn(
+            'absolute z-20 px-1.5 py-0.5 rounded-md border text-[10px] font-black tabular-nums group-hover:opacity-0 transition-opacity',
+            groupCount > 1 ? 'top-9 right-2' : 'top-2 right-2'
+          )}
+          style={{
+            background: `color-mix(in srgb, ${scoreColor(rec.rating)} 18%, var(--surface))`,
+            borderColor: `color-mix(in srgb, ${scoreColor(rec.rating)} 40%, transparent)`,
+            color: scoreColor(rec.rating),
+          }}
+        >
+          {formatScore(rec.rating)}
         </span>
       ) : null}
     </div>

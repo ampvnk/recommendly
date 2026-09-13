@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import { X, Search, Loader2, PenLine, Check } from 'lucide-react'
 import type { Category, ItemMetadata } from '@/types'
 import { CATEGORY_META, CATEGORY_DONE } from '@/lib/categories'
-import StarRating from '@/components/ui/StarRating'
+import ScoreRating from '@/components/ui/ScoreRating'
 import { desktopAutoFocus } from '@/lib/utils'
 
 const CATEGORIES: Category[] = ['movies', 'series', 'books', 'music', 'games', 'podcasts', 'places']
@@ -166,8 +166,8 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
             {/* Rating (optional) */}
             {picked && (
               <div className="flex items-center gap-3">
-                <span className="text-sm text-ink-2">Your rating</span>
-                <StarRating value={rating} onChange={setRating} accent={meta.accent} />
+                <span className="text-sm text-ink-2">Your score</span>
+                <ScoreRating value={rating} onChange={setRating} />
                 <span className="text-xs text-ink-3">(optional)</span>
               </div>
             )}

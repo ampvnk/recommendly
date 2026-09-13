@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
-  Globe, ArrowRight, Inbox, Heart
+  Globe, ArrowRight, Inbox
 } from 'lucide-react'
 import Avatar from '@/components/ui/Avatar'
 import XIcon from '@/components/ui/XIcon'
@@ -15,6 +15,7 @@ import { CATEGORY_META } from '@/lib/categories'
 import { safeHttpUrl } from '@/lib/utils'
 import { BADGES } from '@/lib/badges'
 import { groupRecs } from '@/lib/recommendations'
+import { scoreColor, formatScore } from '@/components/ui/ScoreRating'
 import ProfileBadges from './ProfileBadges'
 import SiteNav from '@/components/SiteNav'
 import JsonLd from '@/components/JsonLd'
@@ -387,10 +388,14 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                                   ×{g.all.length}
                                 </span>
                               )}
-                              {g.primary.rating ? (
-                                <span className="absolute bottom-1.5 right-1.5 flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-surface border border-line text-[10px] font-bold"
-                                  style={{ color: 'var(--cat-places)' }}>
-                                  <Heart className="w-2.5 h-2.5" style={{ fill: 'var(--cat-places)' }} />{g.primary.rating}
+                              {g.primary.rating !== null && g.primary.rating !== undefined ? (
+                                <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md border text-[10px] font-black tabular-nums"
+                                  style={{
+                                    background: `color-mix(in srgb, ${scoreColor(g.primary.rating)} 18%, var(--surface))`,
+                                    borderColor: `color-mix(in srgb, ${scoreColor(g.primary.rating)} 40%, transparent)`,
+                                    color: scoreColor(g.primary.rating),
+                                  }}>
+                                  {formatScore(g.primary.rating)}
                                 </span>
                               ) : null}
                             </div>

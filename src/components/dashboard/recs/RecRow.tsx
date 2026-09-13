@@ -4,7 +4,7 @@ import { Check, Trash2, Archive, RotateCcw } from 'lucide-react'
 import type { Recommendation, Category } from '@/types'
 import { CATEGORY_CONFIG } from '@/types'
 import { CATEGORY_ICON, CATEGORY_DONE } from '@/lib/categories'
-import StarRating from '@/components/ui/StarRating'
+import ScoreRating from '@/components/ui/ScoreRating'
 import Avatar from '@/components/ui/Avatar'
 import type { RecommenderProfile } from '../DashboardView'
 import DoneMark from './DoneMark'
@@ -116,7 +116,7 @@ export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, 
 
       {/* Stars */}
       <div className="hidden sm:block flex-shrink-0" onClick={e => e.stopPropagation()}>
-        <StarRating value={rec.rating} onChange={v => onUpdate(rec.id, { rating: v })} accent={accent} />
+        <ScoreRating value={rec.rating} onChange={v => onUpdate(rec.id, { rating: v })} />
       </div>
 
       {/* Actions — labeled on desktop, icons on mobile */}

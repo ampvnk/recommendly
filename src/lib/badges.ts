@@ -1,7 +1,7 @@
 import {
   Inbox, Flame, Rocket, Crown, Trophy, Gem, Landmark,
   Film, Tv, BookOpen, Music, Gamepad2, Podcast, MapPin,
-  FolderPlus, Layers, Sparkles, Library, Heart, HeartHandshake, Eye, CheckCheck, MailCheck, PenLine,
+  FolderPlus, Layers, Sparkles, Library, HeartHandshake, Eye, CheckCheck, MailCheck, PenLine,
   Users, Megaphone, Building2, MessagesSquare, Repeat, Zap,
   UserCheck, Link2, Palette, Cake, Medal, CalendarDays, Moon,
   Sprout, TrendingUp, Boxes, Archive, Globe2,
@@ -38,8 +38,10 @@ export interface BadgeStats {
   recsByCategory: Record<Category, number>
   categoriesWithRecs: number
   ratedCount: number
-  fiveHeartCount: number
-  hasOneHeart: boolean
+  /** Straight 10.0s given. The id behind it is still five-hearts-*, because
+   *  badge ids are persisted and constrained in the database. */
+  perfectCount: number
+  hasHarshScore: boolean
   seenCount: number
   userNoteCount: number
   notesReceivedCount: number
@@ -144,14 +146,14 @@ export const BADGES: BadgeDef[] = [
   { id: 'deep-list-25',   group: 'curator', name: 'Growing Strong',      desc: 'Grow one list to 25 recommendations',  Icon: TreePine,   accent: '#22c55e', progress: count(s => s.maxListRecs, 25) },
   { id: 'deep-list-50',   group: 'curator', name: 'Deep Library',        desc: 'Grow one list to 50 recommendations',  Icon: Library,    accent: '#c084fc', progress: count(s => s.maxListRecs, 50) },
   { id: 'deep-list-100',  group: 'curator', name: 'Monument',            desc: 'Grow one list to 100 recommendations', Icon: Mountain,   accent: '#c084fc', progress: count(s => s.maxListRecs, 100) },
-  { id: 'ratings-10',     group: 'curator', name: 'The Critic',          desc: 'Rate 10 recommendations',             Icon: Heart,          accent: '#fb7185', progress: count(s => s.ratedCount, 10) },
-  { id: 'ratings-25',     group: 'curator', name: 'Sharp Tongue',        desc: 'Rate 25 recommendations',             Icon: ThumbsUp,       accent: '#fb7185', progress: count(s => s.ratedCount, 25) },
-  { id: 'ratings-50',     group: 'curator', name: 'Head Judge',          desc: 'Rate 50 recommendations',             Icon: HeartHandshake, accent: '#f472b6', progress: count(s => s.ratedCount, 50) },
-  { id: 'ratings-100',    group: 'curator', name: 'Grand Jury',          desc: 'Rate 100 recommendations',            Icon: Scale,          accent: '#f472b6', progress: count(s => s.ratedCount, 100) },
-  { id: 'five-hearts-10', group: 'curator', name: 'Heart of Gold',       desc: 'Give the full five hearts 10 times',  Icon: Heart,      accent: '#fbbf24', progress: count(s => s.fiveHeartCount, 10) },
-  { id: 'five-hearts-25', group: 'curator', name: 'Generous Heart',      desc: 'Give the full five hearts 25 times',  Icon: Smile,      accent: '#fbbf24', progress: count(s => s.fiveHeartCount, 25) },
-  { id: 'five-hearts-50', group: 'curator', name: 'Love Machine',        desc: 'Give the full five hearts 50 times',  Icon: HeartPulse, accent: '#fb7185', progress: count(s => s.fiveHeartCount, 50) },
-  { id: 'one-heart',      group: 'curator', name: 'Brutally Honest',     desc: 'Give a single heart, someone had to say it', Icon: ThumbsDown, accent: '#94a3b8', progress: flag(s => s.hasOneHeart) },
+  { id: 'ratings-10',     group: 'curator', name: 'The Critic',          desc: 'Score 10 recommendations',            Icon: Gauge,          accent: '#fb7185', progress: count(s => s.ratedCount, 10) },
+  { id: 'ratings-25',     group: 'curator', name: 'Sharp Tongue',        desc: 'Score 25 recommendations',             Icon: ThumbsUp,       accent: '#fb7185', progress: count(s => s.ratedCount, 25) },
+  { id: 'ratings-50',     group: 'curator', name: 'Head Judge',          desc: 'Score 50 recommendations',             Icon: HeartHandshake, accent: '#f472b6', progress: count(s => s.ratedCount, 50) },
+  { id: 'ratings-100',    group: 'curator', name: 'Grand Jury',          desc: 'Score 100 recommendations',            Icon: Scale,          accent: '#f472b6', progress: count(s => s.ratedCount, 100) },
+  { id: 'five-hearts-10', group: 'curator', name: 'Perfect Ten',         desc: 'Give a straight 10.0 ten times',      Icon: Gauge,      accent: '#fbbf24', progress: count(s => s.perfectCount, 10) },
+  { id: 'five-hearts-25', group: 'curator', name: 'Easily Impressed',    desc: 'Give a straight 10.0 twenty-five times', Icon: Smile,   accent: '#fbbf24', progress: count(s => s.perfectCount, 25) },
+  { id: 'five-hearts-50', group: 'curator', name: 'Ten Out of Ten',      desc: 'Give a straight 10.0 fifty times',    Icon: HeartPulse, accent: '#fb7185', progress: count(s => s.perfectCount, 50) },
+  { id: 'one-heart',      group: 'curator', name: 'Brutally Honest',     desc: 'Score something under 2, someone had to say it', Icon: ThumbsDown, accent: '#94a3b8', progress: flag(s => s.hasHarshScore) },
   { id: 'seen-10',        group: 'curator', name: 'Homework Done',       desc: 'Mark 10 recommendations as seen',     Icon: BadgeCheck,     accent: '#4ade80', progress: count(s => s.seenCount, 10) },
   { id: 'seen-25',        group: 'curator', name: 'Completionist',       desc: 'Mark 25 recommendations as seen',     Icon: Eye,            accent: '#4ade80', progress: count(s => s.seenCount, 25) },
   { id: 'seen-50',        group: 'curator', name: 'On Top of It',        desc: 'Mark 50 recommendations as seen',     Icon: ClipboardCheck, accent: '#34d399', progress: count(s => s.seenCount, 50) },
@@ -289,8 +291,8 @@ export function computeBadgeStats(profile: Profile, lists: RecommendationList[])
     recsByCategory,
     categoriesWithRecs: Object.values(recsByCategory).filter(n => n > 0).length,
     ratedCount: recs.filter(r => r.rating).length,
-    fiveHeartCount: recs.filter(r => r.rating === 5).length,
-    hasOneHeart: recs.some(r => r.rating === 1),
+    perfectCount: recs.filter(r => r.rating === 10).length,
+    hasHarshScore: recs.some(r => r.rating !== null && r.rating !== undefined && r.rating < 2),
     seenCount: recs.filter(r => r.status !== 'new').length,
     userNoteCount: recs.filter(r => r.user_note?.trim()).length,
     notesReceivedCount: recs.filter(r => r.recommender_note?.trim()).length,

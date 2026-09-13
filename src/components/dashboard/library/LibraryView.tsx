@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { Plus, Trash2, BookMarked, Sparkles } from 'lucide-react'
 import type { Category, LibraryItem } from '@/types'
 import { CATEGORY_META, CATEGORY_DONE } from '@/lib/categories'
-import StarRating from '@/components/ui/StarRating'
+import ScoreRating from '@/components/ui/ScoreRating'
 import { cn } from '@/lib/utils'
 
 const CATEGORIES: Category[] = ['movies', 'series', 'books', 'music', 'games', 'podcasts', 'places']
@@ -112,7 +112,7 @@ export default function LibraryView({ items, onAddClick, onUpdate, onDelete }: {
                     {meta?.author ? ` · ${meta.author}` : meta?.artist ? ` · ${meta.artist}` : meta?.year ? ` · ${meta.year}` : ''}
                   </p>
                   <div onClick={e => e.stopPropagation()}>
-                    <StarRating value={item.rating} onChange={v => onUpdate(item.id, { rating: v })} accent={m.accent} />
+                    <ScoreRating value={item.rating} onChange={v => onUpdate(item.id, { rating: v })} />
                   </div>
                 </div>
                 <button

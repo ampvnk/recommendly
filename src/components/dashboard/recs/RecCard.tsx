@@ -5,7 +5,7 @@ import { Check, Quote, Trash2, PenLine, Users, Archive, RotateCcw } from 'lucide
 import type { Recommendation, Category } from '@/types'
 import { CATEGORY_CONFIG } from '@/types'
 import { CATEGORY_ICON, CATEGORY_DONE } from '@/lib/categories'
-import StarRating from '@/components/ui/StarRating'
+import ScoreRating from '@/components/ui/ScoreRating'
 import DoneMark from './DoneMark'
 import { cn, desktopAutoFocus } from '@/lib/utils'
 import Avatar from '@/components/ui/Avatar'
@@ -149,7 +149,7 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
                 .filter(Boolean).join(' · ') || CATEGORY_CONFIG[listCategory].label}
             </p>
             <div className="mt-auto pt-2" onClick={e => e.stopPropagation()}>
-              <StarRating value={rec.rating} onChange={v => onUpdate(rec.id, { rating: v })} accent={accent} />
+              <ScoreRating value={rec.rating} onChange={v => onUpdate(rec.id, { rating: v })} />
             </div>
           </div>
         </div>

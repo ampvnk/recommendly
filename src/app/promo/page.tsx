@@ -1,7 +1,8 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
-import { Search, Check, Heart, ArrowRight, RotateCcw } from 'lucide-react'
+import { Search, Check, ArrowRight, RotateCcw } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
+import { scoreColor, formatScore } from '@/components/ui/ScoreRating'
 
 /**
  * Self-playing promo reel (9:16) — screen-record this for an Instagram/TikTok ad.
@@ -189,7 +190,12 @@ export default function PromoPage() {
                   <p className="font-bold text-ink text-sm">Oppenheimer</p>
                   <p className="text-ink-2 text-xs">Christopher Nolan · 2023</p>
                   <div className="flex gap-0.5 mt-1.5">
-                    {[1,2,3,4,5].map(s => <Heart key={s} className={`w-3.5 h-3.5 ${s <= 5 ? 'fill-rose-400 text-rose-400' : 'text-ink-3'}`} />)}
+                    <span className="inline-flex items-center justify-center h-7 px-2 rounded-ui border text-[12px] font-black tabular-nums"
+                      style={{
+                        background: `color-mix(in srgb, ${scoreColor(9.2)} 14%, transparent)`,
+                        borderColor: `color-mix(in srgb, ${scoreColor(9.2)} 40%, transparent)`,
+                        color: scoreColor(9.2),
+                      }}>{formatScore(9.2)}</span>
                   </div>
                 </div>
               </div>
@@ -217,7 +223,12 @@ export default function PromoPage() {
                   <p className="text-sm font-semibold text-ink truncate">{r.title}</p>
                   <p className="text-[10px] text-ink-3">from <span style={{ color: r.c }}>{r.from}</span></p>
                 </div>
-                <div className="flex gap-0.5">{[1,2,3].map(s => <Heart key={s} className="w-2.5 h-2.5 fill-rose-400 text-rose-400" />)}</div>
+                <span className="inline-flex items-center justify-center h-5 px-1.5 rounded-ui border text-[10px] font-black tabular-nums"
+                      style={{
+                        background: `color-mix(in srgb, ${scoreColor(6.1)} 14%, transparent)`,
+                        borderColor: `color-mix(in srgb, ${scoreColor(6.1)} 40%, transparent)`,
+                        color: scoreColor(6.1),
+                      }}>{formatScore(6.1)}</span>
               </div>
             ))}
           </div>
