@@ -3,35 +3,15 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom'
 import { Gauge, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { scoreColor, formatScore, SCORE_RAMP } from '@/lib/score'
 
 /**
  * A 0.0–10.0 score, in tenths.
  *
  * Closed, it is a square: the number when there is one, a gauge when there is
- * not. Tapping it unrolls the slider.
- *
- * The colour is mixed from the category tokens rather than fixed hexes, so the
- * ramp follows the theme like everything else. Two stages, not one: mixing red
- * straight into green passes through mud around the middle, where most scores
- * land, so it goes red → amber → green with the turn at 5.
+ * not. Tapping it unrolls the slider. The scale itself lives in lib/score, so
+ * the server can render a score without pulling in this client component.
  */
-export function scoreColor(v: number): string {
-  const t = Math.max(0, Math.min(10, v))
-  return t <= 5
-    ? `color-mix(in oklab, var(--cat-books) ${(t / 5) * 100}%, var(--cat-games))`
-    : `color-mix(in oklab, var(--cat-music) ${((t - 5) / 5) * 100}%, var(--cat-books))`
-}
-
-/** Always one decimal: 7 is 7.0, so the numbers stay the same width. */
-export function formatScore(v: number): string {
-  return v.toFixed(1)
-}
-
-/** The track's gradient, sampled along the same ramp the thumb uses. */
-const RAMP = `linear-gradient(to right, ${[0, 2.5, 5, 7.5, 10]
-  .map(v => scoreColor(v))
-  .join(', ')})`
-
 export default function ScoreRating({
   value,
   onChange,
@@ -170,7 +150,7 @@ export default function ScoreRating({
             onKeyUp={() => onChange(draft)}
             aria-label="Score"
             className="score-range"
-            style={{ ['--score-ramp' as string]: RAMP, ['--score-color' as string]: colour }}
+            style={{ ['--score-ramp' as string]: SCORE_RAMP, ['--score-color' as string]: colour }}
           />
 
           <div className="flex items-center justify-between mt-1">

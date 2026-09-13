@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Search, Check, ArrowRight, RotateCcw } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
-import { scoreColor, formatScore } from '@/components/ui/ScoreRating'
+import { scoreColor, formatScore } from '@/lib/score'
 
 /**
  * Self-playing promo reel (9:16) — screen-record this for an Instagram/TikTok ad.

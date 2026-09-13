@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Search, Check, ArrowRight, RotateCcw } from 'lucide-react'
 import Logo from '@/components/ui/Logo'
-import { scoreColor, formatScore } from '@/components/ui/ScoreRating'
+import { scoreColor, formatScore } from '@/lib/score'
 
 /**
  * 15-second promo reel (9:16) — built for a track with drops at 0s and ~7s.
