@@ -85,8 +85,11 @@ export interface Profile {
   country: string
   birth_date: string | null
   favorites: Favorites | null
-  /** daily new-recs digest email (default true; migration 020) */
+  /** listed in the sitemap and indexable by search engines (migration 024) */
   profile_indexable?: boolean
+  /** library shown on the public profile; opt-in (migration 027) */
+  library_public?: boolean
+  /** daily new-recs digest email (default true; migration 020) */
   email_digest?: boolean
   created_at: string
 }

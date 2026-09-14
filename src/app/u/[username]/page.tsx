@@ -10,8 +10,20 @@ import XIcon from '@/components/ui/XIcon'
 import { InstagramIcon, TikTokIcon, GitHubIcon } from '@/components/ui/BrandIcons'
 import MiniFooter from '@/components/MiniFooter'
 import { createClient } from '@/lib/supabase/server'
-import type { RecommendationList, Recommendation, Profile, Category } from '@/types'
-import { CATEGORY_META } from '@/lib/categories'
+import type { RecommendationList, Recommendation, Profile, Category, ItemMetadata } from '@/types'
+
+/** What public_library exposes. Deliberately not the whole LibraryItem: the
+ *  owner's source_rec_id never leaves the dashboard. */
+type PublicLibraryItem = {
+  id: string
+  category: Category
+  item_title: string
+  item_metadata: ItemMetadata | null
+  rating: number | null
+  created_at: string
+}
+import { CATEGORY_META, CATEGORY_DONE } from '@/lib/categories'
+import { scoreColor, formatScore } from '@/lib/score'
 import { safeHttpUrl } from '@/lib/utils'
 import { BADGES } from '@/lib/badges'
 import { groupRecs } from '@/lib/recommendations'
@@ -130,6 +142,20 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     recommendations: recsByList.get(l.id) ?? [],
   })) as unknown as RecommendationList[]
 
+  // The library, only if it has been switched on. Reads a column-limited view
+  // that itself filters on the flag, so the check here is about not making a
+  // pointless request, not about access. Degrades to empty if migration 027
+  // has not run: library_public reads as undefined and the fetch is skipped.
+  const { data: libraryRows } = typedProfile.library_public
+    ? await supabase
+        .from('public_library')
+        .select('id, category, item_title, item_metadata, rating, created_at')
+        .eq('user_id', typedProfile.id)
+        .order('created_at', { ascending: false })
+        .limit(60)
+    : { data: [] }
+  const publicLibrary = (libraryRows ?? []) as PublicLibraryItem[]
+
   // Earned badges — public by design (RLS allows select for everyone)
   const { data: badgeRows } = await supabase
     .from('user_badges')
@@ -245,6 +271,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                 {[
                   { n: typedLists.length, label: typedLists.length === 1 ? 'list' : 'lists' },
                   ...(publicPicks > 0 ? [{ n: publicPicks, label: publicPicks === 1 ? 'pick' : 'picks' }] : []),
+                  ...(publicLibrary.length > 0 ? [{ n: publicLibrary.length, label: 'finished' }] : []),
                   ...(earnedBadges.length > 0 ? [{ n: earnedBadges.length, label: 'badges' }] : []),
                 ].map(s => (
                   <div key={s.label} className="text-center sm:text-left">
@@ -396,6 +423,51 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                         )
                       })}
                     </div>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* ══ Library — what they actually finished ══
+             Scores stay here, unlike in the inbox above. A number on a shelf of
+             things someone watched is their own verdict on the thing; a number
+             on a gift is a verdict on the friend who sent it. ══ */}
+        {publicLibrary.length > 0 && (
+          <section className="mb-10">
+            <SectionHead hint={`${publicLibrary.length} finished`}>
+              {displayName}&rsquo;s library
+            </SectionHead>
+            <div className="frost rounded-card overflow-hidden">
+              {publicLibrary.map((item, i) => {
+                const m = CATEGORY_META[item.category]
+                const meta = item.item_metadata
+                const sub = [meta?.year, meta?.author || meta?.artist].filter(Boolean).join(' · ')
+                return (
+                  <div key={item.id}
+                    className={`flex items-center gap-3 px-4 py-3 ${i ? 'border-t border-line' : ''}`}>
+                    <span className="w-8 h-8 rounded-ui flex items-center justify-center flex-shrink-0"
+                      style={{ background: `color-mix(in srgb, ${m.accent} 12%, transparent)` }}>
+                      <m.Icon className="w-4 h-4" style={{ color: m.accent }} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-bold text-ink truncate">{item.item_title}</span>
+                      <span className="block text-xs text-ink-3 truncate">
+                        <span style={{ color: m.accent }} className="font-bold">{CATEGORY_DONE[item.category].done}</span>
+                        {sub ? ` · ${sub}` : ''}
+                      </span>
+                    </span>
+                    {item.rating !== null && item.rating !== undefined && (
+                      <span className="flex-shrink-0 px-1.5 py-0.5 rounded-md border text-[11px] font-black tabular-nums"
+                        style={{
+                          background: `color-mix(in srgb, ${scoreColor(item.rating)} 14%, transparent)`,
+                          borderColor: `color-mix(in srgb, ${scoreColor(item.rating)} 40%, transparent)`,
+                          color: scoreColor(item.rating),
+                        }}>
+                        {formatScore(item.rating)}
+                      </span>
+                    )}
                   </div>
                 )
               })}
