@@ -27,6 +27,11 @@ const ASSETS: Record<string, Spec> = {
   'banner-1500x500': { w: 1500, h: 500,  label: 'Profile banner' },
   'post-1080':       { w: 1080, h: 1080, label: 'Instagram post' },
   'story-1080x1920': { w: 1080, h: 1920, label: 'Instagram story' },
+  // The grid triptych. 4:5 because that is the shape Instagram gives a grid
+  // cell — a square would be cropped top and bottom the moment it lands there.
+  'grid-1': { w: 1080, h: 1350, label: 'Grid 1 of 3' },
+  'grid-2': { w: 1080, h: 1350, label: 'Grid 2 of 3' },
+  'grid-3': { w: 1080, h: 1350, label: 'Grid 3 of 3' },
 }
 
 /** The mark. Radius is 21.875% of the side, the same ratio as the favicon. */
@@ -57,6 +62,91 @@ function Wordmark({ dark }: { dark: boolean }) {
         letterSpacing: '-0.03em', color: dark ? INK_LIGHT : INK,
       }}>
         Recommendly
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Three panels that read as one picture across a profile grid: the mess, the
+ * product, the result. Nothing important crosses a seam, because Instagram
+ * puts a gap between cells and anything spanning one gets chopped.
+ */
+function GridPanel({ n }: { n: 1 | 2 | 3 }) {
+  const base = {
+    width: '100%', height: '100%', display: 'flex', flexDirection: 'column' as const,
+    background: PAPER, padding: 90,
+  }
+
+  if (n === 1) {
+    const chats = ['watch severance!!', 'that book i told u about', 'the place from yesterday', 'ok but seriously watch it']
+    return (
+      <div style={{ ...base, justifyContent: 'center', gap: 26 }}>
+        <div style={{ fontSize: 30, fontFamily: 'Outfit', fontWeight: 900, color: '#8E8A80', letterSpacing: '0.18em' }}>
+          TODAY
+        </div>
+        {chats.map((t, i) => (
+          <div key={t} style={{
+            display: 'flex', alignSelf: 'flex-start', marginLeft: i % 2 ? 70 : 0,
+            background: '#FFFFFF', border: '2px solid #E6E4DF', borderRadius: 34,
+            padding: '22px 34px', fontSize: 38, fontFamily: 'Outfit', fontWeight: 900,
+            color: '#57544D', opacity: 1 - i * 0.18,
+          }}>
+            {t}
+          </div>
+        ))}
+        <div style={{ display: 'flex', fontSize: 34, fontFamily: 'Outfit', fontWeight: 900, color: '#8E8A80', marginTop: 20 }}>
+          buried in the chat →
+        </div>
+      </div>
+    )
+  }
+
+  if (n === 2) {
+    return (
+      <div style={{ ...base, alignItems: 'center', justifyContent: 'center', gap: 46, background: NIGHT }}>
+        <Mark size={180} />
+        {/* Two elements, not one string with a newline: satori refuses a div
+            with more than one child unless it is explicitly flex. */}
+        <div style={{
+          display: 'flex', flexDirection: 'column', alignItems: 'center',
+          fontSize: 78, fontFamily: 'Outfit', fontWeight: 900, letterSpacing: '-0.03em',
+          color: INK_LIGHT, lineHeight: 1.08,
+        }}>
+          <div style={{ display: 'flex' }}>One link</div>
+          <div style={{ display: 'flex' }}>collects them all</div>
+        </div>
+        <div style={{ fontSize: 34, fontFamily: 'Outfit', fontWeight: 900, color: '#A9AAB2' }}>
+          rcmndly.com
+        </div>
+      </div>
+    )
+  }
+
+  const rows: [string, string, string][] = [
+    ['Severance', 'from Anna', '#7250D8'],
+    ['Atomic Habits', 'from Lucy', '#B4700F'],
+    ['Dune: Part Two', 'from Mark', '#2B5CE0'],
+  ]
+  return (
+    <div style={{ ...base, justifyContent: 'center', gap: 26 }}>
+      <div style={{ fontSize: 30, fontFamily: 'Outfit', fontWeight: 900, color: '#4338CA', letterSpacing: '0.18em' }}>
+        YOUR INBOX
+      </div>
+      {rows.map(([title, from, hue]) => (
+        <div key={title} style={{
+          display: 'flex', alignItems: 'center', gap: 28,
+          background: '#FFFFFF', border: '2px solid #E6E4DF', borderRadius: 28, padding: '30px 34px',
+        }}>
+          <div style={{ display: 'flex', width: 18, height: 76, borderRadius: 99, background: hue }} />
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div style={{ fontSize: 44, fontFamily: 'Outfit', fontWeight: 900, color: INK }}>{title}</div>
+            <div style={{ fontSize: 30, fontFamily: 'Outfit', fontWeight: 900, color: '#8E8A80' }}>{from}</div>
+          </div>
+        </div>
+      ))}
+      <div style={{ display: 'flex', fontSize: 34, fontFamily: 'Outfit', fontWeight: 900, color: '#4338CA', marginTop: 20 }}>
+        all in one place
       </div>
     </div>
   )
@@ -119,6 +209,8 @@ export async function GET(
         </div>
       </div>
     )
+  } else if (name.startsWith('grid-')) {
+    element = <GridPanel n={Number(name.slice(5)) as 1 | 2 | 3} />
   } else {
     // Story. Everything inside 250–1670, the band Instagram does not cover
     // with its own profile row and reply bar.

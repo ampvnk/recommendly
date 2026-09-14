@@ -79,6 +79,36 @@ export default function BrandKitPage() {
           ))}
         </div>
 
+        <h2 className="text-lg font-black text-ink mt-12">Instagram grid</h2>
+        <p className="text-ink-2 text-sm mt-2 max-w-xl leading-relaxed">
+          Three posts that line up into one picture across the top row of a profile: the mess,
+          the product, the result. Each also stands on its own in the feed.
+        </p>
+        <div className="frost rounded-card mt-4 p-4">
+          <div className="grid grid-cols-3 gap-1.5">
+            {['grid-1', 'grid-2', 'grid-3'].map(n => (
+              // eslint-disable-next-line @next/next/no-img-element -- generated per request
+              <img key={n} src={`/logotyp/asset/${n}`} alt={n} className="w-full rounded-lg" />
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 mt-4">
+            {['grid-3', 'grid-2', 'grid-1'].map((n, i) => (
+              <a key={n} href={`/logotyp/asset/${n}`} download={`recommendly-${n}.png`}
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-ui border border-line-firm bg-surface text-[13px] font-bold text-ink-2 hover:text-ink hover:bg-sunken transition-colors">
+                <Download className="w-4 h-4" /> Post {i + 1} · {n.replace('grid-', 'panel ')}
+              </a>
+            ))}
+          </div>
+          {/* The part that is easy to get wrong and impossible to fix afterwards
+              without deleting posts. */}
+          <p className="text-[13px] text-ink-2 mt-4 leading-relaxed">
+            <strong className="text-ink">Post them right to left.</strong> Instagram puts the newest
+            post top-left, so upload <strong className="text-ink">panel 3 first</strong>, then panel 2,
+            then panel 1. The buttons above are already in posting order. Each file is 1080 × 1350,
+            which is the shape a grid cell has — a square would get cropped top and bottom.
+          </p>
+        </div>
+
         <h2 className="text-lg font-black text-ink mt-12">Colours</h2>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-4">
           {COLOURS.map(c => (
