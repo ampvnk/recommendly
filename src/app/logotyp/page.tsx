@@ -1,0 +1,113 @@
+import type { Metadata } from 'next'
+import { Download } from 'lucide-react'
+import SiteNav from '@/components/SiteNav'
+import MiniFooter from '@/components/MiniFooter'
+
+/**
+ * The brand kit: a link you hand to whoever is making something with the logo.
+ *
+ * Unlisted rather than gated — the point is that you can send it to a designer
+ * or a friend without giving them an account. It carries noindex, sits behind
+ * a Disallow in robots.txt and is not in the sitemap, so it is reachable by
+ * link and by nothing else.
+ */
+export const metadata: Metadata = {
+  title: 'Brand kit',
+  robots: { index: false, follow: false },
+}
+
+const ASSETS: { name: string; label: string; note: string; ratio: string; dark?: boolean }[] = [
+  { name: 'mark-512',        label: 'Mark · 512',        note: 'PNG, transparent',   ratio: '1 / 1' },
+  { name: 'mark-1024',       label: 'Mark · 1024',       note: 'PNG, transparent',   ratio: '1 / 1' },
+  { name: 'wordmark-light',  label: 'Wordmark · light',  note: '1200 × 400',         ratio: '3 / 1' },
+  { name: 'wordmark-dark',   label: 'Wordmark · dark',   note: '1200 × 400',         ratio: '3 / 1', dark: true },
+  { name: 'banner-1500x500', label: 'Profile banner',    note: '1500 × 500',         ratio: '3 / 1', dark: true },
+  { name: 'post-1080',       label: 'Instagram post',    note: '1080 × 1080',        ratio: '1 / 1' },
+  { name: 'story-1080x1920', label: 'Instagram story',   note: '1080 × 1920',        ratio: '9 / 16' },
+]
+
+const COLOURS = [
+  { name: 'Brand', hex: '#4F46E5' },
+  { name: 'Brand end', hex: '#7C3AED' },
+  { name: 'Paper', hex: '#FBFAF8' },
+  { name: 'Night', hex: '#131419' },
+  { name: 'Ink', hex: '#1A1916' },
+]
+
+export default function BrandKitPage() {
+  return (
+    <div className="min-h-screen flex flex-col">
+      <SiteNav />
+
+      <main className="flex-1 w-full max-w-4xl mx-auto px-4 py-10">
+        <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-ink">Brand kit</h1>
+        <p className="text-ink-2 mt-3 max-w-xl leading-relaxed">
+          Everything here is generated from the same values the site itself uses, so a file you
+          download today is the logo that is actually live. Right-click to save, or use the button.
+        </p>
+
+        <div className="grid sm:grid-cols-2 gap-4 mt-8">
+          {ASSETS.map(a => (
+            <div key={a.name} className="frost rounded-card overflow-hidden flex flex-col">
+              <div
+                className="flex items-center justify-center p-4 border-b border-line"
+                style={{ background: a.dark ? '#131419' : 'var(--sunken)' }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- generated
+                    at request time, so there is nothing for next/image to optimise */}
+                <img
+                  src={`/logotyp/asset/${a.name}`}
+                  alt={a.label}
+                  className="max-h-40 w-auto object-contain"
+                  style={{ aspectRatio: a.ratio }}
+                />
+              </div>
+              <div className="flex items-center justify-between gap-3 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-black text-ink truncate">{a.label}</p>
+                  <p className="text-xs text-ink-3">{a.note}</p>
+                </div>
+                <a
+                  href={`/logotyp/asset/${a.name}`}
+                  download={`recommendly-${a.name}.png`}
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-ui border border-line-firm bg-surface text-[13px] font-bold text-ink-2 hover:text-ink hover:bg-sunken transition-colors flex-shrink-0"
+                >
+                  <Download className="w-4 h-4" /> PNG
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <h2 className="text-lg font-black text-ink mt-12">Colours</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-4">
+          {COLOURS.map(c => (
+            <div key={c.hex} className="frost rounded-ui overflow-hidden">
+              <div className="h-16" style={{ background: c.hex }} />
+              <div className="px-3 py-2">
+                <p className="text-[13px] font-bold text-ink">{c.name}</p>
+                <p className="text-[11px] font-mono text-ink-3">{c.hex}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <h2 className="text-lg font-black text-ink mt-12">Three rules</h2>
+        <div className="frost rounded-card mt-4">
+          {[
+            ['Do not recolour it', 'The gradient is the mark. On a busy photo, put it on paper or night rather than changing it.'],
+            ['Do not stretch it', 'The mark is square and the corner radius is 21.875% of the side. Scale it, never squash it.'],
+            ['Give it room', 'Leave at least half the mark’s width clear on every side before anything else starts.'],
+          ].map(([t, d], i) => (
+            <div key={t} className={`px-4 py-3.5 ${i ? 'border-t border-line' : ''}`}>
+              <p className="text-sm font-black text-ink">{t}</p>
+              <p className="text-[13px] text-ink-2 mt-0.5 leading-relaxed">{d}</p>
+            </div>
+          ))}
+        </div>
+      </main>
+
+      <MiniFooter />
+    </div>
+  )
+}

@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
       // Private/app areas + share-token links stay out of search engines
-      disallow: ['/dashboard', '/onboarding', '/api/', '/r/', '/promo', '/dizajnm'],
+      disallow: ['/dashboard', '/onboarding', '/api/', '/r/', '/promo', '/dizajnm', '/logotyp'],
     },
     sitemap: `${appUrl}/sitemap.xml`,
   }
