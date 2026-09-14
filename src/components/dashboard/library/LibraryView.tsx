@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
-import { Plus, Trash2, BookMarked, Sparkles, X } from 'lucide-react'
+import { Plus, Trash2, BookMarked, Sparkles, X, Eye, EyeOff } from 'lucide-react'
 import type { Category, LibraryItem } from '@/types'
 import { CATEGORY_META, CATEGORY_DONE } from '@/lib/categories'
 import ScoreRating from '@/components/ui/ScoreRating'
@@ -23,13 +23,16 @@ function fmtDate(iso: string) {
  * there is no breakpoint measured in JavaScript and nothing to get wrong
  * between the server render and the first paint.
  */
-export default function LibraryView({ items, onAddClick, onUpdate, onDelete, onClose }: {
+export default function LibraryView({ items, onAddClick, onUpdate, onDelete, onClose, isPublic = false, onTogglePublic }: {
   items: LibraryItem[]
   onAddClick: () => void
   onUpdate: (id: string, patch: Partial<LibraryItem>) => void
   onDelete: (id: string) => void
   /** Closes the full-screen sheet. Phone only; the panel has no close on desktop. */
   onClose?: () => void
+  /** Whether the library shows on the public profile (migration 027) */
+  isPublic?: boolean
+  onTogglePublic?: (next: boolean) => void
 }) {
   const [filter, setFilter] = useState<Category | 'all'>('all')
 
@@ -79,6 +82,28 @@ export default function LibraryView({ items, onAddClick, onUpdate, onDelete, onC
           <p className="text-ink-3 text-xs mt-0.5 max-sm:hidden">Everything you&rsquo;ve watched, read, played or visited, in one place.</p>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
+          {/* Same shape as a list's "Recs public": the switch sits on the thing
+              it publishes, not three clicks away in settings. */}
+          {onTogglePublic && (
+            <button
+              onClick={() => onTogglePublic(!isPublic)}
+              title={isPublic
+                ? 'Your library is on your public profile. Click to make it private again.'
+                : 'Only you can see your library. Click to show it on your public profile.'}
+              className={cn(
+                'flex items-center gap-1.5 h-9 px-3 rounded-full border text-[13px] font-bold transition-colors',
+                isPublic ? '' : 'bg-surface border-line-firm text-ink-2 hover:text-ink hover:bg-sunken'
+              )}
+              style={isPublic ? {
+                background: 'color-mix(in srgb, var(--cat-music) 12%, transparent)',
+                borderColor: 'color-mix(in srgb, var(--cat-music) 40%, transparent)',
+                color: 'var(--cat-music)',
+              } : undefined}
+            >
+              {isPublic ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+              <span className="max-sm:hidden">{isPublic ? 'Public' : 'Private'}</span>
+            </button>
+          )}
           <button
             onClick={onAddClick}
             className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-bold rounded-full bg-brand shadow-lift transition-transform hover:-translate-y-0.5"

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import {
   User, Mail, Lock, Image as ImageIcon, Link as LinkIcon, Globe, Check,
   AlertCircle, Camera, Loader2, Trash2, ShieldAlert, Sparkles, BellRing,
-  BellOff, EyeOff, BookMarked } from 'lucide-react'
+  BellOff, EyeOff } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { Profile, SocialLinks, Favorites } from '@/types'
 import CountrySelect from '@/components/ui/CountrySelect'
@@ -139,31 +139,6 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
       message: next
         ? 'Your profile can appear in search engines.'
         : 'Your profile is hidden from search engines. It stays reachable by link.',
-    })
-  }
-
-  // Public library opt-in (migration 027). Defaults to false so the switch
-  // degrades to "off" until that migration has run — and off is the safe way
-  // round for something that publishes what you have actually watched.
-  const [libraryPublic, setLibraryPublic] = useState(profile.library_public ?? false)
-  const [librarySaving, setLibrarySaving] = useState(false)
-  const [libraryToast, setLibraryToast] = useState<Toast | null>(null)
-  async function toggleLibraryPublic() {
-    const next = !libraryPublic
-    setLibrarySaving(true)
-    const supabase = createClient()
-    const { error } = await supabase.from('profiles').update({ library_public: next }).eq('id', profile.id)
-    setLibrarySaving(false)
-    if (error) {
-      showToast(setLibraryToast, { type: 'error', message: 'Could not save. Try again.' })
-      return
-    }
-    setLibraryPublic(next)
-    showToast(setLibraryToast, {
-      type: 'success',
-      message: next
-        ? 'Your library is on your public profile.'
-        : 'Your library is private again.',
     })
   }
 
@@ -591,34 +566,6 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
           </button>
           {indexableToast && <ToastMsg toast={indexableToast} />}
 
-          <button
-            type="button"
-            onClick={toggleLibraryPublic}
-            disabled={librarySaving}
-            className="w-full flex items-start gap-3 p-4 rounded-ui border text-left transition-colors disabled:opacity-60 mt-3"
-            style={libraryPublic
-              ? {
-                  background: 'var(--brand-wash)',
-                  borderColor: 'color-mix(in srgb, var(--brand) 32%, transparent)',
-                }
-              : { background: 'var(--sunken)', borderColor: 'var(--line)' }}
-          >
-            {libraryPublic
-              ? <BookMarked className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: 'var(--brand-ink)' }} />
-              : <EyeOff className="w-4 h-4 text-ink-3 flex-shrink-0 mt-0.5" />}
-            <span className="min-w-0">
-              <span className="block text-sm font-bold"
-                style={{ color: libraryPublic ? 'var(--brand-ink)' : 'var(--ink-2)' }}>
-                Show my library on my profile {libraryPublic ? '· on' : '· off'}
-              </span>
-              <span className="block text-xs text-ink-3 leading-relaxed mt-0.5">
-                {libraryPublic
-                  ? 'Anyone opening your profile sees what you have finished and the scores you gave. Who recommended what is never shown.'
-                  : 'Your library is yours alone. Turn this on to show what you have watched, read and played, with your scores.'}
-              </span>
-            </span>
-          </button>
-          {libraryToast && <ToastMsg toast={libraryToast} />}
         </div>
       </Section>
       )}

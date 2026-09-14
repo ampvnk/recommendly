@@ -251,6 +251,26 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
 
   const hasRecs = allRecs.length > 0
 
+  // Whether the library shows on the public profile (migration 027). Lives
+  // here rather than in settings: it is the same kind of switch as a list's
+  // "Recs public", and it belongs next to the thing it publishes.
+  const [libraryPublic, setLibraryPublic] = useState(profile.library_public ?? false)
+  async function handleToggleLibraryPublic(next: boolean) {
+    const supabase = createClient()
+    const prev = libraryPublic
+    setLibraryPublic(next)   // optimistic, like every other mutation here
+    try {
+      const { error } = await supabase.from('profiles').update({ library_public: next }).eq('id', profile.id)
+      if (error) throw error
+      toast(next
+        ? 'Your library is on your public profile.'
+        : 'Your library is private again.', 'success')
+    } catch {
+      setLibraryPublic(prev)
+      toast("Couldn't update your library. Check your connection and try again.", 'error')
+    }
+  }
+
   async function handleToggleRecsPublic(listId: string, next: boolean) {
     const supabase = createClient()
     try {
@@ -603,6 +623,8 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
             onAddClick={() => setShowAddLibrary(true)}
             onUpdate={updateLibraryItem}
             onDelete={deleteLibraryItem}
+            isPublic={libraryPublic}
+            onTogglePublic={handleToggleLibraryPublic}
             // Closing the phone's full-screen sheet goes back to the shelf that
             // was open before it, not to nothing.
             onClose={() => setSelectedId(lastListId.current ?? localLists[0]?.id ?? null)}
