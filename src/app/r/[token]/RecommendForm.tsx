@@ -4,6 +4,8 @@ import { Search, Loader2, CheckCircle2, MapPin, PenLine, Send } from 'lucide-rea
 import type { Category, ItemMetadata } from '@/types'
 import { CATEGORY_CONFIG } from '@/types'
 import { CATEGORY_META } from '@/lib/categories'
+import { InstagramIcon } from '@/components/ui/BrandIcons'
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/lib/social'
 import Image from 'next/image'
 import Avatar from '@/components/ui/Avatar'
 import { toast } from '@/components/ui/Toaster'
@@ -190,6 +192,13 @@ export default function RecommendForm({
             Already have an account? Sign in
           </a>
         </div>
+
+        {/* The one moment somebody has just had a good experience with the
+            product and nothing else is being asked of them. */}
+        <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-ink-3 hover:text-ink transition-colors">
+          <InstagramIcon className="w-3.5 h-3.5" /> @{INSTAGRAM_HANDLE}
+        </a>
       </div>
     )
   }

@@ -5,6 +5,8 @@ import UsernameChecker from '@/components/landing/UsernameChecker'
 import SiteNav from '@/components/SiteNav'
 import ScrollReveal from '@/components/landing/ScrollReveal'
 import RotatingWord from '@/components/landing/RotatingWord'
+import { InstagramIcon } from '@/components/ui/BrandIcons'
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/lib/social'
 import Faq from '@/components/landing/Faq'
 import type { Category } from '@/types'
 import type { Metadata } from 'next'
@@ -32,6 +34,7 @@ const JSONLD = [
       'One link collects every movie, series, book, game, podcast and place recommendation from your friends. No account needed on their side.',
     inLanguage: 'en',
     image: `${APP_URL}/opengraph-image`,
+    sameAs: [INSTAGRAM_URL],
   },
   {
     '@context': 'https://schema.org',
@@ -217,6 +220,10 @@ export default function LandingPage() {
             {/* shrink-0 so the long attribution line cannot squeeze the links
                 into two rows before the copyright itself wraps. */}
             <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 shrink-0">
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">
+                <InstagramIcon className="w-4 h-4" /> @{INSTAGRAM_HANDLE}
+              </a>
               <a href="mailto:hello@rcmndly.com" className="text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">Contact</a>
               <Link href="/privacy"       className="text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">Privacy</Link>
               <Link href="/terms"         className="text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">Terms</Link>

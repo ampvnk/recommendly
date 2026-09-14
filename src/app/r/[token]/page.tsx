@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import type { RecommendationList, Profile } from '@/types'
 import { CATEGORY_META } from '@/lib/categories'
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/lib/social'
 import RecommendForm from './RecommendForm'
 import Avatar from '@/components/ui/Avatar'
 import SiteNav from '@/components/SiteNav'
@@ -198,6 +199,9 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
                 {' · '}
                 <a href={`mailto:support@rcmndly.com?subject=${encodeURIComponent(`Report list: ${token}`)}`}
                   className="underline hover:text-ink-2 transition-colors">Report</a>
+                {' · '}
+                <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"
+                  className="underline hover:text-ink-2 transition-colors">@{INSTAGRAM_HANDLE}</a>
                 <span className="hidden sm:inline"> &middot; Uses the TMDB API, not endorsed or certified by TMDB.</span>
               </p>
             </div>

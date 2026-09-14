@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import Logo from '@/components/ui/Logo'
+import { InstagramIcon } from '@/components/ui/BrandIcons'
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/lib/social'
 
 /**
  * Footer for public pages (/u, /r).
@@ -21,7 +23,11 @@ export default function MiniFooter() {
           © 2026 Recommendly · Uses the TMDB API, not endorsed or certified by TMDB.
         </p>
 
-        <div className="flex gap-5">
+        <div className="flex items-center gap-5">
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">
+            <InstagramIcon className="w-4 h-4" /> @{INSTAGRAM_HANDLE}
+          </a>
           <Link href="/privacy" className="text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">Privacy</Link>
           <Link href="/terms" className="text-[13px] font-medium text-ink-2 hover:text-ink transition-colors">Terms</Link>
         </div>
