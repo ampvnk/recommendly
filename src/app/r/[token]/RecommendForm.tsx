@@ -30,6 +30,10 @@ export default function RecommendForm({
 }) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SearchResult[]>([])
+  // What is popular in this shelf right now. A stranger often knows they want
+  // to send something and not what; this is the answer in pictures. Loaded
+  // after paint and entirely optional — the form works without it.
+  const [inspiration, setInspiration] = useState<SearchResult[]>([])
   const [selected, setSelected] = useState<SearchResult | null>(null)
   const [searching, setSearching] = useState(false)
   const [dismissed, setDismissed] = useState(false)
@@ -44,6 +48,15 @@ export default function RecommendForm({
   const searchBoxRef = useRef<HTMLDivElement>(null)
   const cfg = CATEGORY_CONFIG[category]
   const one = CATEGORY_META[category].one
+
+  useEffect(() => {
+    const ctrl = new AbortController()
+    fetch(`/api/inspire?category=${category}&country=${encodeURIComponent(ownerCountry)}`, { signal: ctrl.signal })
+      .then(r => r.json())
+      .then(d => setInspiration(d.picks ?? []))
+      .catch(() => { /* a nicety; silence is the right failure */ })
+    return () => ctrl.abort()
+  }, [category, ownerCountry])
 
   // Close the results dropdown on outside click or Escape
   useEffect(() => {
@@ -315,6 +328,46 @@ export default function RecommendForm({
             </button>
           </div>
         )}
+
+        {/* ── Inspiration ──
+             Only before anything is typed or picked: the moment somebody knows
+             what they are sending, a wall of other titles is in the way. */}
+        {!selected && !query.trim() && inspiration.length > 0 && (() => {
+          // The artwork is a different shape per shelf and cropping it all to
+          // a poster squashes an album into a portrait. Match the source.
+          const tile = {
+            movies: 'w-[84px] h-[120px]', series: 'w-[84px] h-[120px]', books: 'w-[84px] h-[120px]',
+            music: 'w-[96px] h-[96px]', podcasts: 'w-[96px] h-[96px]',
+            games: 'w-[132px] h-[76px]', places: 'w-[96px] h-[96px]',
+          }[category]
+          const wide = { movies: 'w-[84px]', series: 'w-[84px]', books: 'w-[84px]',
+            music: 'w-[96px]', podcasts: 'w-[96px]', games: 'w-[132px]', places: 'w-[96px]' }[category]
+          return (
+          <div className="mt-3">
+            <p className="text-[11px] font-black uppercase tracking-widest text-ink-3 mb-2">
+              Not sure? Popular right now
+            </p>
+            <div className="flex gap-2.5 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-none snap-x snap-mandatory">
+              {inspiration.map((r, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => { setSelected(r); setResults([]); setQuery('') }}
+                  title={r.title}
+                  className={`group/pick ${wide} flex-shrink-0 snap-start text-left`}
+                >
+                  <span className={`block relative ${tile} rounded-ui overflow-hidden border border-line bg-sunken transition-transform group-hover/pick:-translate-y-1`}>
+                    {r.metadata.poster_url && (
+                      <Image src={r.metadata.poster_url} alt={r.title} fill sizes="140px" className="object-cover" />
+                    )}
+                  </span>
+                  <span className="text-[11px] text-ink-2 leading-tight mt-1.5 line-clamp-2">{r.title}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+          )
+        })()}
 
       </div>
 
