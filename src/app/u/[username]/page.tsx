@@ -247,52 +247,54 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           cards the manual asks for. */}
       <main className="max-w-3xl mx-auto px-4 py-8 sm:py-10">
 
-        {/* ══ Profile hero — photo, name, bio, at-a-glance numbers ══ */}
-        {/* The photo is the photo. It had a blurred glow behind it and a
-            gradient ring around it, which is two pieces of decoration around
-            the one element that is already the focal point. */}
-        <section className="frost-strong rounded-card p-6 sm:p-7 mb-8">
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 sm:gap-6 text-center sm:text-left">
-            <div className="w-24 h-24 rounded-full overflow-hidden border border-line flex-shrink-0">
+        {/* ══ Profile hero — photo, name, bio, at-a-glance numbers ══
+             The photo sits beside the name rather than above it. Centred, it
+             left a column of empty card either side of itself on a phone and
+             pushed everything below the fold; alongside the name it uses that
+             width and the whole header is shorter. Bio and numbers run the
+             full width underneath, where they have room to breathe. ══ */}
+        <section className="frost-strong rounded-card p-5 sm:p-7 mb-8">
+          <div className="flex items-center gap-4 sm:gap-5">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border border-line flex-shrink-0">
               <Avatar src={typedProfile.avatar_url} seed={typedProfile.username} size={96} />
             </div>
-
-            <div className="min-w-0 flex-1">
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-ink leading-tight text-balance">
+            <div className="min-w-0">
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-ink leading-tight truncate">
                 {displayName}
               </h1>
-              <p className="text-ink-3 text-sm font-medium mt-0.5">@{typedProfile.username}</p>
-              {typedProfile.bio && (
-                <p className="text-ink-2 text-sm sm:text-[15px] mt-3 leading-relaxed">{typedProfile.bio}</p>
-              )}
-
-              {/* Numbers — makes the profile feel alive */}
-              <div className="flex items-center justify-center sm:justify-start gap-5 mt-4">
-                {[
-                  { n: typedLists.length, label: typedLists.length === 1 ? 'list' : 'lists' },
-                  ...(publicPicks > 0 ? [{ n: publicPicks, label: publicPicks === 1 ? 'pick' : 'picks' }] : []),
-                  ...(publicLibrary.length > 0 ? [{ n: publicLibrary.length, label: 'finished' }] : []),
-                  ...(earnedBadges.length > 0 ? [{ n: earnedBadges.length, label: 'badges' }] : []),
-                ].map(s => (
-                  <div key={s.label} className="text-center sm:text-left">
-                    <p className="text-xl font-black text-ink leading-none">{s.n}</p>
-                    <p className="text-[10px] uppercase tracking-widest font-bold text-ink-3 mt-1">{s.label}</p>
-                  </div>
-                ))}
-              </div>
-
+              <p className="text-ink-3 text-sm font-medium mt-0.5 truncate">@{typedProfile.username}</p>
               {socialLinks.length > 0 && (
-                <div className="flex items-center justify-center sm:justify-start gap-2 mt-4">
+                <div className="flex items-center gap-1.5 mt-2.5">
                   {socialLinks.map(({ key, icon: Icon, href, label }) => (
                     <a key={key} href={href!} target="_blank" rel="noopener noreferrer"
                       title={label} aria-label={label}
-                      className="w-10 h-10 rounded-ui bg-surface border border-line-firm flex items-center justify-center text-ink-2 transition-all hover:bg-sunken hover:text-ink hover:-translate-y-0.5">
-                      <Icon className="w-[18px] h-[18px]" />
+                      className="w-8 h-8 rounded-ui bg-surface border border-line-firm flex items-center justify-center text-ink-2 transition-all hover:bg-sunken hover:text-ink hover:-translate-y-0.5">
+                      <Icon className="w-4 h-4" />
                     </a>
                   ))}
                 </div>
               )}
             </div>
+          </div>
+
+          {typedProfile.bio && (
+            <p className="text-ink-2 text-sm sm:text-[15px] mt-4 leading-relaxed text-pretty">{typedProfile.bio}</p>
+          )}
+
+          {/* Numbers — full width, so four of them still fit a 375px phone
+              without wrapping into the bio. */}
+          <div className="flex items-center gap-x-6 gap-y-3 flex-wrap mt-4 pt-4 border-t border-line">
+            {[
+              { n: typedLists.length, label: typedLists.length === 1 ? 'list' : 'lists' },
+              ...(publicPicks > 0 ? [{ n: publicPicks, label: publicPicks === 1 ? 'pick' : 'picks' }] : []),
+              ...(publicLibrary.length > 0 ? [{ n: publicLibrary.length, label: 'finished' }] : []),
+              ...(earnedBadges.length > 0 ? [{ n: earnedBadges.length, label: 'badges' }] : []),
+            ].map(s => (
+              <div key={s.label}>
+                <p className="text-xl font-black text-ink leading-none">{s.n}</p>
+                <p className="text-[10px] uppercase tracking-widest font-bold text-ink-3 mt-1">{s.label}</p>
+              </div>
+            ))}
           </div>
         </section>
 
