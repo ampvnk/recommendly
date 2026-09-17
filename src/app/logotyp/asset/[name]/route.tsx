@@ -32,6 +32,15 @@ const ASSETS: Record<string, Spec> = {
   'grid-1': { w: 1080, h: 1350, label: 'Grid 1 of 3' },
   'grid-2': { w: 1080, h: 1350, label: 'Grid 2 of 3' },
   'grid-3': { w: 1080, h: 1350, label: 'Grid 3 of 3' },
+  // Reel frames. Stills on purpose: a slow zoom on a sharp frame reads better
+  // on a phone than a generated clip, and the text stays readable — which is
+  // the one thing image models cannot do.
+  'reel-1': { w: 1080, h: 1920, label: 'Reel 1 · hook' },
+  'reel-2': { w: 1080, h: 1920, label: 'Reel 2 · problem' },
+  'reel-3': { w: 1080, h: 1920, label: 'Reel 3 · the turn' },
+  'reel-4': { w: 1080, h: 1920, label: 'Reel 4 · proof' },
+  'reel-5': { w: 1080, h: 1920, label: 'Reel 5 · objection' },
+  'reel-6': { w: 1080, h: 1920, label: 'Reel 6 · call to action' },
 }
 
 /** The mark. Radius is 21.875% of the side, the same ratio as the favicon. */
@@ -152,6 +161,123 @@ function GridPanel({ n }: { n: 1 | 2 | 3 }) {
   )
 }
 
+/**
+ * Reel frames, 1080×1920.
+ *
+ * Everything sits between y=250 and y=1670: TikTok and Instagram both lay
+ * their own chrome over the top and bottom of a vertical video, and a line
+ * that lands under the caption bar may as well not exist.
+ */
+function Reel({ n }: { n: number }) {
+  const shell = (dark: boolean) => ({
+    width: '100%', height: '100%', display: 'flex', flexDirection: 'column' as const,
+    alignItems: 'center' as const, justifyContent: 'center' as const,
+    background: dark ? NIGHT : PAPER, padding: '250px 90px',
+  })
+  const big = (dark: boolean) => ({
+    display: 'flex', fontSize: 96, fontFamily: 'Outfit', fontWeight: 900,
+    letterSpacing: '-0.03em', lineHeight: 1.06, color: dark ? INK_LIGHT : INK,
+    textAlign: 'center' as const,
+  })
+  const sub = (dark: boolean) => ({
+    display: 'flex', fontSize: 40, fontFamily: 'Outfit', fontWeight: 900,
+    color: dark ? '#A9AAB2' : '#57544D',
+  })
+  const bubble = (dark: boolean, opacity: number) => ({
+    display: 'flex', alignSelf: 'flex-start' as const, opacity,
+    background: dark ? '#1B1D24' : '#FFFFFF',
+    border: `2px solid ${dark ? '#292C35' : '#E6E4DF'}`,
+    borderRadius: 40, padding: '26px 40px',
+    fontSize: 42, fontFamily: 'Outfit', fontWeight: 900,
+    color: dark ? '#F1F0ED' : '#57544D',
+  })
+
+  if (n === 1) {
+    return (
+      <div style={shell(true)}>
+        <div style={bubble(true, 1)}>you HAVE to watch this</div>
+        <div style={{ ...sub(true), marginTop: 60 }}>— everyone, constantly</div>
+      </div>
+    )
+  }
+
+  if (n === 2) {
+    const lines = ['that book i told u about', 'the place from yesterday', 'ok but seriously watch it']
+    return (
+      <div style={{ ...shell(true), justifyContent: 'center', gap: 30 }}>
+        {lines.map((t, i) => (
+          <div key={t} style={{ ...bubble(true, 1 - i * 0.28), marginLeft: i * 50 }}>{t}</div>
+        ))}
+        <div style={{ ...big(true), fontSize: 72, marginTop: 70 }}>and it&rsquo;s gone by Friday</div>
+      </div>
+    )
+  }
+
+  if (n === 3) {
+    return (
+      <div style={{ ...shell(false), gap: 70 }}>
+        <Mark size={200} />
+        <div style={{ ...big(false), flexDirection: 'column', alignItems: 'center' }}>
+          <div style={{ display: 'flex' }}>One link</div>
+          <div style={{ display: 'flex' }}>collects them all</div>
+        </div>
+      </div>
+    )
+  }
+
+  if (n === 4) {
+    const rows: [string, string, string][] = [
+      ['Severance', 'from Anna', '#7250D8'],
+      ['Atomic Habits', 'from Lucy', '#B4700F'],
+      ['Dune: Part Two', 'from Mark', '#2B5CE0'],
+    ]
+    return (
+      <div style={{ ...shell(false), gap: 34 }}>
+        <div style={{ display: 'flex', fontSize: 34, fontFamily: 'Outfit', fontWeight: 900, color: '#4338CA', letterSpacing: '0.18em', marginBottom: 20 }}>
+          YOUR INBOX
+        </div>
+        {rows.map(([title, from, hue]) => (
+          <div key={title} style={{
+            display: 'flex', alignItems: 'center', gap: 34, width: '100%',
+            background: '#FFFFFF', border: '2px solid #E6E4DF', borderRadius: 32, padding: '38px 40px',
+          }}>
+            <div style={{ display: 'flex', width: 20, height: 88, borderRadius: 99, background: hue }} />
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <div style={{ display: 'flex', fontSize: 50, fontFamily: 'Outfit', fontWeight: 900, color: INK }}>{title}</div>
+              <div style={{ display: 'flex', fontSize: 34, fontFamily: 'Outfit', fontWeight: 900, color: '#8E8A80' }}>{from}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  if (n === 5) {
+    return (
+      <div style={{ ...shell(false), gap: 50 }}>
+        <div style={{ ...big(false), flexDirection: 'column', alignItems: 'center' }}>
+          <div style={{ display: 'flex' }}>They don&rsquo;t need</div>
+          <div style={{ display: 'flex' }}>an account.</div>
+        </div>
+        <div style={sub(false)}>Search, send, done. 20 seconds.</div>
+      </div>
+    )
+  }
+
+  return (
+    <div style={{ ...shell(true), gap: 60 }}>
+      <Mark size={160} />
+      <div style={{ ...big(true), fontSize: 104 }}>rcmndly.com</div>
+      <div style={{
+        display: 'flex', borderRadius: 999, padding: '28px 56px',
+        background: BRAND, color: '#fff', fontSize: 44, fontFamily: 'Outfit', fontWeight: 900,
+      }}>
+        claim your name
+      </div>
+    </div>
+  )
+}
+
 export async function GET(
   _req: Request,
   { params }: { params: Promise<{ name: string }> }
@@ -209,6 +335,8 @@ export async function GET(
         </div>
       </div>
     )
+  } else if (name.startsWith('reel-')) {
+    element = <Reel n={Number(name.slice(5))} />
   } else if (name.startsWith('grid-')) {
     element = <GridPanel n={Number(name.slice(5)) as 1 | 2 | 3} />
   } else {

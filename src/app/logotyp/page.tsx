@@ -109,6 +109,35 @@ export default function BrandKitPage() {
           </p>
         </div>
 
+        <h2 className="text-lg font-black text-ink mt-12">Reel frames</h2>
+        <p className="text-ink-2 text-sm mt-2 max-w-xl leading-relaxed">
+          Six stills that run as one 15-second vertical: hook, problem, the turn, proof, the
+          objection, the ask. Drop them in a video editor, give each a slow zoom, cut on the beat.
+          Everything sits between y=250 and y=1670 — TikTok and Instagram both lay their own
+          chrome over the top and bottom of a vertical video.
+        </p>
+        <div className="frost rounded-card mt-4 p-4">
+          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            {[1, 2, 3, 4, 5, 6].map(n => (
+              <a key={n} href={`/logotyp/asset/reel-${n}`} download={`recommendly-reel-${n}.png`}
+                className="group block" title={`Download frame ${n}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- generated per request */}
+                <img src={`/logotyp/asset/reel-${n}`} alt={`Reel frame ${n}`}
+                  className="w-full rounded-lg border border-line transition-transform group-hover:-translate-y-0.5" />
+                <span className="block text-[11px] font-bold text-ink-3 mt-1.5 text-center">{n}</span>
+              </a>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2 mt-4">
+            {[1, 2, 3, 4, 5, 6].map(n => (
+              <a key={n} href={`/logotyp/asset/reel-${n}`} download={`recommendly-reel-${n}.png`}
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-ui border border-line-firm bg-surface text-[13px] font-bold text-ink-2 hover:text-ink hover:bg-sunken transition-colors">
+                <Download className="w-4 h-4" /> {n}
+              </a>
+            ))}
+          </div>
+        </div>
+
         <h2 className="text-lg font-black text-ink mt-12">Colours</h2>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-4">
           {COLOURS.map(c => (
