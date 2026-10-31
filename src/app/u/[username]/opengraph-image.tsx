@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+import { OG, OgMark, ogFonts } from '@/lib/og'
 
 export const alt = 'Recommendly profile'
 export const size = { width: 1200, height: 630 }
@@ -39,24 +40,17 @@ export default async function OgImage({ params }: { params: Promise<{ username: 
     (
       <div style={{
         width: '100%', height: '100%', display: 'flex', flexDirection: 'column',
-        background: '#04071a', position: 'relative', padding: 64, fontFamily: 'sans-serif',
+        background: OG.paper, position: 'relative', padding: 64,
       }}>
         <div style={{
-          position: 'absolute', top: -220, left: -180, width: 700, height: 700, borderRadius: 9999,
-          background: 'radial-gradient(circle, rgba(37,99,235,0.45) 0%, rgba(37,99,235,0) 70%)',
-        }} />
-        <div style={{
-          position: 'absolute', bottom: -260, right: -160, width: 800, height: 800, borderRadius: 9999,
-          background: 'radial-gradient(circle, rgba(124,58,237,0.40) 0%, rgba(124,58,237,0) 70%)',
+          position: 'absolute', bottom: -320, right: -220, width: 820, height: 820, borderRadius: 9999,
+          background: 'radial-gradient(circle closest-side, rgba(124,58,237,0.12), rgba(124,58,237,0))',
         }} />
 
         {/* Logo row */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{
-            width: 48, height: 48, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: 'linear-gradient(120deg, #4F46E5, #7C3AED)', color: '#fff', fontSize: 28, fontWeight: 900,
-          }}>R</div>
-          <div style={{ color: '#fff', fontSize: 30, fontWeight: 800 }}>Recommendly</div>
+          <OgMark size={48} />
+          <div style={{ color: OG.ink, fontFamily: 'Outfit', fontSize: 30, fontWeight: 900 }}>Recommendly</div>
         </div>
 
         {/* Profile */}
@@ -70,21 +64,21 @@ export default async function OgImage({ params }: { params: Promise<{ username: 
               height={160}
               style={{
                 width: 160, height: 160, borderRadius: 9999, objectFit: 'cover',
-                border: '5px solid rgba(255,255,255,0.15)',
+                border: `5px solid ${OG.surface}`, boxShadow: '0 12px 28px rgba(26,25,22,0.12)',
               }}
             />
           ) : (
             <div style={{
               width: 160, height: 160, borderRadius: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: 'linear-gradient(120deg, #4F46E5, #7C3AED)', color: '#fff', fontSize: 76, fontWeight: 900,
-              border: '5px solid rgba(255,255,255,0.15)',
+              background: OG.brand, color: '#fff', fontFamily: 'Outfit', fontSize: 76, fontWeight: 900,
+              border: `5px solid ${OG.surface}`, boxShadow: '0 12px 28px rgba(26,25,22,0.12)',
             }}>{initial}</div>
           )}
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ color: '#fff', fontSize: 64, fontWeight: 900, letterSpacing: -1.5 }}>{name}</div>
-            <div style={{ color: '#64748b', fontSize: 32, marginTop: 4, display: 'flex' }}>@{handle}</div>
+            <div style={{ color: OG.ink, fontFamily: 'Outfit', fontSize: 64, fontWeight: 900, letterSpacing: -2 }}>{name}</div>
+            <div style={{ color: OG.ink3, fontSize: 32, marginTop: 4, display: 'flex' }}>@{handle}</div>
             {bio ? (
-              <div style={{ color: '#94a3b8', fontSize: 27, marginTop: 18, maxWidth: 760, display: 'flex' }}>{bio}</div>
+              <div style={{ color: OG.ink2, fontSize: 27, marginTop: 18, maxWidth: 760, display: 'flex' }}>{bio}</div>
             ) : null}
           </div>
         </div>
@@ -92,15 +86,15 @@ export default async function OgImage({ params }: { params: Promise<{ username: 
         {/* CTA strip */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginTop: 'auto' }}>
           <div style={{
-            display: 'flex', padding: '16px 34px', borderRadius: 18, fontSize: 28, fontWeight: 800, color: '#fff',
-            background: 'linear-gradient(120deg, #4F46E5, #7C3AED)',
+            display: 'flex', padding: '16px 34px', borderRadius: 20, fontSize: 28, fontFamily: 'Outfit', fontWeight: 900, color: '#fff',
+            background: OG.brand,
           }}>
             Recommend me something →
           </div>
-          <div style={{ color: '#64748b', fontSize: 24, display: 'flex' }}>no account needed</div>
+          <div style={{ color: OG.ink3, fontSize: 24, display: 'flex' }}>no account needed</div>
         </div>
       </div>
     ),
-    size
+    { ...size, fonts: await ogFonts() }
   )
 }

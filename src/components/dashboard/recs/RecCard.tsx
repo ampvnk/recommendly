@@ -44,7 +44,7 @@ function PersonalNote({ value, onSave }: { value: string | null; onSave: (note: 
       />
       <div className="flex gap-1.5">
         <button onClick={() => { onSave(draft); setOpen(false) }}
-          className="px-2.5 py-1 rounded-lg bg-blue-600/80 hover:bg-blue-500 text-white text-[11px] font-medium transition-colors">
+          className="px-2.5 py-1 rounded-lg bg-brand hover:brightness-110 text-white text-[11px] font-medium transition-colors">
           Save
         </button>
         <button onClick={() => setOpen(false)}
@@ -53,7 +53,7 @@ function PersonalNote({ value, onSave }: { value: string | null; onSave: (note: 
         </button>
         {value && (
           <button onClick={() => { onSave(''); setOpen(false) }}
-            className="px-2.5 py-1 rounded-lg text-red-700/60 hover:text-red-700 text-[11px] transition-colors">
+            className="px-2.5 py-1 rounded-lg text-danger/60 hover:text-danger text-[11px] transition-colors">
             Remove
           </button>
         )}
@@ -91,7 +91,7 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
     <div
       className={cn(
         'relative group rounded-2xl border-2  flex flex-col overflow-hidden shadow-card  transition-all duration-300 hover:-translate-y-1 hover:shadow-card hover:',
-        selected ? 'border-blue-500/60 bg-blue-500/8' : 'border-line bg-sunken hover:border-line-firm',
+        selected ? 'border-brand/60 bg-brand/8' : 'border-line bg-sunken hover:border-line-firm',
         selectMode && 'cursor-pointer',
         isArchived && 'opacity-70'
       )}
@@ -110,7 +110,7 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
         )}>
           <button onClick={e => { e.stopPropagation(); onSelect(rec.id) }}
             className={cn('w-5 h-5 rounded-md flex items-center justify-center border-2 transition-all',
-              selected ? 'bg-blue-600 border-blue-500' : 'bg-sunken border-line-firm hover:border-line'
+              selected ? 'bg-brand border-transparent' : 'bg-sunken border-line-firm hover:border-line'
             )}>
             {selected && <Check className="w-3 h-3 text-ink" />}
           </button>
@@ -119,7 +119,7 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
         {/* Multiple people recommended this — the strongest signal there is */}
         {groupCount > 1 && (
           <div className="flex">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-500/20 border border-amber-500/40 text-amber-700">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black bg-warning/20 border border-warning/40 text-warning">
               <Users className="w-3.5 h-3.5" /> {groupCount}× recommended
             </span>
           </div>
@@ -181,7 +181,7 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
             className={cn(
               'group/done flex items-center gap-1.5 h-9 px-3.5 rounded-xl border text-xs font-bold transition-all hover:-translate-y-0.5',
               isDone
-                ? 'bg-green-500/25 border-green-500/50 text-green-700'
+                ? 'bg-success/25 border-success/50 text-success'
                 : 'bg-sunken border-line text-ink-2 hover:bg-sunken hover:border-line-firm hover:text-ink'
             )}
           >
@@ -198,7 +198,7 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
           <button
             onClick={() => onDelete(rec.id)}
             title="Delete"
-            className="ml-auto w-9 h-9 rounded-xl flex items-center justify-center text-ink-3 hover:text-red-700 hover:bg-red-500/10 border border-transparent hover:border-red-500/25 transition-all"
+            className="ml-auto w-9 h-9 rounded-xl flex items-center justify-center text-ink-3 hover:text-danger hover:bg-danger/10 border border-transparent hover:border-danger/25 transition-all"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -215,7 +215,7 @@ export default function RecCard({ rec, listCategory, onUpdate, onDelete, onDone,
             <span className="w-6 h-6 rounded-full overflow-hidden flex-shrink-0 border border-line-firm">
               <Avatar src={from.avatar_url} seed={from.username} size={24} className="w-full h-full object-cover" />
             </span>
-            <span className="text-xs font-bold text-blue-700 group-hover/from:text-blue-700 truncate transition-colors">
+            <span className="text-xs font-bold text-brand-ink group-hover/from:text-brand truncate transition-colors">
               {from.display_name || from.username}
             </span>
             <span className="text-[10px] text-ink-3 flex-shrink-0">· verified</span>

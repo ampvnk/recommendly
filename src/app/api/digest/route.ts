@@ -98,10 +98,10 @@ const FONT = "font-family:'Outfit','Segoe UI',Arial,sans-serif;"
 function recRowHtml(r: DigestRec): string {
   const from = r.from ? esc(r.from) : 'Someone'
   return `
-    <tr><td style="padding:10px 0;border-bottom:1px solid #1e2a5e;">
-      <p style="margin:0;${FONT}font-size:15px;font-weight:700;color:#ffffff;">${CATEGORY_EMOJI[r.category] ?? '✨'} ${esc(r.title)}</p>
-      <p style="margin:3px 0 0;${FONT}font-size:12px;color:#94a3b8;">
-        from <strong style="color:#cbd5e1;">${from}</strong> · ${esc(r.list)}${r.note ? ` · &ldquo;${esc(r.note.slice(0, 90))}${r.note.length > 90 ? '…' : ''}&rdquo;` : ''}
+    <tr><td style="padding:10px 0;border-bottom:1px solid #E6E4DF;">
+      <p style="margin:0;${FONT}font-size:15px;font-weight:700;color:#1A1916;">${CATEGORY_EMOJI[r.category] ?? '✨'} ${esc(r.title)}</p>
+      <p style="margin:3px 0 0;${FONT}font-size:12px;color:#57544D;">
+        from <strong style="color:#1A1916;">${from}</strong> · ${esc(r.list)}${r.note ? ` · &ldquo;${esc(r.note.slice(0, 90))}${r.note.length > 90 ? '…' : ''}&rdquo;` : ''}
       </p>
     </td></tr>`
 }
@@ -132,36 +132,36 @@ function renderDigest(row: DigestRow, origin: string, unsubUrl: string): { subje
       .join(' · ')
     intro = `Busy day, ${n} new recommendations (${summary}). The latest five:`
     shown = recs.slice(0, 5)
-    moreLine = `<p style="margin:12px 0 0;${FONT}font-size:12px;color:#64748b;">…and ${n - 5} more waiting in your inbox.</p>`
+    moreLine = `<p style="margin:12px 0 0;${FONT}font-size:12px;color:#57544D;">…and ${n - 5} more waiting in your inbox.</p>`
   }
 
   const html = `<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>${esc(subject)}</title></head>
-<body style="margin:0;padding:0;background-color:#04071a;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#04071a" style="background-color:#04071a;">
+<head><meta charset="utf-8"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background-color:#FBFAF8;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#FBFAF8" style="background-color:#FBFAF8;">
     <tr><td align="center" style="padding:36px 16px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
 
         <tr><td style="padding-bottom:16px;">
           <table role="presentation" cellpadding="0" cellspacing="0"><tr>
             <td bgcolor="#4F46E5" width="32" height="32" align="center" valign="middle"
-              style="border-radius:8px;background:linear-gradient(120deg,#4F46E5,#7C3AED);${FONT}font-size:16px;font-weight:900;color:#ffffff;">R</td>
-            <td style="padding-left:9px;${FONT}font-size:14px;font-weight:700;color:#ffffff;">Recommendly</td>
+              style="border-radius:7px;background:linear-gradient(120deg,#4F46E5,#7C3AED);${FONT}font-size:20px;font-weight:900;color:#ffffff;">R</td>
+            <td style="padding-left:9px;${FONT}font-size:15px;font-weight:800;color:#1A1916;">Recommendly</td>
           </tr></table>
         </td></tr>
 
-        <tr><td bgcolor="#0a1033" style="background-color:#0a1033;border:1px solid #1e2a5e;border-radius:16px;padding:24px;">
-          <p style="margin:0 0 4px;${FONT}font-size:13px;color:#94a3b8;">Hey ${esc(name)},</p>
-          <p style="margin:0 0 14px;${FONT}font-size:16px;font-weight:800;color:#ffffff;">${intro}</p>
+        <tr><td bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #E6E4DF;border-radius:20px;padding:24px;">
+          <p style="margin:0 0 4px;${FONT}font-size:13px;color:#57544D;">Hey ${esc(name)},</p>
+          <p style="margin:0 0 14px;${FONT}font-size:16px;font-weight:800;color:#1A1916;">${intro}</p>
           <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
             ${shown.map(recRowHtml).join('')}
           </table>
           ${moreLine}
           <table role="presentation" cellpadding="0" cellspacing="0" style="margin:20px auto 0;"><tr>
-            <td bgcolor="#4F46E5" style="border-radius:12px;background:linear-gradient(120deg,#4F46E5,#7C3AED);">
+            <td bgcolor="#4F46E5" style="border-radius:14px;background:linear-gradient(120deg,#4F46E5,#7C3AED);">
               <a href="${origin}/dashboard" target="_blank"
-                style="display:inline-block;padding:12px 28px;${FONT}font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:12px;">
+                style="display:inline-block;padding:12px 28px;${FONT}font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:14px;">
                 Open my inbox
               </a>
             </td>
@@ -169,10 +169,10 @@ function renderDigest(row: DigestRow, origin: string, unsubUrl: string): { subje
         </td></tr>
 
         <tr><td align="center" style="padding-top:16px;">
-          <p style="margin:0;${FONT}font-size:11px;line-height:1.7;color:#475569;">
+          <p style="margin:0;${FONT}font-size:11px;line-height:1.7;color:#57544D;">
             You get this daily around 16:00 when something new arrives.<br>
-            <a href="${unsubUrl}" style="color:#64748b;">Turn off these emails</a> ·
-            <a href="${origin}/dashboard/settings" style="color:#64748b;">Notification settings</a>
+            <a href="${unsubUrl}" style="color:#57544D;">Turn off these emails</a> ·
+            <a href="${origin}/dashboard/settings" style="color:#57544D;">Notification settings</a>
           </p>
         </td></tr>
 

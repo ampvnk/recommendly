@@ -675,15 +675,15 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
           className={cn(
             'w-full flex items-start gap-3 p-4 rounded-2xl border text-left transition-all disabled:opacity-60',
             digest
-              ? 'bg-teal-500/8 border-teal-500/25'
+              ? 'bg-success/8 border-success/25'
               : 'bg-sunken border-line hover:bg-sunken'
           )}
         >
           {digest
-            ? <BellRing className="w-4 h-4 text-teal-700 flex-shrink-0 mt-0.5" />
+            ? <BellRing className="w-4 h-4 text-success flex-shrink-0 mt-0.5" />
             : <BellOff className="w-4 h-4 text-ink-3 flex-shrink-0 mt-0.5" />}
           <span className="min-w-0">
-            <span className={cn('block text-sm font-semibold', digest ? 'text-teal-700' : 'text-ink-2')}>
+            <span className={cn('block text-sm font-semibold', digest ? 'text-success' : 'text-ink-2')}>
               Daily recommendation digest {digest ? '· on' : '· off'}
             </span>
             <span className="block text-xs text-ink-3 leading-relaxed mt-0.5">
@@ -752,9 +752,9 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
               background: `color-mix(in srgb, ${DANGER} 12%, transparent)`,
               borderColor: `color-mix(in srgb, ${DANGER} 32%, transparent)`,
             }}>
-            <AlertCircle className="w-4 h-4 text-red-700 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-4 h-4 text-danger flex-shrink-0 mt-0.5" />
             <div className="text-xs text-ink-2 leading-relaxed">
-              <p className="font-semibold text-red-700 mb-1">This cannot be undone.</p>
+              <p className="font-semibold text-danger mb-1">This cannot be undone.</p>
               <p>Your profile, all your lists and every recommendation you received will be permanently deleted. Your username will become available to others.</p>
             </div>
           </div>

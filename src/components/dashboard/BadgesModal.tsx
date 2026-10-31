@@ -33,9 +33,9 @@ export default function BadgesModal({ stats, earnedDates, highlight, onClose }: 
 
         <div className="overflow-y-auto modal-scroll px-5 sm:px-6 pt-4 pb-5 sm:pb-6">
         {highlight.length > 0 && (
-          <div className="flex items-center gap-2 px-3.5 py-2.5 mb-4 rounded-xl bg-amber-500/10 border border-amber-500/25">
-            <Sparkles className="w-4 h-4 text-amber-700 flex-shrink-0" />
-            <p className="text-sm text-amber-200 font-semibold">
+          <div className="flex items-center gap-2 px-3.5 py-2.5 mb-4 rounded-xl bg-warning/10 border border-warning/25">
+            <Sparkles className="w-4 h-4 text-warning flex-shrink-0" />
+            <p className="text-sm text-warning font-semibold">
               New badge{highlight.length > 1 ? 's' : ''} unlocked, nice going!
             </p>
           </div>
@@ -64,7 +64,7 @@ export default function BadgesModal({ stats, earnedDates, highlight, onClose }: 
                         className={cn(
                           'relative flex flex-col items-center text-center gap-2 p-3.5 rounded-2xl border transition-all',
                           earned ? 'bg-sunken border-line' : 'bg-paper border-line',
-                          isNew && 'ring-2 ring-amber-400/60 animate-pop-in'
+                          isNew && 'ring-2 ring-warning/60 animate-pop-in'
                         )}>
                         {isNew && (
                           <span className="absolute -top-1.5 -right-1.5 text-[9px] font-black uppercase tracking-wide text-black bg-amber-400 px-1.5 py-0.5 rounded-full shadow">
@@ -73,9 +73,9 @@ export default function BadgesModal({ stats, earnedDates, highlight, onClose }: 
                         )}
                         <div className="w-11 h-11 rounded-2xl flex items-center justify-center border"
                           style={earned
-                            ? { background: `color-mix(in srgb, ${badge.accent} 11%, transparent)`, borderColor: `color-mix(in srgb, ${badge.accent} 27%, transparent)`, boxShadow: `0 0 18px color-mix(in srgb, ${badge.accent} 19%, transparent)` }
+                            ? { background: `color-mix(in srgb, ${badge.accent} 11%, transparent)`, borderColor: `color-mix(in srgb, ${badge.accent} 27%, transparent)` }
                             : { background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.08)' }}>
-                          <badge.Icon className="w-5 h-5" style={{ color: earned ? badge.accent : '#475569' }} />
+                          <badge.Icon className="w-5 h-5" style={{ color: earned ? badge.accent : 'var(--ink-3)' }} />
                         </div>
                         <div className="min-w-0">
                           <p className={cn('text-xs font-bold leading-tight', earned ? 'text-ink' : 'text-ink-3')}>{badge.name}</p>

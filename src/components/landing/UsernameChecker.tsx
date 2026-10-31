@@ -87,12 +87,12 @@ export default function UsernameChecker() {
             data-lpignore="true"
             data-bwignore
             data-form-type="other"
-            className="w-full h-12 pl-[3.4rem] sm:pl-[7.5rem] pr-10 rounded-xl bg-surface border-2 border-line-firm text-ink placeholder-ink-3 font-medium focus:outline-none focus:border-brand transition-all"
+            className="w-full h-12 pl-[2.75rem] sm:pl-[7.5rem] pr-10 rounded-xl bg-surface border-2 border-line-firm text-ink placeholder-ink-3 font-medium focus:outline-none focus:border-brand transition-all"
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2">
             {status === 'checking' && <Loader2 className="w-4 h-4 text-ink-3 animate-spin" />}
-            {status === 'available' && <Check className="w-4 h-4 text-green-700" />}
-            {status === 'taken' && <X className="w-4 h-4 text-red-700" />}
+            {status === 'available' && <Check className="w-4 h-4 text-success" />}
+            {status === 'taken' && <X className="w-4 h-4 text-danger" />}
           </span>
         </div>
 
@@ -109,10 +109,10 @@ export default function UsernameChecker() {
       {/* Fixed height so the layout does not jump as the status changes */}
       <div className="min-h-[20px] mt-2 text-left">
         {status === 'available' && (
-          <p className="text-xs font-semibold text-green-700">@{username} is free. Take it.</p>
+          <p className="text-xs font-semibold text-success">@{username} is free. Take it.</p>
         )}
         {status === 'taken' && (
-          <p className="text-xs font-semibold text-red-700">Already taken. Try another.</p>
+          <p className="text-xs font-semibold text-danger">Already taken. Try another.</p>
         )}
         {status === 'invalid' && username.length > 0 && (
           <p className="text-xs text-ink-3">Min. 3 characters · letters, numbers and _ only</p>

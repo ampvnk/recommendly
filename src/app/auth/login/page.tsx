@@ -62,7 +62,7 @@ export default function LoginPage() {
             <Input id="password" label="Password" type="password" placeholder="••••••••"
               value={password} onChange={e => setPassword(e.target.value)} required />
             <div className="text-right -mt-2">
-              <Link href="/auth/forgot-password" className="text-xs text-ink-3 hover:text-blue-700 transition-colors">
+              <Link href="/auth/forgot-password" className="text-xs text-ink-3 hover:text-brand transition-colors">
                 Forgot password?
               </Link>
             </div>
@@ -70,7 +70,7 @@ export default function LoginPage() {
             <label className="flex items-center gap-3 cursor-pointer group select-none">
               <input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} className="sr-only" />
               <div className={`w-4 h-4 rounded flex items-center justify-center border transition-all flex-shrink-0 ${
-                remember ? 'bg-blue-600 border-blue-600' : 'bg-sunken border-line-firm group-hover:border-line-firm'
+                remember ? 'bg-brand border-transparent' : 'bg-sunken border-line-firm group-hover:border-line-firm'
               }`}>
                 {remember && (
                   <svg className="w-2.5 h-2.5 text-ink" viewBox="0 0 10 8" fill="none">
@@ -81,14 +81,14 @@ export default function LoginPage() {
               <span className="text-sm text-ink-2 group-hover:text-ink transition-colors">Remember me</span>
             </label>
 
-            {error && <p className="text-sm text-red-700 text-center">{error}</p>}
+            {error && <p className="text-sm text-danger text-center">{error}</p>}
             <Button type="submit" loading={loading} size="lg" className="w-full mt-1">Sign in</Button>
           </form>
         </div>
 
         <p className="text-center text-sm text-ink-3 mt-4">
           Don't have an account?{' '}
-          <Link href="/auth/register" className="text-blue-700 hover:text-blue-700">Sign up</Link>
+          <Link href="/auth/register" className="text-brand-ink hover:text-brand">Sign up</Link>
         </p>
       </div>
     </div>

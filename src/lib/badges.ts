@@ -83,7 +83,7 @@ const flag = (get: (s: BadgeStats) => boolean) =>
   (s: BadgeStats) => ({ current: get(s) ? 1 : 0, target: 1 })
 const cat = (c: Category, target: number) => count(s => s.recsByCategory[c], target)
 
-export const BADGES: BadgeDef[] = [
+const BADGE_DEFS: BadgeDef[] = [
   // ── Inbox milestones — recommendations received ──
   { id: 'first-rec', group: 'inbox', name: 'First Taste',           desc: 'Receive your first recommendation', Icon: Inbox,      accent: '#60a5fa', progress: count(s => s.recsTotal, 1) },
   { id: 'recs-5',    group: 'inbox', name: 'Getting Around',        desc: 'Receive 5 recommendations',         Icon: Sprout,     accent: '#4ade80', progress: count(s => s.recsTotal, 5) },
@@ -207,6 +207,15 @@ export const BADGES: BadgeDef[] = [
   { id: 'member-2y',        group: 'special', name: 'Old Guard',        desc: 'Two years on Recommendly',                 Icon: Medal,        accent: '#f59e0b', progress: count(s => s.accountAgeDays, 730) },
   { id: 'founding',         group: 'special', name: 'Founding Member',  desc: 'Joined during the beta',                   Icon: Medal,        accent: '#f59e0b', progress: flag(s => s.joinedBeta) },
 ]
+
+/** The hues above were picked against the old dark page, and most of them
+ *  (amber, mint, sky) sit under 2:1 on paper. Mixing each toward --ink pulls
+ *  it darker in light mode and lighter in dark, so every badge keeps its
+ *  identity and clears 3:1 in both themes without a second palette. */
+export const BADGES: BadgeDef[] = BADGE_DEFS.map(b => ({
+  ...b,
+  accent: `color-mix(in oklab, ${b.accent} 68%, var(--ink))`,
+}))
 
 export const BADGE_BY_ID = Object.fromEntries(BADGES.map(b => [b.id, b])) as Record<string, BadgeDef>
 

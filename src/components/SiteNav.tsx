@@ -222,7 +222,7 @@ export default function SiteNav({
                     <Settings className="w-4 h-4" /> Settings
                   </Link>
                   <button onClick={handleLogout}
-                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-2 hover:text-red-700 hover:bg-red-50 transition-all text-left border-t border-line mt-1 pt-2.5">
+                    className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-2 hover:text-danger hover:bg-danger/10 transition-all text-left border-t border-line mt-1 pt-2.5">
                     <LogOut className="w-4 h-4" /> Sign out
                   </button>
                 </div>

@@ -105,7 +105,7 @@ export default function BrandKitPage() {
             <strong className="text-ink">Post them right to left.</strong> Instagram puts the newest
             post top-left, so upload <strong className="text-ink">panel 3 first</strong>, then panel 2,
             then panel 1. The buttons above are already in posting order. Each file is 1080 × 1350,
-            which is the shape a grid cell has — a square would get cropped top and bottom.
+            which is the shape a grid cell has. A square would get cropped top and bottom.
           </p>
         </div>
 
@@ -113,7 +113,7 @@ export default function BrandKitPage() {
         <p className="text-ink-2 text-sm mt-2 max-w-xl leading-relaxed">
           Six stills that run as one 15-second vertical: hook, problem, the turn, proof, the
           objection, the ask. Drop them in a video editor, give each a slow zoom, cut on the beat.
-          Everything sits between y=250 and y=1670 — TikTok and Instagram both lay their own
+          Everything sits between y=250 and y=1670, because TikTok and Instagram both lay their own
           chrome over the top and bottom of a vertical video.
         </p>
         <div className="frost rounded-card mt-4 p-4">

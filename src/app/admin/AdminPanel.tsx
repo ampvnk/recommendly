@@ -6,8 +6,8 @@ import { toast } from '@/components/ui/Toaster'
 import { cn } from '@/lib/utils'
 
 const MODES: { key: CurtainMode; label: string; desc: string; Icon: React.ElementType; accent: string }[] = [
-  { key: 'coming_soon', label: 'Coming soon', desc: 'Pre-launch curtain: logo, “coming soon 2026”. For before the official start.', Icon: Rocket, accent: '#a78bfa' },
-  { key: 'maintenance', label: 'Maintenance', desc: '“We’ll be back soon, your recommendations are safe.” For temporary outages.', Icon: Wrench, accent: '#f59e0b' },
+  { key: 'coming_soon', label: 'Coming soon', desc: 'Pre-launch curtain: logo, “coming soon 2026”. For before the official start.', Icon: Rocket, accent: 'var(--cat-series)' },
+  { key: 'maintenance', label: 'Maintenance', desc: '“We’ll be back soon, your recommendations are safe.” For temporary outages.', Icon: Wrench, accent: 'var(--cat-books)' },
 ]
 
 export default function AdminPanel({ initialEnabled, initialMode, initialMessage }: {
@@ -58,17 +58,17 @@ export default function AdminPanel({ initialEnabled, initialMode, initialMessage
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-xl flex items-center justify-center border"
             style={{ background: 'rgba(96,165,250,0.08)', borderColor: 'rgba(96,165,250,0.3)' }}>
-            <active.Icon className="w-4 h-4 text-blue-700" />
+            <active.Icon className="w-4 h-4 text-brand-ink" />
           </div>
           <h2 className="text-sm font-bold text-ink">Site status</h2>
         </div>
         <span className={cn(
           'flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full border',
           !enabled
-            ? 'bg-green-500/10 border-green-500/30 text-green-700'
+            ? 'bg-success/10 border-success/30 text-success'
             : appliedMode === 'coming_soon'
-              ? 'bg-violet-500/10 border-violet-500/30 text-violet-700'
-              : 'bg-amber-500/10 border-amber-500/30 text-amber-700'
+              ? 'bg-brand/10 border-brand/30 text-brand-ink'
+              : 'bg-warning/10 border-warning/30 text-warning'
         )}>
           {!enabled
             ? <><CircleCheck className="w-3 h-3" /> Live</>
@@ -91,8 +91,8 @@ export default function AdminPanel({ initialEnabled, initialMode, initialMessage
                 )}
                 style={selected ? { background: `color-mix(in srgb, ${m.accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${m.accent} 31%, transparent)` } : undefined}>
                 <span className="flex items-center gap-2 mb-1">
-                  <m.Icon className="w-4 h-4" style={{ color: selected ? m.accent : '#64748b' }} />
-                  <span className="text-sm font-bold" style={{ color: selected ? m.accent : '#cbd5e1' }}>{m.label}</span>
+                  <m.Icon className="w-4 h-4" style={{ color: selected ? m.accent : 'var(--ink-3)' }} />
+                  <span className="text-sm font-bold" style={{ color: selected ? m.accent : 'var(--ink-2)' }}>{m.label}</span>
                 </span>
                 <span className="text-[11px] text-ink-3 leading-snug">{m.desc}</span>
               </button>
@@ -120,7 +120,7 @@ export default function AdminPanel({ initialEnabled, initialMode, initialMessage
             enabled && !modeChanged
               ? 'bg-gradient-to-r from-green-600 to-emerald-600 shadow-[0_12px_32px_rgba(34,197,94,0.3)]'
               : mode === 'coming_soon'
-                ? 'bg-gradient-to-r from-violet-600 to-purple-600 shadow-[0_12px_32px_rgba(167,139,250,0.3)]'
+                ? 'bg-brand shadow-card'
                 : 'bg-gradient-to-r from-amber-600 to-orange-600 shadow-[0_12px_32px_rgba(245,158,11,0.3)]'
           )}
         >

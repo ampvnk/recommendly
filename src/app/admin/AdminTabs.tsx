@@ -35,9 +35,9 @@ export interface FeedbackRow {
 }
 
 const FEEDBACK_STYLE = {
-  bug:   { Icon: Bug,           accent: '#f87171', label: 'Bug' },
-  idea:  { Icon: Lightbulb,     accent: '#fbbf24', label: 'Idea' },
-  other: { Icon: MessageSquare, accent: '#60a5fa', label: 'Other' },
+  bug:   { Icon: Bug,           accent: 'var(--cat-games)', label: 'Bug' },
+  idea:  { Icon: Lightbulb,     accent: 'var(--cat-books)', label: 'Idea' },
+  other: { Icon: MessageSquare, accent: 'var(--cat-movies)', label: 'Other' },
 } as const
 
 function fmtDate(iso: string) {
@@ -98,13 +98,13 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
             className={cn(
               'flex items-center gap-2 h-9 px-3.5 rounded-full text-sm font-semibold whitespace-nowrap border transition-all flex-shrink-0',
               tab === t.key
-                ? 'bg-blue-600/15 border-blue-500/40 text-blue-700'
+                ? 'bg-brand/15 border-brand/40 text-brand-ink'
                 : 'bg-sunken text-ink-2 border-line hover:bg-sunken hover:text-ink hover:border-line-firm'
             )}>
             <t.Icon className="w-3.5 h-3.5" />
             {t.label}
             {t.badge ? (
-              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-500/90 text-black">{t.badge}</span>
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-400 text-black">{t.badge}</span>
             ) : null}
           </button>
         ))}
@@ -116,11 +116,11 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
           <div className="flex flex-col gap-2.5">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               {[
-                { Icon: Users,         label: 'Users',           value: stats.users,    delta: stats.users_7d, accent: '#60a5fa' },
-                { Icon: Inbox,         label: 'Recommendations', value: stats.recs,     delta: stats.recs_7d,  accent: '#a78bfa' },
-                { Icon: Layers,        label: 'Lists',           value: stats.lists,    delta: null,           accent: '#818cf8' },
-                { Icon: BookMarked,    label: 'Library items',   value: stats.library,  delta: null,           accent: '#fbbf24' },
-                { Icon: MessageSquare, label: 'Feedback',        value: stats.feedback, delta: null,           accent: '#4ade80' },
+                { Icon: Users,         label: 'Users',           value: stats.users,    delta: stats.users_7d, accent: 'var(--cat-movies)' },
+                { Icon: Inbox,         label: 'Recommendations', value: stats.recs,     delta: stats.recs_7d,  accent: 'var(--cat-series)' },
+                { Icon: Layers,        label: 'Lists',           value: stats.lists,    delta: null,           accent: 'var(--brand)' },
+                { Icon: BookMarked,    label: 'Library items',   value: stats.library,  delta: null,           accent: 'var(--cat-books)' },
+                { Icon: MessageSquare, label: 'Feedback',        value: stats.feedback, delta: null,           accent: 'var(--cat-music)' },
               ].map(t => (
                 <div key={t.label} className="frost rounded-2xl p-4">
                   <div className="flex items-center gap-1.5 mb-2">
@@ -129,7 +129,7 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
                   </div>
                   <p className="text-2xl font-black text-ink leading-none">{t.value}</p>
                   {t.delta !== null && (
-                    <p className="text-[10px] mt-1.5" style={{ color: t.delta > 0 ? t.accent : '#475569' }}>
+                    <p className="text-[10px] mt-1.5" style={{ color: t.delta > 0 ? t.accent : 'var(--ink-3)' }}>
                       {t.delta > 0 ? `+${t.delta} this week` : 'none this week'}
                     </p>
                   )}
@@ -198,7 +198,7 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
                       </div>
                       <p className="text-sm text-ink leading-relaxed mt-1.5 whitespace-pre-wrap break-words">{f.message}</p>
                       {f.email && (
-                        <a href={`mailto:${f.email}`} className="text-xs text-blue-700 hover:text-blue-700 transition-colors mt-1.5 inline-block">
+                        <a href={`mailto:${f.email}`} className="text-xs text-brand-ink hover:text-brand transition-colors mt-1.5 inline-block">
                           {f.email}
                         </a>
                       )}
@@ -210,13 +210,13 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
                         className={cn('flex items-center gap-1 h-7 px-2.5 rounded-full border text-[11px] font-bold transition-all hover:-translate-y-0.5',
                           f.resolved
                             ? 'bg-sunken border-line text-ink-2'
-                            : 'bg-green-500/10 border-green-500/25 text-green-700 hover:bg-green-500/20')}>
+                            : 'bg-success/10 border-success/25 text-success hover:bg-success/20')}>
                         {f.resolved ? <><RotateCcw className="w-3 h-3" /> Reopen</> : <><Check className="w-3 h-3" /> Resolve</>}
                       </button>
                       <button
                         onClick={() => remove(f.id)}
                         title="Delete"
-                        className="flex items-center justify-center h-7 rounded-full text-ink-3 hover:text-red-700 hover:bg-red-500/10 transition-all">
+                        className="flex items-center justify-center h-7 rounded-full text-ink-3 hover:text-danger hover:bg-danger/10 transition-all">
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -243,8 +243,8 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
 
 function MigrationHint({ file, what }: { file: string; what: string }) {
   return (
-    <div className="flex items-start gap-2 px-3.5 py-3 rounded-xl bg-amber-500/8 border border-amber-500/20">
-      <TriangleAlert className="w-3.5 h-3.5 text-amber-700 flex-shrink-0 mt-0.5" />
+    <div className="flex items-start gap-2 px-3.5 py-3 rounded-xl bg-warning/8 border border-warning/20">
+      <TriangleAlert className="w-3.5 h-3.5 text-warning flex-shrink-0 mt-0.5" />
       <p className="text-xs text-ink-2 leading-relaxed">
         {what}. Run <span className="text-ink-2">supabase/migrations/{file}</span> in the Supabase SQL editor.
       </p>

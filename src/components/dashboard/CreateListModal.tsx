@@ -129,9 +129,9 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
                   >
                     <span className="w-8 h-8 rounded-xl flex items-center justify-center transition-transform duration-200 group-hover:scale-110"
                       style={{ background: selected ? `color-mix(in srgb, ${m.accent} 13%, transparent)` : 'rgba(255,255,255,0.05)' }}>
-                      <m.Icon className="w-4 h-4 transition-colors" style={{ color: selected ? m.accent : '#64748b' }} />
+                      <m.Icon className="w-4 h-4 transition-colors" style={{ color: selected ? m.accent : 'var(--ink-3)' }} />
                     </span>
-                    <span className="text-[10px] font-bold transition-colors" style={{ color: selected ? m.accent : '#94a3b8' }}>
+                    <span className="text-[10px] font-bold transition-colors" style={{ color: selected ? m.accent : 'var(--ink-3)' }}>
                       {m.label}
                     </span>
                   </button>
@@ -228,7 +228,7 @@ export default function CreateListModal({ userId, onClose }: { userId: string; o
               </div>
             </div>
 
-            {error && <p className="text-sm text-red-700">{error}</p>}
+            {error && <p className="text-sm text-danger">{error}</p>}
 
             {/* ── Create — themed to the category ── */}
             <button

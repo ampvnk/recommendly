@@ -98,8 +98,8 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
                       selectedCat ? '' : 'bg-sunken border-line hover:bg-sunken'
                     }`}
                     style={selectedCat ? { background: `color-mix(in srgb, ${m.accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${m.accent} 33%, transparent)` } : undefined}>
-                    <m.Icon className="w-4 h-4" style={{ color: selectedCat ? m.accent : '#64748b' }} />
-                    <span className="text-[10px] font-bold" style={{ color: selectedCat ? m.accent : '#94a3b8' }}>{m.label}</span>
+                    <m.Icon className="w-4 h-4" style={{ color: selectedCat ? m.accent : 'var(--ink-3)' }} />
+                    <span className="text-[10px] font-bold" style={{ color: selectedCat ? m.accent : 'var(--ink-3)' }}>{m.label}</span>
                   </button>
                 )
               })}

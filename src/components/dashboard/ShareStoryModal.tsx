@@ -185,14 +185,16 @@ function drawStory(canvas: HTMLCanvasElement, list: RecommendationList) {
   const groupW = logoSize + gap + nameW
   const groupX = (W - groupW) / 2
 
+  // Same mark as the favicon and <Logo>: brand gradient, 21.875% corner,
+  // glyph at 0.625 of the side.
   const logoGrad = ctx.createLinearGradient(groupX, logoY, groupX + logoSize, logoY + logoSize)
-  logoGrad.addColorStop(0, '#2563eb')
-  logoGrad.addColorStop(1, '#7c3aed')
+  logoGrad.addColorStop(0, '#4F46E5')
+  logoGrad.addColorStop(1, '#7C3AED')
   ctx.fillStyle = logoGrad
-  roundRect(ctx, groupX, logoY, logoSize, logoSize, 18)
+  roundRect(ctx, groupX, logoY, logoSize, logoSize, logoSize * 0.21875)
   ctx.fill()
   ctx.fillStyle = '#ffffff'
-  ctx.font = '900 44px Outfit, system-ui, sans-serif'
+  ctx.font = `900 ${logoSize * 0.625}px Outfit, system-ui, sans-serif`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillText('R', groupX + logoSize / 2, logoY + logoSize / 2 + 2)
@@ -383,7 +385,7 @@ export default function ShareStoryModal({ list, shareUrl, onClose }: {
         {/* Fixed header — stays put while the preview scrolls */}
         <div className="shrink-0 flex items-center justify-between px-5 sm:px-6 pt-5 sm:pt-6 pb-4">
           <div className="flex items-center gap-2">
-            <Share2 className="w-4 h-4 text-pink-400" />
+            <Share2 className="w-4 h-4 text-[var(--cat-places)]" />
             <h3 className="text-sm font-bold text-ink">Share to Instagram Story</h3>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg text-ink-3 hover:text-ink hover:bg-sunken transition-all" aria-label="Close">
@@ -415,13 +417,13 @@ export default function ShareStoryModal({ list, shareUrl, onClose }: {
             </>
           ) : (
             <button onClick={download}
-              className="flex items-center justify-center gap-2 w-full px-4 py-3 text-white text-sm font-bold rounded-xl transition-all hover:-translate-y-0.5 shadow-[0_10px_30px_rgba(59,130,246,0.35)] bg-brand">
+              className="flex items-center justify-center gap-2 w-full px-4 py-3 text-white text-sm font-bold rounded-xl transition-all hover:-translate-y-0.5 shadow-lift bg-brand">
               <Download className="w-4 h-4" /> Download story image
             </button>
           )}
           <button onClick={copyLink}
             className="frost flex items-center justify-center gap-2 w-full px-4 py-3 text-ink-2 hover:text-ink text-sm font-semibold rounded-xl transition-all hover:bg-sunken">
-            {copied ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
+            {copied ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
             {copied ? 'Link copied!' : 'Copy list link for the sticker'}
           </button>
         </div>

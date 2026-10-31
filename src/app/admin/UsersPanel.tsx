@@ -74,8 +74,8 @@ export default function UsersPanel({ initialUsers, available }: {
 
   if (!available) {
     return (
-      <div className="flex items-start gap-2 px-3.5 py-3 rounded-xl bg-amber-500/8 border border-amber-500/20">
-        <TriangleAlert className="w-3.5 h-3.5 text-amber-700 flex-shrink-0 mt-0.5" />
+      <div className="flex items-start gap-2 px-3.5 py-3 rounded-xl bg-warning/8 border border-warning/20">
+        <TriangleAlert className="w-3.5 h-3.5 text-warning flex-shrink-0 mt-0.5" />
         <p className="text-xs text-ink-2 leading-relaxed">
           User tools not available. Run <span className="text-ink-2">supabase/migrations/021_admin_user_tools.sql</span> in the Supabase SQL editor.
         </p>
@@ -103,7 +103,7 @@ export default function UsersPanel({ initialUsers, available }: {
           onClick={scanWithAi}
           disabled={scanning || users.length === 0}
           title="Ask AI to review the listed names for disguised or foreign-language offensive content"
-          className="flex items-center gap-1.5 h-10 px-3.5 rounded-xl text-xs font-bold text-white transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 bg-gradient-to-r from-violet-600 to-purple-600 shadow-[0_8px_24px_rgba(139,92,246,0.3)]"
+          className="flex items-center gap-1.5 h-10 px-3.5 rounded-xl text-xs font-bold text-white transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 bg-brand shadow-card"
         >
           {scanning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Bot className="w-3.5 h-3.5" />}
           AI scan
@@ -112,8 +112,8 @@ export default function UsersPanel({ initialUsers, available }: {
 
       {/* Legend */}
       <p className="text-[11px] text-ink-3 flex items-center gap-3 px-1">
-        <span className="flex items-center gap-1"><ShieldQuestion className="w-3 h-3 text-amber-700" /> word-filter match{flaggedCount > 0 && <strong className="text-amber-700">({flaggedCount})</strong>}</span>
-        <span className="flex items-center gap-1"><Sparkles className="w-3 h-3 text-violet-700" /> AI-flagged{aiFlags.size > 0 && <strong className="text-violet-700">({aiFlags.size})</strong>}</span>
+        <span className="flex items-center gap-1"><ShieldQuestion className="w-3 h-3 text-warning" /> word-filter match{flaggedCount > 0 && <strong className="text-warning">({flaggedCount})</strong>}</span>
+        <span className="flex items-center gap-1"><Sparkles className="w-3 h-3 text-brand-ink" /> AI-flagged{aiFlags.size > 0 && <strong className="text-brand-ink">({aiFlags.size})</strong>}</span>
       </p>
 
       {/* Rows */}
@@ -129,18 +129,18 @@ export default function UsersPanel({ initialUsers, available }: {
             <div key={u.id} className={cn(
               'frost rounded-2xl px-4 py-3 flex items-center gap-3',
               (wordFlag || aiReason) && 'ring-1',
-              wordFlag && 'ring-amber-500/40',
-              !wordFlag && aiReason && 'ring-violet-500/40'
+              wordFlag && 'ring-warning/40',
+              !wordFlag && aiReason && 'ring-brand/40'
             )}>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-ink truncate flex items-center gap-1.5">
                   @{u.username}
-                  {wordFlag && <ShieldQuestion className="w-3.5 h-3.5 text-amber-700 flex-shrink-0" />}
-                  {aiReason && <Sparkles className="w-3.5 h-3.5 text-violet-700 flex-shrink-0" />}
+                  {wordFlag && <ShieldQuestion className="w-3.5 h-3.5 text-warning flex-shrink-0" />}
+                  {aiReason && <Sparkles className="w-3.5 h-3.5 text-brand-ink flex-shrink-0" />}
                 </p>
                 <p className="text-[11px] text-ink-3 truncate">
                   {u.display_name && u.display_name !== u.username ? `${u.display_name} · ` : ''}{u.email}
-                  {aiReason && <span className="text-violet-700"> · AI: {aiReason}</span>}
+                  {aiReason && <span className="text-brand-ink"> · AI: {aiReason}</span>}
                 </p>
                 <p className="text-[10px] text-ink-3 mt-0.5">
                   joined {fmtDate(u.created_at)} · {u.list_count} lists · {u.rec_count} recs
@@ -168,7 +168,7 @@ export default function UsersPanel({ initialUsers, available }: {
                     Rename
                   </button>
                   <button onClick={() => setConfirmDeleteId(u.id)}
-                    className="flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold text-ink-3 hover:text-red-700 hover:bg-red-500/10 transition-all">
+                    className="flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold text-ink-3 hover:text-danger hover:bg-danger/10 transition-all">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>

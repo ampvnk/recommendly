@@ -41,7 +41,7 @@ export default function InviteModal({ username, used, limit, referrals, onClose 
         {/* Header */}
         <div className="relative shrink-0 flex items-center justify-between px-5 sm:px-6 pt-5 sm:pt-6 pb-4">
           <div className="flex items-center gap-2">
-            <Gift className="w-4 h-4 text-indigo-700" />
+            <Gift className="w-4 h-4 text-brand-ink" />
             <h2 className="text-lg font-bold text-ink">Unlock more shelves</h2>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg text-ink-3 hover:text-ink hover:bg-sunken transition-colors" aria-label="Close">
@@ -54,11 +54,11 @@ export default function InviteModal({ username, used, limit, referrals, onClose 
           <div className="rounded-2xl border border-line bg-sunken p-4">
             <div className="flex items-baseline justify-between mb-2">
               <span className="text-sm font-semibold text-ink-2">Shelves</span>
-              <span className={atLimit ? 'text-sm font-black text-amber-700' : 'text-sm font-black text-ink'}>{used} / {limit}</span>
+              <span className={atLimit ? 'text-sm font-black text-warning' : 'text-sm font-black text-ink'}>{used} / {limit}</span>
             </div>
             <div className="h-2 rounded-full bg-sunken overflow-hidden">
               <div className="h-full rounded-full transition-all duration-500"
-                style={{ width: `${Math.min(100, (used / limit) * 100)}%`, background: atLimit ? '#f59e0b' : 'linear-gradient(90deg,#2563eb,#7c3aed)' }} />
+                style={{ width: `${Math.min(100, (used / limit) * 100)}%`, background: atLimit ? 'var(--cat-books)' : 'linear-gradient(90deg,#4F46E5,#7C3AED)' }} />
             </div>
             <p className="text-[11px] text-ink-3 mt-2 flex items-center gap-1.5">
               <Users className="w-3 h-3" />

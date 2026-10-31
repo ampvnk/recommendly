@@ -121,7 +121,7 @@ export default function FeedbackWidget() {
                     <h3 className="text-base font-black text-ink">Tell us what you think</h3>
                     <p className="text-xs text-ink-2 mt-0.5">Found a bug or have an idea? We&rsquo;re in beta.</p>
                   </div>
-                  <button onClick={close} className="p-1.5 rounded-lg text-ink-3 hover:text-ink hover:bg-sunken transition-all">
+                  <button onClick={close} aria-label="Close" className="p-1.5 rounded-lg text-ink-3 hover:text-ink hover:bg-sunken transition-all">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
@@ -172,7 +172,7 @@ export default function FeedbackWidget() {
                     className="w-full h-11 px-4 rounded-ui bg-surface border border-line-firm text-ink placeholder-ink-3 text-sm outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
                   />
 
-                  {error && <p className="text-xs text-red-700">{error}</p>}
+                  {error && <p className="text-xs text-danger">{error}</p>}
 
                   <button
                     type="submit"
