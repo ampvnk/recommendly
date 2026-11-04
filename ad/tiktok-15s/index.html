@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Recommendly TikTok 15s</title>
+<style>
+@font-face { font-family: Outfit; font-weight: 100 900; src: url(fonts/outfit-latin.woff2) format("woff2"); }
+:root {
+  --paper:#FBFAF8; --surface:#FFFFFF; --line:#E6E4DF; --line-firm:#D4D1C9; --ink:#1A1916; --ink-2:#57544D; --ink-3:#8E8A80;
+  --brand-ink:#4338CA; --wash:#EEEEFF; --brand:linear-gradient(120deg,#4F46E5,#7C3AED);
+  --night:#131419; --night-surface:#1B1D24; --night-line:#292C35; --light:#F1F0ED; --light-2:#A9AAB2; --brand-night:#A9A4FF;
+  --success:#1E7A47;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+html,body { width:1080px; height:1920px; overflow:hidden; background:var(--night); }
+body { font-family:Outfit,sans-serif; -webkit-font-smoothing:antialiased; }
+#stage { position:absolute; inset:0; overflow:hidden; background:var(--night); }
+.layer { position:absolute; inset:0; }
+/* TikTok lays its own buttons down the right edge and the caption along the
+   bottom, so everything is set in x 72-940, y 250-1450. */
+.col { position:absolute; left:72px; width:868px; }
+.abs { position:absolute; will-change:transform,opacity; }
+svg.i { fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; display:block; }
+.mark { display:flex; align-items:center; justify-content:center; background:var(--brand); color:#fff; font-weight:900; line-height:1; }
+
+#wash { position:absolute; inset:0; }
+#q-open { top:430px; color:var(--light); font-size:104px; font-weight:900; letter-spacing:-.035em; }
+#q-word { top:560px; font-weight:900; font-size:262px; line-height:.94; letter-spacing:-.045em; transform-origin:0 50%; }
+#q-word span { display:block; }
+#q-word .close { color:var(--light); }
+
+.bubble { position:absolute; left:72px; font-size:60px; font-weight:500; line-height:1.15; color:var(--light); white-space:nowrap;
+  background:var(--night-surface); border:2px solid var(--night-line); padding:26px 42px; border-radius:48px; }
+.bubble.me { left:auto; right:128px; background:#23213A; border-color:#3A3666; }
+#chat-dim { position:absolute; inset:0; background:var(--night); }
+#headline { top:440px; color:var(--light); font-size:108px; font-weight:900; letter-spacing:-.035em; line-height:1.06; }
+#headline div { will-change:transform,opacity; }
+#headline b { color:var(--brand-night); font-weight:900; display:inline-block; }
+
+#paper { position:absolute; inset:0; background:var(--paper); }
+#turn-mark { position:absolute; left:0; top:0; }
+.big { font-weight:900; letter-spacing:-.04em; line-height:1; color:var(--ink); }
+#one { top:800px; font-size:208px; text-align:center; color:var(--brand-ink); }
+#them { top:1030px; font-size:118px; text-align:center; line-height:1.04; }
+
+.h { font-size:112px; font-weight:900; letter-spacing:-.04em; line-height:1; color:var(--ink); }
+#field { top:470px; height:138px; background:var(--surface); border:4px solid #4F46E5; border-radius:34px; display:flex; align-items:center; padding:0 34px; font-size:62px; font-weight:600; letter-spacing:-.02em; box-shadow:0 2px 4px rgba(26,25,22,.06),0 12px 28px rgba(26,25,22,.10); }
+#field .pre { color:var(--ink-3); } #field .typed { color:var(--ink); font-weight:800; }
+#caret { width:5px; height:68px; background:#4F46E5; margin-left:4px; border-radius:3px; }
+#field-ok { margin-left:auto; color:var(--success); }
+#free { top:636px; font-size:46px; font-weight:700; color:var(--success); }
+.place { height:190px; background:var(--surface); border:2px solid var(--line); border-radius:40px; padding:28px 40px; display:flex; flex-direction:column; justify-content:center; gap:14px; box-shadow:0 1px 2px rgba(26,25,22,.05),0 4px 12px rgba(26,25,22,.05); }
+.place .where { font-size:50px; font-weight:800; color:var(--ink); letter-spacing:-.02em; }
+.place .chip { align-self:flex-start; display:flex; align-items:center; gap:12px; font-size:38px; font-weight:700; color:var(--brand-ink); background:var(--wash); padding:8px 22px; border-radius:18px; }
+
+#inbox { top:440px; background:var(--surface); border:2px solid var(--line); border-radius:48px; box-shadow:0 2px 4px rgba(26,25,22,.06),0 12px 28px rgba(26,25,22,.10); height:900px; }
+#inbox-head { position:absolute; left:44px; right:44px; top:36px; display:flex; justify-content:space-between; align-items:center; }
+#inbox-head .lbl { font-size:36px; font-weight:900; letter-spacing:.18em; color:var(--ink-3); }
+#new { font-size:36px; font-weight:800; color:#fff; background:var(--brand); padding:8px 26px; border-radius:999px; font-variant-numeric:tabular-nums; }
+.row { position:absolute; left:0; right:0; height:252px; display:flex; align-items:center; gap:30px; padding:0 40px; border-top:2px solid var(--line); }
+.tile { width:112px; height:112px; border-radius:30px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.row .t { font-size:58px; font-weight:900; letter-spacing:-.025em; line-height:1.05; color:var(--ink); white-space:nowrap; }
+.row .f { font-size:38px; font-weight:700; color:var(--ink-2); margin-top:6px; }
+.row .n { font-size:35px; font-weight:400; color:var(--ink-2); margin-top:6px; white-space:nowrap; }
+.square { position:absolute; right:36px; top:50%; margin-top:-56px; width:112px; height:112px; border-radius:28px; border:3px solid var(--line-firm); color:var(--ink-3); display:flex; align-items:center; justify-content:center; font-size:50px; font-weight:900; letter-spacing:-.03em; font-variant-numeric:tabular-nums; background:var(--surface); }
+#panel { position:absolute; left:40px; right:40px; height:124px; background:var(--surface); border:2px solid var(--line-firm); border-radius:34px; box-shadow:0 2px 4px rgba(26,25,22,.06),0 12px 28px rgba(26,25,22,.14); padding:0 40px; display:flex; align-items:center; transform-origin:90% 0; }
+#track { position:relative; height:18px; flex:1; border-radius:99px; background:linear-gradient(90deg,#C93F36,#B4700F 50%,#1E8E52); }
+#thumb { position:absolute; top:50%; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%; background:var(--surface); border:8px solid; box-shadow:0 1px 2px rgba(26,25,22,.2),0 4px 12px rgba(26,25,22,.2); }
+
+#never { top:400px; font-size:136px; font-weight:900; letter-spacing:-.045em; line-height:1; color:var(--ink); }
+#never b { color:var(--brand-ink); font-weight:900; }
+#steps { top:1030px; display:flex; flex-direction:column; gap:20px; }
+.step { display:flex; align-items:center; gap:30px; font-size:84px; font-weight:900; letter-spacing:-.03em; color:var(--ink); }
+.step .dot { width:100px; height:100px; border-radius:28px; background:var(--wash); color:var(--brand-ink); display:flex; align-items:center; justify-content:center; }
+#secs { position:absolute; right:0; bottom:14px; font-size:58px; font-weight:800; letter-spacing:-.02em; color:var(--ink-2); text-align:right; line-height:1.1; }
+
+#night { position:absolute; inset:0; background:var(--night); }
+#end-name { top:880px; font-size:150px; font-weight:900; letter-spacing:-.05em; text-align:center; color:var(--light); }
+#end-cta { position:absolute; left:50%; top:1075px; display:flex; align-items:center; gap:22px; white-space:nowrap; color:#fff; background:var(--brand); font-size:68px; font-weight:800; letter-spacing:-.02em; padding:34px 62px; border-radius:40px; box-shadow:0 18px 44px rgba(79,70,229,.34); }
+#end-free { top:1270px; font-size:42px; font-weight:500; color:var(--light-2); text-align:center; }
+</style></head>
+<body><div id="stage">
+  <div id="wash"></div>
+
+  <div id="s1" class="layer">
+    <div id="q-open" class="col">“You have to</div>
+    <div id="q-word" class="col"><span id="w1"></span><span id="w2"></span></div>
+  </div>
+
+  <div id="s2" class="layer">
+    <div id="chat" class="layer"></div>
+    <div id="chat-dim"></div>
+    <div id="headline" class="col">
+      <div>Your friends’</div><div>best</div><div>recommendations</div>
+      <div>are <b id="buried">buried</b> in</div><div>your chats.</div>
+    </div>
+  </div>
+
+  <div id="paper">
+    <div id="s3" class="layer">
+      <div id="one" class="col big">One link</div>
+      <div id="them" class="col big">collects them all.</div>
+    </div>
+
+    <div id="s4" class="layer">
+      <div id="h4a" class="col h abs" style="top:300px">Claim your link</div>
+      <div id="h4b" class="col h abs" style="top:300px">Drop it anywhere</div>
+      <div id="field" class="col abs"><span class="pre">rcmndly.com/u/</span><span class="typed" id="typed"></span><span id="caret"></span>
+        <svg id="field-ok" class="i" width="66" height="66" viewBox="0 0 24 24" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <div id="free" class="col abs">@yourname is free. Take it.</div>
+      <div id="places"></div>
+    </div>
+
+    <div id="s5" class="layer">
+      <div id="h5" class="col h abs" style="top:290px">Watch them land</div>
+      <div id="inbox" class="col abs">
+        <div id="inbox-head"><span class="lbl">YOUR INBOX</span><span id="new">1 new</span></div>
+        <div id="rows"></div>
+      </div>
+    </div>
+
+    <div id="s6" class="layer">
+      <div id="never" class="col">Your friends <b>never</b> need an account.</div>
+      <div id="steps" class="col"></div>
+    </div>
+  </div>
+
+  <div id="night">
+    <div id="s7" class="layer">
+      <div id="end-mark" class="mark abs" style="left:414px;top:540px;width:252px;height:252px;border-radius:55px;font-size:158px">R</div>
+      <div id="end-name" class="col abs">rcmndly.com</div>
+      <div id="end-cta" class="abs">claim your name
+        <svg class="i" width="66" height="66" viewBox="0 0 24 24" stroke-width="2.6"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div>
+      <div id="end-free" class="col abs">Free. Your friends never need an account.</div>
+    </div>
+  </div>
+
+  <div id="turn-mark" class="mark abs">R</div>
+  <div id="burst" class="layer"></div>
+</div>
+
+<script src="timeline.js"></script>
+<script>
+const $ = id => document.getElementById(id)
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const lerp = (a, b, k) => a + (b - a) * k
+const span = (t, a, b) => clamp((t - a) / (b - a))
+const out = k => 1 - Math.pow(1 - k, 4)
+const expo = k => k >= 1 ? 1 : 1 - Math.pow(2, -10 * k)
+const inn = k => k * k * k
+const back = (k, s = 1.70158) => { const u = k - 1; return 1 + (s + 1) * u * u * u + s * u * u }
+function put(el, { x = 0, y = 0, s = 1, r = 0, o = 1, blur = 0 } = {}) {
+  el.style.transform = `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`
+  el.style.opacity = o
+  el.style.filter = blur > 0.05 ? `blur(${blur}px)` : 'none'
+  el.style.visibility = o <= 0.001 ? 'hidden' : 'visible'
+}
+const show = (id, on) => { $(id).style.display = on ? 'block' : 'none' }
+
+const ICON = {
+  tv: '<path d="m17 2-5 5-5-5"/><rect width="20" height="15" x="2" y="7" rx="2"/>',
+  book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  film: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/>',
+  search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+  send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  gauge: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+  link: '<path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/>',
+}
+const icon = (n, size, w = 2) => `<svg class="i" width="${size}" height="${size}" viewBox="0 0 24 24" stroke-width="${w}">${ICON[n]}</svg>`
+
+/* Night palette for the hook, paper palette from the turn on: the same
+   category hues the app uses in each theme. */
+const CAT_NIGHT = { movies:'#7098F5', books:'#D8A257', games:'#EC837C', music:'#5CC98C', places:'#E488B6' }
+
+// ── Build ──
+const bubbles = TL.bubbles.map((b, i) => {
+  const el = document.createElement('div')
+  el.className = 'bubble' + (i % 3 === 2 ? ' me' : '')
+  el.textContent = b.text
+  $('chat').appendChild(el)
+  return { ...b, el }
+})
+const headLines = [...$('headline').children]
+const placeEls = ['Your bio', 'The group chat', 'A reply to “any tips?”'].map((where, i) => {
+  const el = document.createElement('div')
+  el.className = 'place col abs'
+  el.style.top = 660 + i * 212 + 'px'
+  el.innerHTML = `<div class="where">${where}</div><div class="chip">${icon('link', 40, 2.6)}rcmndly.com/u/yourname</div>`
+  $('places').appendChild(el)
+  return el
+})
+// The messages the chat buried are the notes the inbox keeps.
+const rows = [
+  ['Severance', 'Anna', 'ok but seriously watch it', 'tv', '#7250D8'],
+  ['Atomic Habits', 'Lucy', 'that book i told u about', 'book', '#B4700F'],
+  ['Dune: Part Two', 'Mark', 'you HAVE to watch this', 'film', '#2B5CE0'],
+].map(([t, f, n, ic, c], i) => {
+  const el = document.createElement('div')
+  el.className = 'row abs'
+  el.style.top = 120 + i * 256 + 'px'
+  el.innerHTML = `<div class="tile" style="color:${c};background:color-mix(in srgb,${c} 11%,transparent)">${icon(ic, 60)}</div>
+    <div><div class="t">${t}</div><div class="f">from ${f}</div><div class="n">“${n}”</div></div>`
+  $('rows').appendChild(el)
+  return el
+})
+const squares = rows.map(el => {
+  const sq = document.createElement('div')
+  sq.className = 'square'
+  sq.innerHTML = icon('gauge', 58)
+  el.appendChild(sq)
+  return sq
+})
+const square = squares[0]
+const squareIcon = square.innerHTML
+const panel = document.createElement('div')
+panel.id = 'panel'
+panel.className = 'abs'
+panel.style.top = '348px'
+panel.innerHTML = '<div id="track"><div id="thumb"></div></div>'
+$('inbox').appendChild(panel)
+const stepEls = [['search', 'Search.'], ['send', 'Send.'], ['check', 'Done.']].map(([ic, label]) => {
+  const el = document.createElement('div')
+  el.className = 'step'
+  el.innerHTML = `<div class="dot">${icon(ic, 58, 2.6)}</div>${label}`
+  $('steps').appendChild(el)
+  return el
+})
+const secs = document.createElement('div')
+secs.id = 'secs'
+secs.innerHTML = 'takes<br>20 seconds'
+$('steps').appendChild(secs)
+
+const scoreColor = v => {
+  const k = v / 10
+  return k < 0.5
+    ? `color-mix(in oklab, #B4700F ${k * 200}%, #C93F36)`
+    : `color-mix(in oklab, #1E8E52 ${(k - 0.5) * 200}%, #B4700F)`
+}
+
+let measured = null
+function measure() {
+  measured = bubbles.map(b => { b.el.style.transform = 'none'; return b.el.offsetHeight })
+}
+
+// ── The film. Pure function of time, so any frame can be rendered alone. ──
+const HITS = [...TL.words.map(w => w[0]), TL.impact, ...TL.lands, ...TL.steps, TL.close]
+window.seek = function seek(t) {
+  if (!measured) measure()
+
+  // Every hit in the music moves the whole frame a little, then lets go.
+  let kick = 0
+  for (const h of HITS) { const d = t - h; if (d >= 0 && d < 0.22) kick = Math.max(kick, 1 - d / 0.22) }
+  $('stage').style.transform = `scale(${1 + 0.014 * kick * kick})`
+  // Nothing sits dead still while it is being read.
+  for (const [id, from] of [['s3', 6], ['s4', 7], ['s5', 9.25], ['s6', 11.75], ['s7', 13.5]]) {
+    $(id).style.transformOrigin = '506px 900px'
+    $(id).style.transform = `scale(${1 + Math.max(0, t - from) * 0.009})`
+  }
+  const IMP = TL.implode, HIT = TL.impact
+
+  // Scene 1: the line a friend actually says.
+  show('s1', t < 2.8)
+  if (t < 2.8) {
+    let cur = TL.words[0]
+    for (const w of TL.words) if (t >= w[0]) cur = w
+    const dt = t - cur[0]
+    const c = CAT_NIGHT[cur[3]]
+    $('w1').textContent = cur[1]
+    $('w2').innerHTML = `${cur[2]}<span class="close" style="display:inline">”</span>`
+    $('q-word').style.color = c
+    const leave = out(span(t, 2.5, 2.8))
+    put($('q-word'), { s: lerp(1.1, 1, expo(span(dt, 0, 0.2))), y: -leave * 420, o: 1 - leave, blur: leave * 18 })
+    put($('q-open'), { y: -leave * 420, o: 1 - leave, blur: leave * 18 })
+    const pulse = 1 - span(dt, 0, 0.5)
+    $('wash').style.background = `radial-gradient(circle at 40% 42%, color-mix(in srgb, ${c} ${10 + pulse * 18}%, transparent), transparent 62%)`
+    $('wash').style.display = 'block'
+  } else $('wash').style.display = 'none'
+
+  // Scene 2: the chat, faster and faster, then what it costs you.
+  show('s2', t >= 2.5 && t < IMP + 0.4)
+  if (t >= 2.5 && t < IMP + 0.4) {
+    const collapse = inn(span(t, IMP, IMP + 0.32))
+    const floor = 1420
+    bubbles.forEach((b, i) => {
+      let y = floor - measured[i]
+      for (let j = i + 1; j < bubbles.length; j++) y -= (measured[j] + 22) * out(span(t, bubbles[j].t, bubbles[j].t + 0.2))
+      const k = span(t, b.t, b.t + 0.22)
+      const cx = i % 3 === 2 ? 620 : 300
+      put(b.el, {
+        x: lerp(0, 506 - cx, collapse),
+        y: lerp(y, 900 - measured[i] / 2, collapse),
+        s: lerp(k <= 0 ? 0 : lerp(0.6, 1, back(k, 2.2)), 0.08, collapse),
+        o: k <= 0 ? 0 : (1 - collapse * 0.6) * clamp((y + 120) / 300),
+      })
+      b.el.style.top = '0'
+      b.el.style.transformOrigin = i % 3 === 2 ? '100% 100%' : '0 100%'
+    })
+    const dim = out(span(t, 3.65, 4.05))
+    $('chat-dim').style.opacity = dim * 0.84 * (1 - collapse)
+    $('chat').style.filter = dim > 0.02 ? `blur(${dim * 7 * (1 - collapse)}px)` : 'none'
+    const starts = [3.75, 3.92, 4.09, 4.5, 4.67]
+    headLines.forEach((el, i) => {
+      const k = span(t, starts[i], starts[i] + 0.28)
+      put(el, {
+        y: lerp(46, 0, out(k)) + collapse * (460 - i * 114),
+        o: out(k) * (1 - collapse),
+        s: 1 - collapse * 0.9,
+      })
+      el.style.transformOrigin = '50% 50%'
+    })
+    // The word does what it says.
+    const sink = out(span(t, 4.75, 5.4))
+    $('buried').style.transform = `translateY(${sink * 20}px) rotate(${sink * 2.5}deg)`
+    $('buried').style.opacity = 1 - sink * 0.35
+  }
+
+  // The turn: everything falls into the mark, and paper spills out of it.
+  const cx = 506, cy = 900
+  const pop = span(t, IMP + 0.14, IMP + 0.36)
+  // The mark clears the centre before the line lands on the beat.
+  const rise = out(span(t, HIT - 0.16, HIT + 0.02))
+  const tm = $('turn-mark')
+  const tmOut = span(t, 6.92, 7.08)
+  if (t >= IMP + 0.14 && t < 7.1) {
+    const size = 240
+    const ty = lerp(cy, 590, rise)
+    tm.style.display = 'flex'
+    tm.style.width = tm.style.height = size + 'px'
+    tm.style.borderRadius = size * 0.21875 + 'px'
+    tm.style.fontSize = size * 0.625 + 'px'
+    put(tm, { x: cx - size / 2, y: ty - size / 2, s: lerp(0, 1, back(pop, 2.4)) * (1 - inn(tmOut)), o: 1 - tmOut })
+  } else tm.style.display = 'none'
+
+  const paperOn = t >= HIT - 0.34
+  $('paper').style.display = paperOn ? 'block' : 'none'
+  if (paperOn) {
+    const r = lerp(0, 2300, inn(span(t, HIT - 0.34, HIT - 0.02)))
+    $('paper').style.clipPath = t >= HIT ? 'none' : `circle(${r}px at ${cx}px ${cy}px)`
+  }
+
+  show('s3', t >= HIT && t < 7.1)
+  if (t >= HIT && t < 7.1) {
+    const a = span(t, HIT, HIT + 0.2), b = span(t, HIT + 0.5, HIT + 0.7)
+    put($('one'), { s: lerp(1.2, 1, expo(a)), o: a > 0 ? 1 : 0, y: -tmOut * 120 })
+    put($('them'), { s: lerp(1.16, 1, expo(b)), o: b > 0 ? 1 : 0, y: -tmOut * 120 })
+    $('s3').style.opacity = 1 - tmOut
+  }
+
+  // Scene 4: the whole setup.
+  const s4 = t >= 6.95 && t < 9.4
+  show('s4', s4)
+  if (s4) {
+    const inA = span(t, 7, 7.28), swap = span(t, 8, 8.2), gone = out(span(t, 9.1, 9.3))
+    // Centred while it is alone on screen, then lifts to make room.
+    const low = 300 * (1 - out(swap))
+    put($('h4a'), { y: low + lerp(40, 0, out(inA)) - out(swap) * 50, o: out(inA) * (1 - swap) })
+    put($('h4b'), { y: lerp(50, 0, out(swap)), o: out(swap) * (1 - gone) })
+    put($('field'), { y: low + lerp(44, 0, out(inA)), o: out(inA) * (1 - gone), s: 1 - gone * 0.04 })
+    const n = Math.round(clamp((t - TL.typed.start) / (TL.typed.end - TL.typed.start)) * TL.typed.text.length)
+    $('typed').textContent = TL.typed.text.slice(0, n)
+    const typing = t < TL.free
+    $('caret').style.display = typing && (t < TL.typed.start + 0.05 || Math.floor(t * 8) % 2 === 0 || n < TL.typed.text.length) ? 'block' : 'none'
+    const ok = span(t, TL.free, TL.free + 0.26)
+    put($('field-ok'), { s: back(ok, 3), o: ok > 0 ? 1 : 0 })
+    const fr = span(t, TL.free + 0.04, TL.free + 0.26)
+    put($('free'), { y: low + lerp(18, 0, out(fr)), o: out(fr) * (1 - out(swap)) })
+    placeEls.forEach((el, i) => {
+      const k = span(t, TL.places[i], TL.places[i] + 0.3)
+      put(el, { y: lerp(60, 0, back(k, 1.8)) - gone * 40, s: lerp(0.92, 1, out(k)), o: Math.min(k * 4, 1) * (1 - gone) })
+    })
+  }
+
+  // Scene 5: where they go instead.
+  const s5 = t >= 9.2 && t < 11.95
+  show('s5', s5)
+  if (s5) {
+    const k = span(t, 9.25, 9.5), gone = out(span(t, 11.75, 11.95))
+    put($('h5'), { y: lerp(50, 0, out(k)) - gone * 60, o: out(k) * (1 - gone) })
+    let bump = 0
+    TL.lands.forEach(l => { const d = t - l; if (d >= 0 && d < 0.3) bump = Math.max(bump, 1 - d / 0.3) })
+    put($('inbox'), { y: lerp(70, 0, out(k)) - gone * 60 + bump * 8, o: out(k) * (1 - gone) })
+    rows.forEach((el, i) => {
+      const r = span(t, TL.lands[i], TL.lands[i] + 0.36)
+      put(el, { y: lerp(-110, 0, back(r, 1.9)), s: lerp(0.94, 1, out(r)), o: Math.min(r * 5, 1) })
+    })
+    const count = TL.lands.filter(l => t >= l).length
+    $('new').textContent = Math.max(count, 1) + ' new'
+    put($('new'), { o: count ? 1 : 0, s: 1 + bump * 0.1 })
+
+    const { open, end, close, value } = TL.score
+    const a = span(t, open, open + 0.2), v = value * out(span(t, open + 0.1, end)), c = span(t, close, close + 0.14)
+    put(panel, { s: lerp(0.5, 1, back(a, 1.6)) * (1 - c * 0.2), o: Math.min(a * 4, 1) * (1 - c) })
+    $('thumb').style.left = v * 10 + '%'
+    $('thumb').style.borderColor = scoreColor(v)
+    const scored = t >= open + 0.1
+    if (scored) square.textContent = v.toFixed(1)
+    else square.innerHTML = squareIcon
+    square.style.color = scored ? scoreColor(v) : ''
+    square.style.borderColor = scored ? scoreColor(v) : ''
+    square.style.background = scored ? `color-mix(in srgb, ${scoreColor(v)} 11%, var(--surface))` : ''
+    const settle = span(t, close, close + 0.22)
+    square.style.transform = `scale(${1 + (1 - settle) * (settle > 0 ? 0.12 : 0)})`
+  }
+
+  // Scene 6: the objection, answered before it is asked.
+  const s6 = t >= 11.7 && t <= TL.close + 0.5
+  show('s6', s6)
+  if (s6) {
+    const a = span(t, 11.75, 11.97)
+    put($('never'), { s: lerp(1.1, 1, expo(a)), o: a > 0 ? 1 : 0 })
+    $('never').style.transformOrigin = '0 50%'
+    stepEls.forEach((el, i) => {
+      const k = span(t, TL.steps[i], TL.steps[i] + 0.2)
+      put(el, { x: lerp(-40, 0, out(k)), s: lerp(1.1, 1, expo(k)), o: k > 0 ? 1 : 0 })
+      el.style.transformOrigin = '0 50%'
+    })
+    const sk = span(t, TL.steps[2] + 0.12, TL.steps[2] + 0.34)
+    put(secs, { y: lerp(20, 0, out(sk)), o: out(sk) })
+  }
+
+  // Scene 7: night falls from the button up, and the ask holds long enough to read.
+  const C = TL.close
+  const nightOn = t >= C - 0.16
+  $('night').style.display = nightOn ? 'block' : 'none'
+  if (nightOn) {
+    const r = lerp(0, 2400, inn(span(t, C - 0.16, C + 0.12)))
+    $('night').style.clipPath = t > C + 0.16 ? 'none' : `circle(${r}px at 506px 1160px)`
+    const m = span(t, C, C + 0.34), n = span(t, C + 0.12, C + 0.4), b = span(t, C + 0.36, C + 0.66), f = span(t, C + 0.5, C + 0.76)
+    put($('end-mark'), { x: -34, s: back(m, 2.2), o: m > 0 ? 1 : 0 })
+    put($('end-name'), { s: lerp(1.14, 1, expo(n)), o: n > 0 ? 1 : 0 })
+    const beat = ((t - 14) % 0.5 + 0.5) % 0.5
+    const throb = t >= 14 ? (1 - beat / 0.5) * 0.028 : 0
+    const cta = $('end-cta')
+    cta.style.transform = `translateX(calc(-50% - 34px)) translateY(${lerp(40, 0, out(b))}px) scale(${lerp(0.86, 1, back(b, 2)) + throb})`
+    cta.style.opacity = b > 0 ? 1 : 0
+    put($('end-free'), { y: lerp(18, 0, out(f)), o: out(f) })
+  }
+  return document.fonts.status
+}
+</script></body></html>
