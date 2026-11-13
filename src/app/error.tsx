@@ -34,7 +34,7 @@ export default function Error({
     <div className="min-h-screen flex items-center justify-center px-4 py-12">
       <DeadEnd
         icon={RefreshCw}
-        tone="var(--cat-games)"
+        tone="var(--danger)"
         title="Something went wrong"
         body="It’s on us. Try again, and tell us if it keeps happening."
         footer={

@@ -35,9 +35,9 @@ export interface FeedbackRow {
 }
 
 const FEEDBACK_STYLE = {
-  bug:   { Icon: Bug,           accent: 'var(--cat-games)', label: 'Bug' },
-  idea:  { Icon: Lightbulb,     accent: 'var(--cat-books)', label: 'Idea' },
-  other: { Icon: MessageSquare, accent: 'var(--cat-movies)', label: 'Other' },
+  bug:   { Icon: Bug,           accent: 'var(--danger)', label: 'Bug' },
+  idea:  { Icon: Lightbulb,     accent: 'var(--warning)', label: 'Idea' },
+  other: { Icon: MessageSquare, accent: 'var(--brand-ink)', label: 'Other' },
 } as const
 
 function fmtDate(iso: string) {
@@ -116,11 +116,11 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
           <div className="flex flex-col gap-2.5">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               {[
-                { Icon: Users,         label: 'Users',           value: stats.users,    delta: stats.users_7d, accent: 'var(--cat-movies)' },
-                { Icon: Inbox,         label: 'Recommendations', value: stats.recs,     delta: stats.recs_7d,  accent: 'var(--cat-series)' },
+                { Icon: Users,         label: 'Users',           value: stats.users,    delta: stats.users_7d, accent: 'var(--brand-ink)' },
+                { Icon: Inbox,         label: 'Recommendations', value: stats.recs,     delta: stats.recs_7d,  accent: 'var(--brand-ink)' },
                 { Icon: Layers,        label: 'Lists',           value: stats.lists,    delta: null,           accent: 'var(--brand)' },
-                { Icon: BookMarked,    label: 'Library items',   value: stats.library,  delta: null,           accent: 'var(--cat-books)' },
-                { Icon: MessageSquare, label: 'Feedback',        value: stats.feedback, delta: null,           accent: 'var(--cat-music)' },
+                { Icon: BookMarked,    label: 'Library items',   value: stats.library,  delta: null,           accent: 'var(--warning)' },
+                { Icon: MessageSquare, label: 'Feedback',        value: stats.feedback, delta: null,           accent: 'var(--success)' },
               ].map(t => (
                 <div key={t.label} className="frost rounded-2xl p-4">
                   <div className="flex items-center gap-1.5 mb-2">
@@ -207,7 +207,7 @@ export default function AdminTabs({ stats, feedback, feedbackAvailable, users, u
                       <button
                         onClick={() => toggleResolved(f.id, !f.resolved)}
                         title={f.resolved ? 'Reopen' : 'Mark resolved'}
-                        className={cn('flex items-center gap-1 h-7 px-2.5 rounded-full border text-[11px] font-bold transition-all hover:-translate-y-0.5',
+                        className={cn('flex items-center gap-1 h-7 px-2.5 rounded-full border text-[11px] font-bold transition-all',
                           f.resolved
                             ? 'bg-sunken border-line text-ink-2'
                             : 'bg-success/10 border-success/25 text-success hover:bg-success/20')}>

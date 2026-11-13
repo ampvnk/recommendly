@@ -77,23 +77,26 @@ export default function ScoreRating({
 
   const rated = value !== null && value !== undefined
   const colour = scoreColor(rated ? value : draft)
-  const box = size === 'sm' ? 'w-9 h-7 text-[12px]' : 'w-11 h-8 text-[13px]'
+  // The manual's score pill: the number in mono, in ink. The red-to-green
+  // ramp survives as a dot, because colour here is a marker, not the text.
+  const pill = size === 'sm' ? 'h-7 px-2 text-[12px] gap-1.5' : 'h-8 px-2.5 text-[13px] gap-1.5'
 
   const square = (
     <span
       className={cn(
-        'inline-flex items-center justify-center rounded-ui border font-black tabular-nums transition-colors',
-        box
+        'inline-flex items-center rounded-full border font-mono tabular-nums transition-colors whitespace-nowrap',
+        rated ? 'bg-paper border-line text-ink' : 'bg-transparent border-dashed border-line-firm text-ink-3 hover:text-ink hover:border-ink-3',
+        pill
       )}
-      style={rated
-        ? {
-            background: `color-mix(in srgb, ${colour} 14%, transparent)`,
-            borderColor: `color-mix(in srgb, ${colour} 40%, transparent)`,
-            color: colour,
-          }
-        : { background: 'var(--surface)', borderColor: 'var(--line-firm)', color: 'var(--ink-3)' }}
     >
-      {rated ? formatScore(value) : <Gauge className="w-4 h-4" />}
+      {rated ? (
+        <>
+          <span aria-hidden className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: colour }} />
+          <span>{formatScore(value)}<span className="text-ink-3">/10</span></span>
+        </>
+      ) : (
+        <><Gauge className="w-3.5 h-3.5" /> score</>
+      )}
     </span>
   )
 
@@ -109,7 +112,7 @@ export default function ScoreRating({
         onClick={() => { if (!open) setDraft(value ?? 5); setOpen(o => !o) }}
         aria-label={rated ? `Score ${formatScore(value)} out of 10` : 'Score this'}
         aria-expanded={open}
-        className="block transition-transform hover:-translate-y-0.5 active:translate-y-0"
+        className="block rounded-full"
       >
         {square}
       </button>
@@ -131,10 +134,11 @@ export default function ScoreRating({
           onClick={e => e.stopPropagation()}
         >
           <div className="flex items-baseline justify-between mb-2">
-            <span className="text-2xl font-black tabular-nums leading-none" style={{ color: colour }}>
+            <span className="flex items-center gap-2 font-mono text-2xl tabular-nums leading-none text-ink">
+              <span aria-hidden className="w-2.5 h-2.5 rounded-full" style={{ background: colour }} />
               {formatScore(draft)}
             </span>
-            <span className="text-[11px] font-bold text-ink-3">out of 10</span>
+            <span className="font-mono text-xs text-ink-3">out of 10</span>
           </div>
 
           <input
@@ -154,8 +158,8 @@ export default function ScoreRating({
           />
 
           <div className="flex items-center justify-between mt-1">
-            <span className="text-[10px] font-bold text-ink-3">0</span>
-            <span className="text-[10px] font-bold text-ink-3">10</span>
+            <span className="font-mono text-[11px] text-ink-3">0</span>
+            <span className="font-mono text-[11px] text-ink-3">10</span>
           </div>
 
           <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-line">
@@ -169,7 +173,7 @@ export default function ScoreRating({
             <button
               type="button"
               onClick={() => { onChange(draft); setOpen(false) }}
-              className="h-7 px-3 rounded-ui text-white text-[11px] font-bold bg-brand transition-transform hover:-translate-y-0.5"
+              className="h-7 px-3 rounded-ui text-white text-[11px] font-bold bg-brand transition-transform"
             >
               Done
             </button>

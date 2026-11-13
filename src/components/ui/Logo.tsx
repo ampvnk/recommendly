@@ -1,40 +1,37 @@
 import { cn } from '@/lib/utils'
 
 /**
- * The mark. One component, because it was spelled out at nineteen call sites
- * with five different corner radii.
+ * The mark: an inbox tray with something dropping into it.
  *
- * The radius is a ratio, not a rounded-* class. The favicon is a 64px tile
- * with a 14px radius, so the corner is 21.875% of the side — and a fixed class
- * cannot hold that: rounded-lg is 29% of a 28px tile but 17% of a 48px one, so
- * the same class draws a rounder mark the smaller it gets. That is why the nav
- * mark looked round next to the favicon.
- *
- * Font size follows the same rule: 40px of 64px in the favicon, so 0.625.
+ * Drawn from the theme rather than fixed hexes, so it is cobalt with white
+ * strokes on paper and #8EA2FF with dark strokes at night — exactly the two
+ * versions the manual shows. It is never rotated, recoloured by category or
+ * set on a photo.
  */
-export default function Logo({
-  size = 28,
-  className,
-}: {
-  size?: number
-  className?: string
-}) {
+export const MARK_PATHS = {
+  tray: 'M15 36 h9 l4 6 h8 l4 -6 h9 v8 a5 5 0 0 1 -5 5 h-24 a5 5 0 0 1 -5 -5 z',
+  arrow: 'M32 13 v20 M25 26 l7 7 l7 -7',
+}
+
+export default function Logo({ size = 28, className }: { size?: number; className?: string }) {
   return (
-    <span
-      aria-hidden
-      className={cn(
-        'inline-flex items-center justify-center flex-shrink-0',
-        'text-white font-black leading-none select-none bg-brand',
-        className
-      )}
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size * 0.21875,
-        fontSize: size * 0.625,
-      }}
-    >
-      R
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className={cn('flex-shrink-0 block', className)}>
+      <rect x="2" y="2" width="60" height="60" rx="16" style={{ fill: 'var(--brand)' }} />
+      <path d={MARK_PATHS.tray} fill="none" strokeWidth="3.2" strokeLinejoin="round" style={{ stroke: 'var(--on-brand)' }} />
+      <path d={MARK_PATHS.arrow} fill="none" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: 'var(--on-brand)' }} />
+    </svg>
+  )
+}
+
+/** Mark and name together. The name is lowercase and set in Bricolage, with
+ *  the gap and proportions of the manual's lockup (mark ≈ 1.25× the type). */
+export function Wordmark({ size = 20, className }: { size?: number; className?: string }) {
+  return (
+    <span className={cn('inline-flex items-center', className)} style={{ gap: Math.round(size * 0.34) }}>
+      <Logo size={Math.round(size * 1.25)} />
+      <span className="font-display font-bold text-ink leading-none" style={{ fontSize: size, letterSpacing: '-0.04em' }}>
+        recommendly
+      </span>
     </span>
   )
 }

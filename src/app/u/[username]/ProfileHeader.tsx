@@ -7,6 +7,7 @@ import Avatar from '@/components/ui/Avatar'
 import { CATEGORY_META, CATEGORY_DONE } from '@/lib/categories'
 import { scoreColor, formatScore } from '@/lib/score'
 import { cn } from '@/lib/utils'
+import { CategoryTile } from '@/components/ui/CategoryBadge'
 import type { Category, ItemMetadata } from '@/types'
 
 export type TasteGroup = { cat: Category; genres: string[]; favorite: string | null }
@@ -61,15 +62,15 @@ function Chip({ icon: Icon, label, count, open, onClick }: {
       onClick={onClick}
       aria-expanded={open}
       className={cn(
-        'inline-flex items-center gap-1.5 h-8 pl-2.5 pr-2 rounded-ui border text-[13px] font-bold transition-colors',
+        'inline-flex items-center gap-1.5 h-9 pl-3 pr-2.5 rounded-full border text-sm font-medium transition-colors',
         open
-          ? 'bg-sunken border-line-firm text-ink'
-          : 'bg-surface border-line-firm text-ink-2 hover:text-ink hover:bg-sunken'
+          ? 'bg-paper border-ink text-ink'
+          : 'bg-surface border-line text-ink-2 hover:text-ink hover:border-line-firm'
       )}
     >
-      <Icon className="w-3.5 h-3.5" />
+      <Icon className="w-4 h-4" />
       {label}
-      <span className="text-ink-3 font-black tabular-nums">{count}</span>
+      <span className="font-mono text-xs text-ink-3">{count}</span>
       <ChevronDown className={cn('w-3.5 h-3.5 text-ink-3 transition-transform', open && 'rotate-180')} />
     </button>
   )
@@ -91,16 +92,16 @@ export default function ProfileHeader({
   const tasteCount = taste.reduce((n, g) => n + g.genres.length + (g.favorite ? 1 : 0), 0)
 
   return (
-    <section className="frost-strong rounded-card p-5 sm:p-7 mb-8">
+    <section className="bg-surface border border-line rounded-card p-5 sm:p-7 mb-8">
       <div className="flex items-center gap-4 sm:gap-5">
         <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border border-line flex-shrink-0">
           <Avatar src={avatarUrl} seed={username} size={96} />
         </div>
         <div className="min-w-0">
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-ink leading-tight truncate">
+          <h1 className="font-display text-[32px] sm:text-[40px] font-bold text-ink leading-[1.05] truncate">
             {displayName}
           </h1>
-          <p className="text-ink-3 text-sm font-medium mt-0.5 truncate">@{username}</p>
+          <p className="font-mono text-[13px] text-ink-3 mt-1 truncate">rcmndly.com/u/{username}</p>
           {socials.length > 0 && (
             <div className="flex items-center gap-1.5 mt-2.5">
               {socials.map(({ key, href, label }) => {
@@ -108,7 +109,7 @@ export default function ProfileHeader({
                 return (
                   <a key={key} href={href} target="_blank" rel="noopener noreferrer"
                     title={label} aria-label={label}
-                    className="w-8 h-8 rounded-ui bg-surface border border-line-firm flex items-center justify-center text-ink-2 transition-all hover:bg-sunken hover:text-ink hover:-translate-y-0.5">
+                    className="w-9 h-9 rounded-ui border border-line flex items-center justify-center text-ink-2 transition-colors hover:border-ink hover:text-ink">
                     <Icon className="w-4 h-4" />
                   </a>
                 )
@@ -118,7 +119,7 @@ export default function ProfileHeader({
         </div>
       </div>
 
-      {bio && <p className="text-ink-2 text-sm sm:text-[15px] mt-4 leading-relaxed text-pretty">{bio}</p>}
+      {bio && <p className="text-ink text-base mt-4 leading-relaxed text-pretty max-w-[60ch]">{bio}</p>}
 
       {(tasteCount > 0 || library.length > 0) && (
         <div className="flex flex-wrap items-center gap-2 mt-4">
@@ -143,25 +144,19 @@ export default function ProfileHeader({
               const m = CATEGORY_META[g.cat]
               return (
                 <div key={g.cat}>
-                  <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest mb-2"
-                    style={{ color: m.accent }}>
-                    <m.Icon className="w-3.5 h-3.5" /> {m.label}
+                  <p className="flex items-center gap-2 text-sm font-semibold text-ink mb-2">
+                    <CategoryTile category={g.cat} size={14} /> {m.label}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {g.genres.map(x => (
                       <span key={x}
-                        className="inline-flex items-center h-7 px-2.5 rounded-ui border text-[12px] font-bold"
-                        style={{
-                          background: `color-mix(in srgb, ${m.accent} 12%, transparent)`,
-                          borderColor: `color-mix(in srgb, ${m.accent} 32%, transparent)`,
-                          color: m.accent,
-                        }}>
+                        className="inline-flex items-center h-8 px-3 rounded-full border border-line bg-paper text-[13px] text-ink">
                         {x}
                       </span>
                     ))}
                     {g.favorite && (
-                      <span className="inline-flex items-center h-7 px-2.5 rounded-ui border border-line-firm bg-surface text-[12px] font-bold text-ink">
-                        <span className="text-ink-3 font-black mr-1.5">★</span>{g.favorite}
+                      <span className="inline-flex items-center h-8 px-3 rounded-full border border-ink text-[13px] text-ink">
+                        <span className="font-mono text-xs text-ink-3 mr-1.5">fav</span>{g.favorite}
                       </span>
                     )}
                   </div>
@@ -176,34 +171,26 @@ export default function ProfileHeader({
       {library.length > 0 && (
         <Disclosure open={panel === 'library'}>
           <div className="mt-4 pt-4 border-t border-line">
-            <div className="rounded-ui border border-line overflow-hidden">
+            <div className="rounded-card border border-line overflow-hidden">
               {library.map((item, i) => {
-                const m = CATEGORY_META[item.category]
                 const meta = item.item_metadata
                 const sub = [meta?.year, meta?.author || meta?.artist].filter(Boolean).join(' · ')
                 return (
                   <div key={item.id}
-                    className={cn('flex items-center gap-3 px-3 py-2.5 bg-surface', i && 'border-t border-line')}>
-                    <span className="w-7 h-7 rounded-ui flex items-center justify-center flex-shrink-0"
-                      style={{ background: `color-mix(in srgb, ${m.accent} 12%, transparent)` }}>
-                      <m.Icon className="w-3.5 h-3.5" style={{ color: m.accent }} />
-                    </span>
+                    className={cn('flex items-center gap-3 px-3.5 py-3 bg-surface', i && 'border-t border-line')}>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[13px] font-bold text-ink truncate">{item.item_title}</span>
-                      <span className="block text-[11px] text-ink-3 truncate">
-                        <span style={{ color: m.accent }} className="font-bold">{CATEGORY_DONE[item.category].done}</span>
-                        {sub ? ` · ${sub}` : ''}
+                      <span className="block text-[15px] font-semibold text-ink truncate">{item.item_title}</span>
+                      <span className="block font-mono text-xs text-ink-3 truncate">
+                        {[CATEGORY_DONE[item.category].done, sub].filter(Boolean).join(' · ')}
                       </span>
                     </span>
-                    {item.rating !== null && item.rating !== undefined && (
-                      <span className="flex-shrink-0 px-1.5 py-0.5 rounded-md border text-[11px] font-black tabular-nums"
-                        style={{
-                          background: `color-mix(in srgb, ${scoreColor(item.rating)} 14%, transparent)`,
-                          borderColor: `color-mix(in srgb, ${scoreColor(item.rating)} 40%, transparent)`,
-                          color: scoreColor(item.rating),
-                        }}>
-                        {formatScore(item.rating)}
+                    {item.rating !== null && item.rating !== undefined ? (
+                      <span className="flex-shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-paper border border-line font-mono text-[13px] text-ink tabular-nums">
+                        <span aria-hidden className="w-2 h-2 rounded-full" style={{ background: scoreColor(item.rating) }} />
+                        {formatScore(item.rating)}<span className="text-ink-3">/10</span>
                       </span>
+                    ) : (
+                      <CategoryTile category={item.category} size={22} />
                     )}
                   </div>
                 )
@@ -216,8 +203,8 @@ export default function ProfileHeader({
       <div className="flex items-center gap-x-6 gap-y-3 flex-wrap mt-4 pt-4 border-t border-line">
         {stats.map(s => (
           <div key={s.label}>
-            <p className="text-xl font-black text-ink leading-none">{s.n}</p>
-            <p className="text-[10px] uppercase tracking-widest font-bold text-ink-3 mt-1">{s.label}</p>
+            <p className="font-display text-2xl font-bold text-ink leading-none">{s.n}</p>
+            <p className="font-mono text-xs text-ink-3 mt-1">{s.label.toLowerCase()}</p>
           </div>
         ))}
       </div>

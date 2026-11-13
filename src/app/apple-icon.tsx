@@ -1,36 +1,21 @@
 import { ImageResponse } from 'next/og'
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { MARK_PATHS } from '@/components/ui/Logo'
 
 export const size = { width: 180, height: 180 }
 export const contentType = 'image/png'
 
-// Apple touch icon — solid background (iOS rounds the corners itself).
-// Outfit Black to match the in-app logo, same as icon.tsx.
-export default async function AppleIcon() {
-  const outfitBlack = await readFile(join(process.cwd(), 'src/app/fonts/outfit-900.ttf'))
+// Apple touch icon: full-bleed cobalt, since iOS rounds the corners itself.
+// The tray and arrow keep the favicon's proportions inside the square.
+export default function AppleIcon() {
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: 'linear-gradient(120deg, #4F46E5, #7C3AED)',
-          color: '#fff',
-          fontSize: 110,
-          fontWeight: 900,
-          fontFamily: 'Outfit',
-        }}
-      >
-        R
+      <div style={{ width: '100%', height: '100%', display: 'flex', background: '#2944D6' }}>
+        <svg width="180" height="180" viewBox="2 2 60 60">
+          <path d={MARK_PATHS.tray} fill="none" stroke="#FFFFFF" strokeWidth="3.2" strokeLinejoin="round" />
+          <path d={MARK_PATHS.arrow} fill="none" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </div>
     ),
-    {
-      ...size,
-      fonts: [{ name: 'Outfit', data: outfitBlack, style: 'normal', weight: 900 }],
-    }
+    size
   )
 }

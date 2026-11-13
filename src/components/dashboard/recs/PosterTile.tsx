@@ -2,8 +2,8 @@
 import Image from 'next/image'
 import { Check, Trash2, Archive, RotateCcw } from 'lucide-react'
 import type { Recommendation, Category } from '@/types'
-import { CATEGORY_CONFIG } from '@/types'
-import { CATEGORY_ICON, CATEGORY_DONE } from '@/lib/categories'
+import { CATEGORY_DONE } from '@/lib/categories'
+import { CategoryIconTile } from '@/components/ui/CategoryBadge'
 import ScoreRating from '@/components/ui/ScoreRating'
 import { scoreColor, formatScore } from '@/lib/score'
 import DoneMark from './DoneMark'
@@ -22,32 +22,23 @@ export default function PosterTile({ rec, listCategory, onUpdate, onDelete, onDo
 }) {
   const meta = rec.item_metadata
   const isArchived = rec.status === 'archived'
-  const Icon = CATEGORY_ICON[listCategory]
-
-  const accent = CATEGORY_CONFIG[listCategory].color
   const isDone = rec.status === 'completed'
   const doneCfg = CATEGORY_DONE[listCategory]
 
   return (
     <div
       className={cn(
-        'relative rounded-2xl overflow-hidden border-2 bg-sunken group transition-all aspect-[2/3] shadow-card  hover:-translate-y-1 hover:shadow-card hover:',
-        selected ? 'border-brand/70 ring-2 ring-brand/40' : 'border-line hover:border-line-firm',
+        'relative rounded-card overflow-hidden border bg-sunken group transition-colors aspect-[2/3]',
+        selected ? 'border-brand ring-2 ring-brand' : 'border-line hover:border-line-firm',
         selectMode && 'cursor-pointer',
-        isArchived && 'opacity-70'
       )}
       onClick={selectMode ? () => onSelect(rec.id) : undefined}
     >
-      {listCategory === 'places' ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center"
-          style={{ background: `linear-gradient(160deg, color-mix(in srgb, ${accent} 19%, transparent), color-mix(in srgb, ${accent} 3%, transparent))` }}>
-          <Icon className="w-9 h-9" style={{ color: accent }} />
-        </div>
-      ) : meta?.poster_url
+      {listCategory !== 'places' && meta?.poster_url
         ? <Image src={meta.poster_url} alt={rec.item_title} fill className="object-cover" sizes="(max-width: 640px) 33vw, 180px" />
         : (
-          <div className="absolute inset-0 flex items-center justify-center" style={{ background: `color-mix(in srgb, ${accent} 10%, transparent)` }}>
-            <Icon className="w-9 h-9" style={{ color: accent }} />
+          <div className="absolute inset-0 flex items-start justify-start p-3 bg-surface">
+            <CategoryIconTile category={listCategory} size={40} />
           </div>
         )
       }
@@ -55,28 +46,30 @@ export default function PosterTile({ rec, listCategory, onUpdate, onDelete, onDo
       {/* Select check */}
       {(selectMode || selected) && (
         <button onClick={e => { e.stopPropagation(); onSelect(rec.id) }}
-          className={cn('absolute top-2 left-2 z-20 w-6 h-6 rounded-lg flex items-center justify-center border-2 transition-all',
-            selected ? 'bg-brand border-transparent' : 'bg-sunken border-line-firm'
+          aria-label={selected ? 'Deselect' : 'Select'}
+          className={cn('absolute top-2 left-2 z-20 w-6 h-6 rounded-md flex items-center justify-center border transition-colors',
+            selected ? 'bg-brand border-transparent' : 'bg-surface border-line-firm'
           )}>
-          {selected && <Check className="w-3.5 h-3.5 text-ink" />}
+          {selected && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
         </button>
       )}
 
       {/* Always-visible title plate — a poster nobody can read is just wallpaper,
           and on touch devices the hover overlay never opens. */}
-      <div className="absolute inset-x-0 bottom-0 z-10 pt-10 pb-2.5 px-2.5 bg-gradient-to-t from-black via-black/80 to-transparent group-hover:opacity-0 transition-opacity">
-        <p className="text-[13px] font-black text-ink leading-tight line-clamp-2 drop-shadow">{rec.item_title}</p>
+      {/* Always light text: it sits on a dark scrim over artwork in both themes. */}
+      <div className="absolute inset-x-0 bottom-0 z-10 pt-10 pb-2.5 px-2.5 bg-gradient-to-t from-[#121315] via-[#121315]/80 to-transparent group-hover:opacity-0 transition-opacity">
+        <p className="text-[13px] font-semibold text-[#F1F0EB] leading-tight line-clamp-2">{rec.item_title}</p>
         {rec.recommender_name && (
-          <p className="text-[10px] text-ink-2 mt-0.5 truncate">from {rec.recommender_name}</p>
+          <p className="font-mono text-[10px] text-[#C3C6CC] mt-0.5 truncate">from {rec.recommender_name}</p>
         )}
       </div>
 
       {/* Hover overlay — full detail + actions */}
-      <div className="absolute inset-0 z-10 bg-gradient-to-t from-black via-black/85 to-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-3">
-        <p className="text-[13px] font-black text-ink leading-tight line-clamp-2">{rec.item_title}</p>
-        {rec.recommender_name && <p className="text-[10px] text-brand-ink font-bold mt-0.5 truncate">from {rec.recommender_name}</p>}
+      <div className="absolute inset-0 z-10 bg-[#121315]/90 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex flex-col justify-end p-3">
+        <p className="text-[13px] font-semibold text-[#F1F0EB] leading-tight line-clamp-2">{rec.item_title}</p>
+        {rec.recommender_name && <p className="font-mono text-[10px] text-[#C3C6CC] mt-0.5 truncate">from {rec.recommender_name}</p>}
         {rec.recommender_note && (
-          <p className="text-[10px] text-ink-2 italic leading-snug line-clamp-2 mt-1">&ldquo;{rec.recommender_note}&rdquo;</p>
+          <p className="text-[11px] text-[#C3C6CC] leading-snug line-clamp-2 mt-1">{rec.recommender_note}</p>
         )}
         <div className="mt-2" onClick={e => e.stopPropagation()}>
           <ScoreRating value={rec.rating} onChange={v => onUpdate(rec.id, { rating: v })} size="sm" />
@@ -85,8 +78,8 @@ export default function PosterTile({ rec, listCategory, onUpdate, onDelete, onDo
           <button
             onClick={() => onDone(rec.id)}
             title={isDone ? 'Undo' : `${doneCfg.verb}, saves it to your library`}
-            className={cn('group/done flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-bold transition-all',
-              isDone ? 'text-success bg-success/30' : 'text-ink bg-sunken hover:bg-sunken')}
+            className={cn('group/done flex items-center gap-1 h-7 px-2.5 rounded-lg text-[11px] font-semibold transition-colors',
+              isDone ? 'text-[#5CC98C] bg-[#5CC98C]/15' : 'text-[#121315] bg-[#F1F0EB] hover:bg-white')}
           >
             <DoneMark done={isDone} className="w-3.5 h-3.5" />
             {isDone ? doneCfg.done : doneCfg.verb}
@@ -94,20 +87,22 @@ export default function PosterTile({ rec, listCategory, onUpdate, onDelete, onDo
           <button
             onClick={() => onUpdate(rec.id, { status: isArchived ? 'new' : 'archived' })}
             title={isArchived ? 'Restore' : 'Archive'}
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-ink-2 bg-sunken hover:bg-sunken transition-all"
+            aria-label={isArchived ? 'Restore' : 'Archive'}
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-[#F1F0EB] bg-white/10 hover:bg-white/20 transition-colors"
           >{isArchived ? <RotateCcw className="w-3.5 h-3.5" /> : <Archive className="w-3.5 h-3.5" />}</button>
           <button
             onClick={() => onDelete(rec.id)}
             title="Delete"
-            className="ml-auto w-7 h-7 rounded-lg flex items-center justify-center text-ink-2 bg-sunken hover:text-danger hover:bg-danger/30 transition-all"
+            aria-label="Delete"
+            className="ml-auto w-7 h-7 rounded-lg flex items-center justify-center text-[#F1F0EB] bg-white/10 hover:text-[#F08A80] hover:bg-white/20 transition-colors"
           ><Trash2 className="w-3.5 h-3.5" /></button>
         </div>
       </div>
 
       {/* Multi-recommend chip */}
       {groupCount > 1 && (
-        <span className="absolute top-2 right-2 z-20 px-2 py-0.5 rounded-full bg-amber-500 text-[10px] font-black text-black shadow-card">
-          {groupCount}×
+        <span className="absolute top-2 right-2 z-20 px-2 py-0.5 rounded-full bg-surface border border-line font-mono text-[11px] text-ink">
+          ×{groupCount}
         </span>
       )}
 
@@ -115,15 +110,11 @@ export default function PosterTile({ rec, listCategory, onUpdate, onDelete, onDo
       {rec.rating !== null && rec.rating !== undefined ? (
         <span
           className={cn(
-            'absolute z-20 px-1.5 py-0.5 rounded-md border text-[10px] font-black tabular-nums group-hover:opacity-0 transition-opacity',
+            'absolute z-20 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border bg-surface border-line font-mono text-[11px] text-ink tabular-nums group-hover:opacity-0 transition-opacity',
             groupCount > 1 ? 'top-9 right-2' : 'top-2 right-2'
           )}
-          style={{
-            background: `color-mix(in srgb, ${scoreColor(rec.rating)} 18%, var(--surface))`,
-            borderColor: `color-mix(in srgb, ${scoreColor(rec.rating)} 40%, transparent)`,
-            color: scoreColor(rec.rating),
-          }}
         >
+          <span aria-hidden className="w-1.5 h-1.5 rounded-full" style={{ background: scoreColor(rec.rating) }} />
           {formatScore(rec.rating)}
         </span>
       ) : null}

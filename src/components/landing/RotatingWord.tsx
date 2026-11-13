@@ -4,10 +4,8 @@ import { useEffect, useState } from 'react'
 /**
  * The hero's rotating line, from the original design.
  *
- * Solid brand ink, not the gradient it used to be: gradient text needs
- * background-clip and goes unreadable the moment it is small, which is the
- * same reason .text-brand stopped being a gradient. The manual keeps the
- * gradient for the primary CTA alone.
+ * In ink, weighted rather than coloured: cobalt belongs to the one main
+ * action on the page, and emphasis is a job for weight.
  *
  * A word that swaps itself every two seconds is motion, so it holds on the
  * first word for anyone who asked the system for less of it.
@@ -36,9 +34,8 @@ export default function RotatingWord({
 
   return (
     <span
-      className="inline-block"
+      className="inline-block font-semibold text-ink"
       style={{
-        color: 'var(--brand-ink)',
         opacity: leaving ? 0 : 1,
         transform: leaving ? 'translateY(0.18em)' : 'translateY(0)',
         transition: 'opacity 0.25s ease, transform 0.25s ease',

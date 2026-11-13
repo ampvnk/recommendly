@@ -6,8 +6,8 @@ import { toast } from '@/components/ui/Toaster'
 import { cn } from '@/lib/utils'
 
 const MODES: { key: CurtainMode; label: string; desc: string; Icon: React.ElementType; accent: string }[] = [
-  { key: 'coming_soon', label: 'Coming soon', desc: 'Pre-launch curtain: logo, “coming soon 2026”. For before the official start.', Icon: Rocket, accent: 'var(--cat-series)' },
-  { key: 'maintenance', label: 'Maintenance', desc: '“We’ll be back soon, your recommendations are safe.” For temporary outages.', Icon: Wrench, accent: 'var(--cat-books)' },
+  { key: 'coming_soon', label: 'Coming soon', desc: 'Pre-launch curtain: logo, “coming soon 2026”. For before the official start.', Icon: Rocket, accent: 'var(--brand-ink)' },
+  { key: 'maintenance', label: 'Maintenance', desc: '“We’ll be back soon, your recommendations are safe.” For temporary outages.', Icon: Wrench, accent: 'var(--warning)' },
 ]
 
 export default function AdminPanel({ initialEnabled, initialMode, initialMessage }: {
@@ -116,11 +116,11 @@ export default function AdminPanel({ initialEnabled, initialMode, initialMessage
           onClick={() => apply(modeChanged ? true : !enabled)}
           disabled={saving}
           className={cn(
-            'w-full py-3 rounded-2xl font-bold text-ink transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 flex items-center justify-center gap-2',
+            'w-full py-3 rounded-2xl font-bold text-ink transition-all disabled:opacity-50 flex items-center justify-center gap-2',
             enabled && !modeChanged
               ? 'bg-gradient-to-r from-green-600 to-emerald-600 shadow-[0_12px_32px_rgba(34,197,94,0.3)]'
               : mode === 'coming_soon'
-                ? 'bg-brand shadow-card'
+                ? 'bg-brand'
                 : 'bg-gradient-to-r from-amber-600 to-orange-600 shadow-[0_12px_32px_rgba(245,158,11,0.3)]'
           )}
         >

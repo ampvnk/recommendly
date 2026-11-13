@@ -124,8 +124,9 @@ export default function SiteNav({
 
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2 pr-3 group flex-shrink-0">
-          <Logo size={28} className="transition-transform group-hover:-rotate-6" />
-          <span className="text-[15px] font-bold tracking-tight text-ink hidden sm:inline">Recommendly</span>
+          {/* The mark is never rotated, so no hover flourish on it. */}
+          <Logo size={28} />
+          <span className="font-display text-[21px] font-bold leading-none text-ink hidden sm:inline" style={{ letterSpacing: '-0.04em' }}>recommendly</span>
           {/* Below 360px the bar cannot hold the badge as well as a labelled
               Dashboard, the theme switch and the account — and the badge is
               the only one of them that is not a control. */}
@@ -235,7 +236,7 @@ export default function SiteNav({
               Sign in
             </Link>
             <Link href="/auth/register"
-              className="group flex items-center gap-1.5 h-9 px-4 rounded-xl text-sm font-bold text-white transition-all hover:-translate-y-0.5 shadow-card flex-shrink-0 bg-brand ml-1">
+              className="group flex items-center gap-1.5 h-9 px-4 rounded-ui text-sm font-semibold text-white transition-all flex-shrink-0 bg-brand ml-1">
               Get started
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </Link>

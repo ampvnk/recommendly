@@ -9,12 +9,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /**
- * The three buttons. See /dizajnm.
- *
- * Primary is the only place the brand gradient survives, and the label on it
- * is white — it was --ink, which on paper is near-black on a mid-tone fill and
- * barely readable. `bg-brand` is the single source of the gradient, so this
- * cannot drift from the mark again.
+ * The three buttons of Návrh B: solid cobalt for the one main action, an ink
+ * outline for the secondary, and a red-on-wash for destructive. Labels say
+ * what happens ("Send to Anna", not "Submit"). No lift on hover: this is a
+ * quiet tool, and a button that jumps is decoration.
  */
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', loading, children, disabled, ...props }, ref) => {
@@ -23,21 +21,21 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         disabled={disabled || loading}
         className={cn(
-          'inline-flex items-center justify-center gap-2 rounded-ui font-bold',
-          'transition-transform disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0',
+          'inline-flex items-center justify-center gap-2 rounded-ui font-semibold border',
+          'transition-[background-color,filter] disabled:opacity-50 disabled:cursor-not-allowed',
           {
-            'bg-brand text-white shadow-lift hover:-translate-y-0.5': variant === 'primary',
-            'bg-surface hover:bg-sunken text-ink border border-line-firm': variant === 'ghost',
-            'px-3 py-1.5 text-sm': size === 'sm',
-            'px-4 py-2 text-sm': size === 'md',
-            'px-6 py-3 text-base': size === 'lg',
+            'bg-brand border-transparent hover:brightness-110': variant === 'primary',
+            'bg-transparent hover:bg-sunken text-ink border-ink': variant === 'ghost',
+            'min-h-9 px-3 text-sm': size === 'sm',
+            'min-h-11 px-4 text-[15px]': size === 'md',
+            'min-h-12 px-[22px] text-[15px]': size === 'lg',
           },
           className
         )}
         style={variant === 'danger' ? {
-          background: 'color-mix(in srgb, var(--cat-games) 12%, transparent)',
-          border: '1px solid color-mix(in srgb, var(--cat-games) 32%, transparent)',
-          color: 'var(--cat-games)',
+          background: 'color-mix(in srgb, var(--danger) 10%, transparent)',
+          borderColor: 'color-mix(in srgb, var(--danger) 35%, transparent)',
+          color: 'var(--danger)',
         } : undefined}
         {...props}
       >

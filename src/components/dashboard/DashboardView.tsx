@@ -3,27 +3,27 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
-  Copy, Check, Plus, ExternalLink, Inbox, Trash2, ArchiveRestore,
-  ChevronDown, Search, SlidersHorizontal, X, CheckSquare, Trophy, Eye, User,
+  Copy, Check, Plus, ExternalLink, Trash2, ArchiveRestore,
+  ChevronDown, Search, SlidersHorizontal, X, CheckSquare, Trophy, Eye,
   LayoutGrid, List as ListIcon, Grid3X3, Share2, Pencil, BookMarked, Lock,
   EyeOff
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import type { Profile, RecommendationList, Recommendation, Category, LibraryItem } from '@/types'
-import { CATEGORY_CONFIG } from '@/types'
 import CreateListModal from './CreateListModal'
 import ShareStoryModal from './ShareStoryModal'
 import EditListModal from './EditListModal'
 import BadgesModal from './BadgesModal'
 import LibraryView from './library/LibraryView'
 import OnboardingTour, { type TourStep } from './OnboardingTour'
-import { scoreColor } from '@/lib/score'
 import InviteModal from './InviteModal'
 import SiteNav from '@/components/SiteNav'
 import AddLibraryModal from './library/AddLibraryModal'
 import { cn } from '@/lib/utils'
+import Logo from '@/components/ui/Logo'
+import CategoryBadge, { CategoryIconTile } from '@/components/ui/CategoryBadge'
 import { toast } from '@/components/ui/Toaster'
-import { CATEGORY_ICON, CATEGORY_DONE } from '@/lib/categories'
+import { CATEGORY_DONE } from '@/lib/categories'
 import { BADGES, computeBadgeStats, isEarned } from '@/lib/badges'
 import { groupRecs, joinNames, recGroupKey } from '@/lib/recommendations'
 import RecCard from './recs/RecCard'
@@ -41,22 +41,20 @@ function CopyBtn({ url, size = 'md' }: { url: string; size?: 'sm' | 'md' }) {
   }
   return (
     <button onClick={copy} aria-label="Copy link" className={cn(
-      'group/act relative flex items-center gap-1.5 rounded-xl border-2 font-bold',
-      'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card hover:',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40',
+      'group/act relative flex items-center gap-1.5 rounded-ui border font-semibold transition-colors',
       copied
-        ? 'bg-success/15 border-success/40 text-success'
-        : 'bg-surface border-line-firm text-ink-2 hover:text-ink hover:bg-sunken hover:border-line-firm',
+        ? 'bg-success/10 border-success/40 text-success'
+        : 'bg-transparent border-ink text-ink hover:bg-sunken',
       size === 'sm' ? 'h-8 px-3 text-xs' : 'h-9 px-3.5 text-[13px]'
     )}>
       {copied
         ? <Check className="w-4 h-4 flex-shrink-0" />
         : <Copy className="w-4 h-4 flex-shrink-0 transition-transform duration-200 group-hover/act:scale-110" />}
-      <span className="whitespace-nowrap">{copied ? 'Copied!' : 'Copy link'}</span>
+      <span className="whitespace-nowrap">{copied ? 'Copied' : 'Copy link'}</span>
       {size !== 'sm' && (
         <span className="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 mt-2 w-56 z-40
-          rounded-xl border border-line bg-surface px-3 py-2 text-[11px] font-medium leading-relaxed
-          text-ink-2 text-left shadow-card 
+          rounded-ui border border-line bg-surface px-3 py-2 text-xs font-normal leading-relaxed
+          text-ink-2 text-left shadow-lift
           opacity-0 translate-y-1 invisible
           group-hover/act:opacity-100 group-hover/act:translate-y-0 group-hover/act:visible
           transition-all duration-150">
@@ -91,14 +89,12 @@ function ActionBtn({
   tipAlign?: 'center' | 'right'
 }) {
   const TONES = {
-    neutral: 'bg-surface border-line-firm text-ink-2 hover:text-ink hover:bg-sunken',
-    green:   'bg-success/12 border-success/35 text-success hover:bg-success/20 hover:border-success/50',
-    red:     'bg-sunken border-line text-ink-2 hover:text-danger hover:bg-danger/15 hover:border-danger/40',
+    neutral: 'bg-transparent border-line-firm text-ink hover:border-ink',
+    green:   'bg-success/10 border-success/40 text-success',
+    red:     'bg-transparent border-line-firm text-ink hover:text-danger hover:border-danger/50',
   }
   const cls = cn(
-    'group/act relative flex items-center gap-1.5 h-9 px-3.5 rounded-xl border-2 text-[13px] font-bold',
-    'transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card hover:',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40',
+    'group/act relative flex items-center gap-1.5 h-9 px-3.5 rounded-ui border text-[13px] font-semibold transition-colors',
     TONES[active ? 'green' : tone]
   )
   const inner = (
@@ -108,8 +104,8 @@ function ActionBtn({
       {/* Instant, readable, and works where a title attribute does not */}
       <span className={cn(
         'pointer-events-none absolute top-full mt-2 w-56 z-40',
-        'rounded-xl border border-line bg-surface px-3 py-2 text-[11px] font-medium leading-relaxed',
-        'text-ink-2 text-left shadow-card ',
+        'rounded-ui border border-line bg-surface px-3 py-2 text-xs font-normal leading-relaxed',
+        'text-ink-2 text-left shadow-lift',
         'opacity-0 translate-y-1 invisible',
         'group-hover/act:opacity-100 group-hover/act:translate-y-0 group-hover/act:visible',
         'transition-all duration-150',
@@ -477,8 +473,6 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
     }
   }
 
-  const cfg = selectedList ? CATEGORY_CONFIG[selectedList.category] : null
-
   return (
     <div className="min-h-screen bg-paper text-ink flex flex-col">
 
@@ -492,35 +486,29 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
       <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6 flex flex-col gap-6">
 
         {/* ── Header card — greeting, your link, quick actions ── */}
-        <div className="frost-strong rounded-3xl p-5 sm:p-6 shadow-card  flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* The link is the main thing; the inbox is the desk. */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="font-black tracking-tight text-ink leading-tight"
-              style={{ fontSize: 'clamp(1.6rem, 4vw, 2.25rem)' }}>
-              Hey, <span className="text-brand">{profile.display_name || profile.username}</span> 👋
-            </h1>
-            <p className="text-ink-2 text-sm mt-1.5">
+            <div className="flex items-baseline gap-3">
+              <h1 className="font-display font-bold text-ink text-[40px] leading-[44px]">Inbox</h1>
+              <span className="font-mono text-xs text-ink-3">
+                {totalAll === 0 ? 'empty' : <>{totalAll} total{totalNew > 0 && <> · <span className="text-brand-ink">{totalNew} new</span></>}</>}
+              </span>
+            </div>
+            <p className="text-ink-2 text-[15px] mt-1">
               {totalAll === 0
-                ? 'No recommendations yet. Share a link to get your first!'
-                : <>
-                    <strong className="text-ink font-bold">{totalAll}</strong> recommendation{totalAll !== 1 ? 's' : ''}
-                    {totalNew > 0 && (
-                      <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full bg-brand/15 border border-brand/30 text-brand-ink text-[11px] font-bold">
-                        {totalNew} new
-                      </span>
-                    )}
-                  </>
-              }
+                ? `Hi ${profile.display_name || profile.username}. Share a link to get your first recommendation.`
+                : `Hi ${profile.display_name || profile.username}.`}
             </p>
-            {/* Direct, visible route to your public profile — no digging in the menu */}
+            {/* Direct, visible route to your public profile, no digging in the menu */}
             <a
               href={`/u/${profile.username}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 mt-3 h-8 pl-2.5 pr-3 rounded-xl border border-line bg-sunken text-xs font-semibold text-ink-2 hover:text-ink hover:bg-sunken transition-all hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 mt-3 h-9 px-3 rounded-ui border border-line bg-surface font-mono text-[13px] hover:border-line-firm transition-colors"
             >
-              <User className="w-3.5 h-3.5 text-brand-ink" />
-              <span className="text-ink-3">rcmndly.com/u/</span><span className="text-ink">{profile.username}</span>
-              <ExternalLink className="w-3 h-3 text-ink-3" />
+              <span><span className="text-ink-3">rcmndly.com/u/</span><span className="text-ink">{profile.username}</span></span>
+              <ExternalLink className="w-3.5 h-3.5 text-ink-3" />
             </a>
           </div>
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap sm:flex-shrink-0">
@@ -530,12 +518,12 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
               title={unseenBadges > 0
                 ? `${unseenBadges} new badge${unseenBadges !== 1 ? 's' : ''}, tap to see`
                 : `Badges · ${badgeEarnedCount}/${BADGES.length} earned`}
-              className="frost relative flex items-center gap-1.5 h-9 px-3.5 rounded-full text-sm font-semibold text-ink-2 hover:text-ink hover:bg-sunken transition-all hover:-translate-y-0.5"
+              className="relative flex items-center gap-1.5 h-11 px-3.5 rounded-ui border border-line-firm text-sm font-semibold text-ink hover:border-ink transition-colors"
             >
-              <Trophy className="w-4 h-4 text-warning" />
-              <span className="hidden sm:inline">{badgeEarnedCount}/{BADGES.length}</span>
+              <Trophy className="w-4 h-4 text-ink-2" />
+              <span className="hidden sm:inline font-mono text-[13px] font-normal">{badgeEarnedCount}/{BADGES.length}</span>
               {unseenBadges > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[1.15rem] h-[1.15rem] px-1 flex items-center justify-center rounded-full bg-amber-400 text-black text-[10px] font-black leading-none border-2 border-paper shadow-card animate-pop-in">
+                <span className="absolute -top-1.5 -right-1.5 min-w-[1.15rem] h-[1.15rem] px-1 flex items-center justify-center rounded-full bg-brand font-mono text-[10px] leading-none border-2 border-paper animate-pop-in">
                   {unseenBadges}
                 </span>
               )}
@@ -545,7 +533,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 data-tour="new-list"
                 onClick={() => setShowInvite(true)}
                 title={`You've used all ${shelfLimit} shelves. Invite friends to unlock more`}
-                className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-bold rounded-full bg-brand shadow-lift transition-transform hover:-translate-y-0.5"
+                className="flex items-center gap-1.5 h-11 px-4 text-white text-[15px] font-semibold rounded-ui bg-brand hover:brightness-110 transition-[filter]"
               >
                 <Lock className="w-3.5 h-3.5" /> Unlock more
               </button>
@@ -554,12 +542,12 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 data-tour="new-list"
                 onClick={() => setShowCreate(true)}
                 title={unlimitedShelves ? 'New list' : `${localLists.length}/${shelfLimit} shelves used`}
-                className="flex items-center gap-1.5 h-9 px-4 text-white text-sm font-bold rounded-full bg-brand shadow-lift transition-transform hover:-translate-y-0.5"
+                className="flex items-center gap-1.5 h-11 px-4 text-white text-[15px] font-semibold rounded-ui bg-brand hover:brightness-110 transition-[filter]"
               >
                 <Plus className="w-4 h-4" /> New list
                 {/* No counter when there is nothing to count towards. */}
                 {!unlimitedShelves && (
-                  <span className="text-[11px] font-bold text-white/70">{localLists.length}/{shelfLimit}</span>
+                  <span className="font-mono text-xs font-normal opacity-75">{localLists.length}/{shelfLimit}</span>
                 )}
               </button>
             )}
@@ -570,45 +558,36 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
         <div data-tour="tabs" className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
             <button
               onClick={() => setSelectedId('library')}
+              aria-current={selectedId === 'library' ? 'page' : undefined}
               className={cn(
-                'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold whitespace-nowrap transition-transform flex-shrink-0 border hover:-translate-y-0.5',
-                selectedId !== 'library' && 'bg-surface text-ink-2 border-line-firm hover:text-ink hover:bg-sunken'
+                'flex items-center gap-2 h-10 pl-2 pr-3.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors flex-shrink-0 border bg-surface',
+                selectedId === 'library' ? 'border-ink text-ink' : 'border-line text-ink-2 hover:text-ink hover:border-line-firm'
               )}
-              style={selectedId === 'library' ? {
-                background: 'color-mix(in srgb, var(--cat-books) 12%, transparent)',
-                borderColor: 'color-mix(in srgb, var(--cat-books) 40%, transparent)',
-                color: 'var(--cat-books)',
-              } : undefined}
             >
-              <BookMarked className="w-3.5 h-3.5" />
+              <span className="w-6 h-6 rounded-md bg-ink text-paper flex items-center justify-center"><BookMarked className="w-3.5 h-3.5" /></span>
               <span>My library</span>
               {localLibrary.length > 0 && (
-                <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded-full', selectedId === 'library' ? 'bg-line' : 'bg-sunken')}>
-                  {localLibrary.length}
-                </span>
+                <span className="font-mono text-xs text-ink-3">{localLibrary.length}</span>
               )}
             </button>
             {localLists.map(list => {
-              const c = CATEGORY_CONFIG[list.category]
-              const TabIcon = CATEGORY_ICON[list.category]
               const newCount = list.recommendations?.filter(r => r.status === 'new').length ?? 0
               const isActive = selectedId === list.id
               return (
                 <button
                   key={list.id}
                   onClick={() => setSelectedId(list.id)}
+                  aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold whitespace-nowrap transition-all flex-shrink-0 border-2 hover:-translate-y-0.5',
-                    isActive
-                      ? `${c.bgColor} ${c.textColor} ${c.borderColor} shadow-card `
-                      : 'bg-sunken text-ink-2 border-line hover:bg-sunken hover:text-ink hover:border-line-firm'
+                    'flex items-center gap-2 h-10 pl-2 pr-3.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors flex-shrink-0 border bg-surface',
+                    isActive ? 'border-ink text-ink' : 'border-line text-ink-2 hover:text-ink hover:border-line-firm'
                   )}
                 >
-                  <TabIcon className="w-3.5 h-3.5" />
+                  <CategoryIconTile category={list.category} size={24} />
                   <span>{list.title}</span>
                   {newCount > 0 && (
-                    <span className={cn('text-[10px] font-bold px-1.5 py-0.5 rounded-full', isActive ? 'bg-line' : 'bg-brand text-white')}>
-                      {newCount}
+                    <span className="flex items-center gap-1 font-mono text-xs text-ink-2">
+                      <span aria-hidden className="w-1.5 h-1.5 rounded-full bg-brand" />{newCount}
                     </span>
                   )}
                 </button>
@@ -633,7 +612,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
 
         {/* ── Active list panel ── */}
         {selectedList && (
-          <div className="frost-strong rounded-3xl p-4 sm:p-6 shadow-card  flex flex-col gap-4">
+          <div className="bg-surface border border-line rounded-card p-4 sm:p-6 flex flex-col gap-5">
 
             {/* List header */}
             {/* relative + z-20 so the action tooltips, which hang below the row,
@@ -642,8 +621,8 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
             <div className="relative z-20 flex items-center justify-between gap-3 flex-wrap">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-lg sm:text-xl font-black text-ink tracking-tight">{selectedList.title}</h2>
-                  <span className={cn('text-xs font-semibold px-2 py-0.5 rounded-full', cfg?.bgColor, cfg?.textColor)}>{cfg?.label}</span>
+                  <h2 className="font-display text-2xl sm:text-[28px] font-bold text-ink leading-tight">{selectedList.title}</h2>
+                  <CategoryBadge category={selectedList.category} />
                 </div>
                 {selectedList.description && <p className="text-ink-2 text-sm mt-1">{selectedList.description}</p>}
               </div>
@@ -700,7 +679,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                     <input
                       type="text" value={searchQ} onChange={e => setSearchQ(e.target.value)}
                       placeholder="Search by title, author, name..."
-                      className="w-full h-9 pl-9 pr-8 rounded-full bg-surface border border-line-firm text-sm text-ink placeholder-ink-3 outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
+                      className="w-full h-10 pl-9 pr-8 rounded-ui bg-paper border border-line text-sm text-ink placeholder-ink-3 outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
                     />
                     {searchQ && (
                       <button onClick={() => setSearchQ('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-3 hover:text-ink">
@@ -710,23 +689,24 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                   </div>
                   <button
                     onClick={() => setShowFilters(f => !f)}
-                    className={cn('flex items-center gap-1.5 h-9 px-3.5 rounded-full border text-sm font-semibold transition-all hover:-translate-y-0.5',
-                      showFilters ? 'bg-brand/20 border-brand/40 text-brand-ink' : 'bg-sunken border-line text-ink-2 hover:text-ink hover:bg-sunken')}
+                    aria-pressed={showFilters}
+                    className={cn('flex items-center gap-1.5 h-10 px-3.5 rounded-ui border text-sm font-medium transition-colors',
+                      showFilters ? 'border-ink text-ink bg-paper' : 'border-line text-ink-2 hover:text-ink hover:border-line-firm')}
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Filter</span>
                     {(filterRating > 0 || sortBy !== 'newest') && <span className="w-1.5 h-1.5 rounded-full bg-brand" />}
                   </button>
                   {/* View mode switcher */}
-                  <div className="flex items-center gap-0.5 h-9 rounded-full border border-line bg-sunken px-1">
+                  <div className="flex items-center gap-0.5 h-10 rounded-ui border border-line bg-paper px-1">
                     {([
                       { mode: 'cards' as const,   icon: LayoutGrid, label: 'Cards'   },
                       { mode: 'list' as const,    icon: ListIcon,   label: 'List'    },
                       { mode: 'posters' as const, icon: Grid3X3,    label: 'Posters' },
                     ]).map(({ mode, icon: VIcon, label }) => (
-                      <button key={mode} onClick={() => changeView(mode)} title={label}
-                        className={cn('w-7 h-7 rounded-full flex items-center justify-center transition-all',
-                          viewMode === mode ? 'bg-brand-wash text-brand-ink' : 'text-ink-3 hover:text-ink hover:bg-sunken'
+                      <button key={mode} onClick={() => changeView(mode)} title={label} aria-label={label} aria-pressed={viewMode === mode}
+                        className={cn('w-8 h-8 rounded-lg flex items-center justify-center transition-colors',
+                          viewMode === mode ? 'bg-surface border border-line-firm text-ink' : 'text-ink-3 hover:text-ink'
                         )}>
                         <VIcon className="w-3.5 h-3.5" />
                       </button>
@@ -734,8 +714,9 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                   </div>
                   <button
                     onClick={() => { setSelectMode(s => !s); if (selectMode) clearSelect() }}
-                    className={cn('flex items-center gap-1.5 h-9 px-3.5 rounded-full border text-sm font-semibold transition-all hover:-translate-y-0.5',
-                      selectMode ? 'bg-brand/20 border-brand/40 text-brand-ink' : 'bg-sunken border-line text-ink-2 hover:text-ink hover:bg-sunken')}
+                    aria-pressed={selectMode}
+                    className={cn('flex items-center gap-1.5 h-10 px-3.5 rounded-ui border text-sm font-medium transition-colors',
+                      selectMode ? 'border-ink text-ink bg-paper' : 'border-line text-ink-2 hover:text-ink hover:border-line-firm')}
                   >
                     <CheckSquare className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Select</span>
@@ -744,7 +725,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
 
                 {/* Filter panel */}
                 {showFilters && (
-                  <div className="flex flex-wrap items-center gap-3 px-4 py-3 rounded-2xl bg-sunken border border-line">
+                  <div className="flex flex-wrap items-center gap-3 px-4 py-3 rounded-ui bg-paper border border-line">
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-ink-3">Min. score:</span>
                       {/* Whole numbers only. Filtering to "at least 7.3" is a
@@ -754,14 +735,10 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                           const on = filterRating === n
                           return (
                             <button key={n} onClick={() => setFilterRating(n)}
-                              className={cn('h-7 px-2.5 rounded-ui text-xs font-bold border transition-colors',
-                                on ? '' : 'bg-surface text-ink-3 hover:text-ink border-line-firm hover:bg-sunken'
-                              )}
-                              style={on ? {
-                                background: `color-mix(in srgb, ${scoreColor(n || 10)} 14%, transparent)`,
-                                borderColor: `color-mix(in srgb, ${scoreColor(n || 10)} 40%, transparent)`,
-                                color: n === 0 ? 'var(--ink)' : scoreColor(n),
-                              } : undefined}>
+                              aria-pressed={on}
+                              className={cn('h-8 min-w-8 px-2.5 rounded-lg font-mono text-xs border transition-colors',
+                                on ? 'bg-brand border-transparent' : 'bg-surface text-ink border-line hover:border-ink-3'
+                              )}>
                               {n === 0 ? 'All' : `${n}+`}
                             </button>
                           )
@@ -771,7 +748,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-ink-3">Sort by:</span>
                       <select value={sortBy} onChange={e => setSortBy(e.target.value as typeof sortBy)}
-                        className="h-7 bg-sunken border border-line text-xs font-semibold text-ink-2 rounded-full px-3 focus:outline-none hover:bg-sunken transition-all cursor-pointer">
+                        className="h-8 bg-surface border border-line text-xs font-medium text-ink rounded-lg px-2.5 hover:border-ink-3 transition-colors cursor-pointer">
                         <option value="newest">Newest</option>
                         <option value="oldest">Oldest</option>
                         <option value="rating">Score</option>
@@ -789,7 +766,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
 
                 {/* Bulk action bar */}
                 {selectMode && (
-                  <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-brand/10 border border-brand/20">
+                  <div className="flex items-center gap-2 px-4 py-2.5 rounded-ui bg-brand-wash border border-brand/25">
                     <button onClick={selectAll} className="text-xs text-brand-ink hover:text-brand transition-colors">
                       Select all ({newRecs.length + doneRecs.length + archivedRecs.length})
                     </button>
@@ -798,13 +775,13 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                     {selectedIds.size > 0 && (
                       <>
                         <span className="flex-1" />
-                        <button onClick={bulkArchive} className="flex items-center gap-1 h-7 px-3 rounded-full bg-success/10 hover:bg-success/20 border border-success/25 text-success text-xs font-semibold transition-all hover:-translate-y-0.5">
+                        <button onClick={bulkArchive} className="flex items-center gap-1 h-8 px-3 rounded-lg border border-ink text-ink text-xs font-semibold hover:bg-surface transition-colors">
                           <Check className="w-3 h-3" /> Archive
                         </button>
-                        <button onClick={bulkRestore} className="flex items-center gap-1 h-7 px-3 rounded-full bg-sunken hover:bg-sunken border border-line text-ink-2 text-xs font-semibold transition-all hover:-translate-y-0.5">
+                        <button onClick={bulkRestore} className="flex items-center gap-1 h-8 px-3 rounded-lg border border-line-firm text-ink text-xs font-semibold hover:bg-surface transition-colors">
                           <ArchiveRestore className="w-3 h-3" /> Restore
                         </button>
-                        <button onClick={bulkDelete} className="flex items-center gap-1 h-7 px-3 rounded-full bg-danger/10 hover:bg-danger/20 border border-danger/25 text-danger text-xs font-semibold transition-all hover:-translate-y-0.5">
+                        <button onClick={bulkDelete} className="flex items-center gap-1 h-8 px-3 rounded-lg bg-danger/10 hover:bg-danger/15 border border-danger/30 text-danger text-xs font-semibold transition-colors">
                           <Trash2 className="w-3 h-3" /> Delete
                         </button>
                       </>
@@ -820,34 +797,29 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
             {/* Recs or empty */}
             {allRecs.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-20 gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-sunken border border-line flex items-center justify-center">
-                  <Inbox className="w-7 h-7 text-ink-3" />
-                </div>
+                <Logo size={48} />
                 <div className="text-center">
-                  <p className="text-ink-2 font-medium">No recommendations yet</p>
-                  <p className="text-ink-3 text-sm mt-1">Share your link and wait for the first one!</p>
+                  <p className="text-ink font-semibold">No recommendations yet</p>
+                  <p className="text-ink-2 text-sm mt-1">Share your link. The first one lands here.</p>
                 </div>
                 {shareUrl && <CopyBtn url={shareUrl} />}
               </div>
             ) : (newRecs.length === 0 && doneRecs.length === 0 && archivedRecs.length === 0 && (searchQ || filterRating > 0)) ? (
               <div className="text-center py-12">
-                <p className="text-ink-3">No results for the current filter.</p>
+                <p className="text-ink-2">Nothing matches this filter.</p>
                 <button onClick={() => { setSearchQ(''); setFilterRating(0) }} className="text-xs text-brand-ink hover:text-brand mt-2 transition-colors">Clear filters</button>
               </div>
             ) : (
               <div className="flex flex-col gap-6">
                 {newRecs.length > 0 && (
                   <div>
-                    <div className="flex items-center gap-2.5 mb-3.5">
-                      <span className="w-1.5 h-5 rounded-full bg-brand" />
-                      <h3 className="text-base font-black text-ink tracking-tight">New</h3>
-                      <span className="px-2 py-0.5 rounded-full bg-brand/15 border border-brand/30 text-brand-ink text-[11px] font-black">
-                        {groupRecs(newRecs).length}
-                      </span>
+                    <div className="flex items-baseline gap-2.5 mb-3">
+                      <h3 className="text-lg font-semibold text-ink">New</h3>
+                      <span className="font-mono text-xs text-ink-3">{groupRecs(newRecs).length}</span>
                     </div>
                     <div className={cn(
                       viewMode === 'cards'   && 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4',
-                      viewMode === 'list'    && 'flex flex-col gap-2',
+                      viewMode === 'list'    && 'flex flex-col rounded-card border border-line bg-surface overflow-hidden',
                       viewMode === 'posters' && 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3',
                     )}>
                       {groupRecs(newRecs).map(g => {
@@ -872,30 +844,24 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 )}
                 {newRecs.length === 0 && (doneRecs.length > 0 || archivedRecs.length > 0) && (
                   <div className="flex flex-col items-center py-10 gap-2.5">
-                    <span className="w-14 h-14 rounded-2xl bg-success/10 border border-success/25 flex items-center justify-center">
-                      <Check className="w-7 h-7 text-success" />
+                    <span className="w-12 h-12 rounded-card border border-line flex items-center justify-center">
+                      <Check className="w-6 h-6 text-success" />
                     </span>
-                    <p className="text-ink font-bold">All caught up!</p>
-                    <p className="text-ink-3 text-sm">Nothing new waiting for you.</p>
+                    <p className="text-ink font-semibold">All caught up</p>
+                    <p className="text-ink-2 text-sm">Nothing new waiting for you.</p>
                   </div>
                 )}
 
                 {/* ── Done — marked watched/read/played ── */}
                 {doneRecs.length > 0 && (
                   <div>
-                    <div className="flex items-center gap-2.5 mb-3.5">
-                      <span className="w-1.5 h-5 rounded-full bg-success" />
-                      <h3 className="flex items-center gap-1.5 text-base font-black text-ink tracking-tight">
-                        <Check className="w-4 h-4 text-success" />
-                        {CATEGORY_DONE[selectedList.category].done}
-                      </h3>
-                      <span className="px-2 py-0.5 rounded-full bg-success/15 border border-success/30 text-success text-[11px] font-black">
-                        {groupRecs(doneRecs).length}
-                      </span>
+                    <div className="flex items-baseline gap-2.5 mb-3">
+                      <h3 className="text-lg font-semibold text-ink">{CATEGORY_DONE[selectedList.category].done}</h3>
+                      <span className="font-mono text-xs text-ink-3">{groupRecs(doneRecs).length}</span>
                     </div>
                     <div className={cn(
                       viewMode === 'cards'   && 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4',
-                      viewMode === 'list'    && 'flex flex-col gap-2',
+                      viewMode === 'list'    && 'flex flex-col rounded-card border border-line bg-surface overflow-hidden',
                       viewMode === 'posters' && 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3',
                     )}>
                       {groupRecs(doneRecs).map(g => {
@@ -921,21 +887,16 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
                 {archivedRecs.length > 0 && (
                   <div>
                     <button onClick={() => setArchiveOpen(o => !o)}
-                      className="flex items-center gap-2.5 mb-3.5 group/arch transition-colors">
-                      <span className="w-1.5 h-5 rounded-full bg-line-firm" />
-                      <h3 className="flex items-center gap-1.5 text-base font-black text-ink-2 group-hover/arch:text-ink tracking-tight transition-colors">
-                        <ArchiveRestore className="w-4 h-4" />
-                        Archive
-                      </h3>
-                      <span className="px-2 py-0.5 rounded-full bg-sunken border border-line text-ink-2 text-[11px] font-black">
-                        {groupRecs(archivedRecs).length}
-                      </span>
+                      aria-expanded={archiveOpen}
+                      className="flex items-baseline gap-2.5 mb-3 group/arch transition-colors">
+                      <h3 className="text-lg font-semibold text-ink-2 group-hover/arch:text-ink transition-colors">Archive</h3>
+                      <span className="font-mono text-xs text-ink-3">{groupRecs(archivedRecs).length}</span>
                       <ChevronDown className={cn('w-4 h-4 text-ink-3 transition-transform', archiveOpen && 'rotate-180')} />
                     </button>
                     {archiveOpen && (
                       <div className={cn('opacity-70',
                         viewMode === 'cards'   && 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4',
-                        viewMode === 'list'    && 'flex flex-col gap-2',
+                        viewMode === 'list'    && 'flex flex-col rounded-card border border-line bg-surface overflow-hidden',
                         viewMode === 'posters' && 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3',
                       )}>
                       {groupRecs(archivedRecs).map(g => {
@@ -966,17 +927,15 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
 
         {/* No lists yet — hidden while the library panel is open */}
         {localLists.length === 0 && selectedId !== 'library' && (
-          <div className="frost-strong rounded-3xl shadow-card  flex flex-col items-center justify-center py-24 gap-4">
-            <div className="w-20 h-20 rounded-3xl bg-sunken border border-line flex items-center justify-center">
-              <Inbox className="w-9 h-9 text-ink-3" />
-            </div>
+          <div className="bg-surface border border-line rounded-card flex flex-col items-center justify-center py-24 px-6 gap-4">
+            <Logo size={56} />
             <div className="text-center">
-              <p className="text-ink font-semibold text-lg">Create your first list</p>
-              <p className="text-ink-3 text-sm mt-1 max-w-xs">Pick a category, share the link, and start collecting recommendations.</p>
+              <p className="font-display text-2xl font-bold text-ink">Create your first list</p>
+              <p className="text-ink-2 text-[15px] mt-1 max-w-xs">Pick a category, share the link, and start collecting recommendations.</p>
             </div>
             <button
               onClick={() => setShowCreate(true)}
-              className="flex items-center gap-2 px-5 py-2.5 text-white font-semibold rounded-xl transition-all hover:-translate-y-0.5 shadow-lift bg-brand"
+              className="flex items-center gap-2 h-12 px-[22px] text-white text-[15px] font-semibold rounded-ui bg-brand hover:brightness-110 transition-[filter]"
             >
               <Plus className="w-4 h-4" /> Create list
             </button>
@@ -1017,7 +976,7 @@ export default function DashboardView({ profile, lists, library = [], earnedDate
       )}
       {showTour && (() => {
         const tourSteps: TourStep[] = [
-          { title: 'Welcome to Recommendly 👋', desc: 'This is your recommendation inbox. Here’s a 30-second tour of everything that matters.' },
+          { title: 'Welcome to Recommendly', desc: 'This is your recommendation inbox. Here’s a 30-second tour of everything that matters.' },
           { target: 'new-list', title: 'Create lists', desc: 'One list per topic: movies to watch, cafés to try. Each list gets its own short share link.' },
           { target: 'tabs', title: 'Your shelves', desc: 'Switch between your lists here, and open your Library, the things you’ve already watched, read or played.' },
           { target: 'share', title: 'Share & control', desc: 'Copy the list link for friends (they don’t need an account), share it as an Instagram story, or make the recs public on your profile.' },

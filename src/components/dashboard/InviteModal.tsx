@@ -58,7 +58,7 @@ export default function InviteModal({ username, used, limit, referrals, onClose 
             </div>
             <div className="h-2 rounded-full bg-sunken overflow-hidden">
               <div className="h-full rounded-full transition-all duration-500"
-                style={{ width: `${Math.min(100, (used / limit) * 100)}%`, background: atLimit ? 'var(--cat-books)' : 'linear-gradient(90deg,#4F46E5,#7C3AED)' }} />
+                style={{ width: `${Math.min(100, (used / limit) * 100)}%`, background: atLimit ? 'var(--warning)' : 'var(--brand)' }} />
             </div>
             <p className="text-[11px] text-ink-3 mt-2 flex items-center gap-1.5">
               <Users className="w-3 h-3" />
@@ -80,7 +80,7 @@ export default function InviteModal({ username, used, limit, referrals, onClose 
             <div className="flex items-center gap-2 rounded-xl border border-line bg-sunken pl-3.5 pr-1.5 py-1.5">
               <span className="flex-1 min-w-0 text-sm text-ink-2 truncate">{link.replace(/^https?:\/\//, '')}</span>
               <button onClick={copy}
-                className="flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-bold text-white bg-brand transition-all hover:-translate-y-0.5 flex-shrink-0">
+                className="flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-bold text-white bg-brand transition-all flex-shrink-0">
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? 'Copied' : 'Copy'}
               </button>

@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { CategoryIconTile } from '@/components/ui/CategoryBadge'
 import { createClient } from '@/lib/supabase/server'
 import type { RecommendationList, Profile } from '@/types'
 import { CATEGORY_META } from '@/lib/categories'
@@ -32,19 +33,19 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
     const name = owner?.display_name || owner?.username || 'a friend'
 
     return {
-      title: `Recommend something to ${name}`,
+      title: `Send ${name} a recommendation`,
       description: list.description
         ?? `${name} is collecting recommendations for “${list.title}”. Add yours. No account needed, takes 20 seconds.`,
       openGraph: {
         type: 'website',
         siteName: 'Recommendly',
         url: `/r/${token}`,
-        title: `Recommend something to ${name} · Recommendly`,
+        title: `Send ${name} a recommendation · Recommendly`,
         description: list.description ?? `Add a pick to “${list.title}”. No account needed.`,
       },
       twitter: {
         card: 'summary_large_image',
-        title: `Recommend something to ${name} · Recommendly`,
+        title: `Send ${name} a recommendation · Recommendly`,
         description: list.description ?? `Add a pick to “${list.title}”. No account needed.`,
       },
       ...noindex,
@@ -100,8 +101,6 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
 
   const ownerCountry = typedOwner.country ?? 'US'
   const meta = CATEGORY_META[typedList.category]
-  const Icon = meta.Icon
-  const accent = meta.accent
   const ownerName = typedOwner.display_name || typedOwner.username
 
   // No horizontal padding on the wrapper: the nav is a child of it, and
@@ -119,29 +118,22 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
                not tall), stacked above it on desktop. ── */}
           <div className="mb-5 lg:mb-0">
            <div className="flex items-center gap-4 lg:block">
-            <div className="w-14 h-14 lg:w-24 lg:h-24 rounded-full overflow-hidden flex-shrink-0 shadow-card lg:inline-block lg:mb-5"
-              style={{ border: '3px solid var(--surface)' }}>
+            <div className="w-14 h-14 lg:w-24 lg:h-24 rounded-full overflow-hidden flex-shrink-0 border border-line lg:inline-block lg:mb-5">
               <Avatar src={typedOwner.avatar_url} seed={typedOwner.username || 'user'} size={96}
                 className="w-full h-full object-cover" />
             </div>
 
             <div className="min-w-0 flex-1">
-            <h1 className="text-xl sm:text-3xl lg:text-4xl font-black text-ink tracking-tight leading-[1.1] text-balance">
-              Recommend something to{' '}
-              <span style={{ color: accent }}>{ownerName}</span>
+            <h1 className="font-display font-bold text-ink text-balance text-[26px] leading-[1.05] sm:text-[40px] sm:leading-[44px] lg:text-5xl lg:leading-[1]">
+              Send {ownerName} a recommendation
             </h1>
 
             {/* The list itself */}
-            <div className="inline-flex items-center gap-2.5 mt-3 lg:mt-5 pl-2.5 pr-4 py-1.5 rounded-ui bg-surface border border-line">
-              <span className="w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0"
-                style={{ background: `color-mix(in srgb, ${accent} 12%, transparent)` }}>
-                <Icon className="w-3.5 h-3.5" style={{ color: accent }} />
-              </span>
+            <div className="inline-flex items-center gap-2.5 mt-3 lg:mt-5 pl-1.5 pr-4 py-1.5 rounded-full bg-surface border border-line">
+              <CategoryIconTile category={typedList.category} size={28} />
               <span className="text-left min-w-0">
-                <span className="block text-[9px] uppercase tracking-widest font-bold text-ink-3 leading-none">
-                  {meta.label} list
-                </span>
-                <span className="block text-[13px] font-bold text-ink truncate mt-0.5">{typedList.title}</span>
+                <span className="block text-[15px] font-semibold text-ink truncate leading-tight">{typedList.title}</span>
+                <span className="block font-mono text-[11px] text-ink-3 leading-tight">{meta.label} list</span>
               </span>
             </div>
             </div>
@@ -149,31 +141,24 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
 
             {/* Owner's note */}
             {typedList.description && (
-              <div className="mt-3 lg:mt-5 mx-auto lg:mx-0 max-w-md rounded-ui px-4 py-3 border text-left"
-                style={{
-                  background: `color-mix(in srgb, ${accent} 8%, transparent)`,
-                  borderColor: `color-mix(in srgb, ${accent} 25%, transparent)`,
-                }}>
-                <p className="text-ink text-[13px] leading-relaxed italic">
-                  &ldquo;{typedList.description}&rdquo;
-                </p>
-                <p className="text-[11px] text-ink-3 mt-1.5">{ownerName}</p>
+              <div className="mt-3 lg:mt-5 mx-auto lg:mx-0 max-w-md rounded-ui px-4 py-3 bg-surface border border-line text-left">
+                <p className="text-ink text-[15px] leading-[22px]">{typedList.description}</p>
+                <p className="font-mono text-xs text-ink-3 mt-1.5">{ownerName}</p>
               </div>
             )}
 
             {/* Upsell — sits in this column on desktop, saving vertical space */}
-            <p className="hidden lg:block text-sm text-ink-3 mt-6">
+            <p className="hidden lg:block text-sm text-ink-2 mt-6">
               Want your own recommendation inbox?{' '}
-              <Link href="/" className="font-bold transition-colors hover:text-ink"
-                style={{ color: accent }}>
-                Get yours &rarr;
+              <Link href="/" className="font-semibold text-ink underline underline-offset-4 decoration-line-firm hover:decoration-current">
+                Get yours
               </Link>
             </p>
           </div>
 
           {/* ── Right — the form ── */}
           <div>
-            <div className="frost-strong rounded-card p-4 sm:p-6">
+            <div className="bg-surface border border-line rounded-card p-4 sm:p-6">
               <RecommendForm
                 listId={typedList.id}
                 category={typedList.category}
@@ -184,14 +169,13 @@ export default async function RecommendPage({ params }: { params: Promise<{ toke
             </div>
 
             <div className="mt-2 text-center lg:text-left">
-              <p className="lg:hidden text-[13px] text-ink-3">
+              <p className="lg:hidden text-[13px] text-ink-2">
                 Want your own inbox?{' '}
-                <Link href="/" className="font-bold transition-colors hover:text-ink"
-                  style={{ color: accent }}>
-                  Get yours &rarr;
+                <Link href="/" className="font-semibold text-ink underline underline-offset-4 decoration-line-firm hover:decoration-current">
+                  Get yours
                 </Link>
               </p>
-              <p className="text-[10px] text-ink-3 leading-relaxed mt-1">
+              <p className="text-[11px] text-ink-3 leading-relaxed mt-1">
                 Shared with {ownerName} &middot;{' '}
                 <Link href="/privacy" className="underline hover:text-ink-2 transition-colors">Privacy</Link>
                 {' · '}

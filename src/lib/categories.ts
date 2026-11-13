@@ -4,7 +4,6 @@
 import { Film, Tv, BookOpen, Music, Gamepad2, Podcast, MapPin } from 'lucide-react'
 import type { Category } from '@/types'
 
-export const BRAND_GRADIENT = 'linear-gradient(120deg, #4F46E5, #7C3AED)'
 
 // `one` is the singular the copy actually needs. Trimming the plural label
 // was producing "Pick a serie" and "Send them a serie tip", and there is no
@@ -17,6 +16,13 @@ export const CATEGORY_META: Record<Category, { label: string; one: string; Icon:
   games:    { label: 'Games',    one: 'game',    Icon: Gamepad2, accent: 'var(--cat-games)' },
   podcasts: { label: 'Podcasts', one: 'podcast', Icon: Podcast,  accent: 'var(--cat-podcasts)' },
   places:   { label: 'Places',   one: 'place',   Icon: MapPin,   accent: 'var(--cat-places)' },
+}
+
+// The noun for one item in a metadata line, as the manual writes it:
+// "Series · 2022 · from Anna", "Book · 2020 · from Tomáš".
+export const CATEGORY_NOUN: Record<Category, string> = {
+  movies: 'Movie', series: 'Series', books: 'Book', music: 'Music',
+  games: 'Game', podcasts: 'Podcast', places: 'Place',
 }
 
 export const CATEGORY_ICON: Record<Category, React.ElementType> = {

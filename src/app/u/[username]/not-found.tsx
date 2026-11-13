@@ -48,7 +48,7 @@ export default function ProfileNotFound() {
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <DeadEnd
           icon={UserX}
-          tone="var(--cat-movies)"
+          tone="var(--brand-ink)"
           title={
             attempted
               ? <>Nobody has taken <span className="text-brand">@{attempted}</span> yet</>

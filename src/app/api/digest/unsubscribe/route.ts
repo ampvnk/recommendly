@@ -34,12 +34,12 @@ export async function GET(request: NextRequest) {
 function page(message: string, ok: boolean): string {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Recommendly</title></head>
-<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#FBFAF8;font-family:'Outfit','Segoe UI',Arial,sans-serif;">
+<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F1F0EB;font-family:Inter,'Segoe UI',Arial,sans-serif;">
   <div style="text-align:center;max-width:360px;padding:24px;">
-    <div style="width:44px;height:44px;border-radius:9.6px;background:linear-gradient(120deg,#4F46E5,#7C3AED);color:#fff;font-weight:900;font-size:27.5px;line-height:44px;margin:0 auto 16px;">R</div>
-    <p style="color:${ok ? '#1E8E52' : '#C93F36'};font-size:15px;font-weight:700;margin:0 0 6px;">${ok ? 'Done' : 'Oops'}</p>
-    <p style="color:#57544D;font-size:14px;line-height:1.6;margin:0 0 20px;">${message}</p>
-    <a href="/" style="color:#4338CA;font-size:13px;text-decoration:none;font-weight:600;">← Back to Recommendly</a>
+    <img src="/icon.svg" width="48" height="48" alt="" style="display:block;margin:0 auto 16px;">
+    <p style="color:${ok ? '#1F7A50' : '#C2372B'};font-size:15px;font-weight:600;margin:0 0 6px;">${ok ? 'Done' : 'Oops'}</p>
+    <p style="color:#4F545C;font-size:15px;line-height:1.6;margin:0 0 20px;">${message}</p>
+    <a href="/" style="color:#15171A;font-size:14px;text-decoration:underline;text-underline-offset:3px;font-weight:600;">← Back to Recommendly</a>
   </div>
 </body></html>`
 }

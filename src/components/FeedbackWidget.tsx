@@ -6,12 +6,10 @@ import { cn, desktopAutoFocus } from '@/lib/utils'
 
 type FType = 'bug' | 'idea' | 'other'
 
-// The accents are category hues, so they follow the theme. The previous
-// values were fixed dark-mode colours and washed out on paper.
-const TYPES: { key: FType; label: string; icon: React.ElementType; accent: string | null }[] = [
-  { key: 'bug',   label: 'Bug',   icon: Bug,           accent: 'var(--cat-games)' },
-  { key: 'idea',  label: 'Idea',  icon: Lightbulb,     accent: 'var(--cat-movies)' },
-  { key: 'other', label: 'Other', icon: MessageCircle, accent: null },
+const TYPES: { key: FType; label: string; icon: React.ElementType }[] = [
+  { key: 'bug',   label: 'Bug',   icon: Bug },
+  { key: 'idea',  label: 'Idea',  icon: Lightbulb },
+  { key: 'other', label: 'Other', icon: MessageCircle },
 ]
 
 export default function FeedbackWidget() {
@@ -80,7 +78,9 @@ export default function FeedbackWidget() {
         <button
           onClick={openModal}
           aria-label="Send feedback"
-          className="bg-brand flex items-center gap-1.5 h-9 px-3.5 rounded-full text-white text-[13px] font-bold shadow-lift transition-transform hover:-translate-y-0.5"
+          // Neutral, not cobalt: it sits on every page, and cobalt belongs to
+          // the one main action of whichever page that is.
+          className="flex items-center gap-1.5 h-10 px-3.5 rounded-full bg-surface border border-line-firm text-ink text-[13px] font-semibold shadow-lift transition-colors hover:border-ink"
           style={{ position: 'fixed', bottom: 'calc(1rem + env(safe-area-inset-bottom))', right: '1rem', zIndex: 60 }}
         >
           <MessageSquarePlus className="w-4 h-4" />
@@ -96,7 +96,7 @@ export default function FeedbackWidget() {
           onClick={onBackdrop}
         >
           <div
-            className="frost-strong w-full max-w-md rounded-card p-5 sm:p-6 animate-pop-in"
+            className="bg-surface border border-line shadow-lift w-full max-w-md rounded-card p-5 sm:p-6 animate-pop-in"
             onClick={e => e.stopPropagation()}
           >
             {sent ? (
@@ -104,22 +104,22 @@ export default function FeedbackWidget() {
                 <div
                   className="w-12 h-12 rounded-ui border flex items-center justify-center"
                   style={{
-                    background: 'color-mix(in srgb, var(--cat-music) 12%, transparent)',
-                    borderColor: 'color-mix(in srgb, var(--cat-music) 32%, transparent)',
+                    background: 'color-mix(in srgb, var(--success) 12%, transparent)',
+                    borderColor: 'color-mix(in srgb, var(--success) 32%, transparent)',
                   }}
                 >
-                  <Check className="w-6 h-6" style={{ color: 'var(--cat-music)' }} />
+                  <Check className="w-6 h-6" style={{ color: 'var(--success)' }} />
                 </div>
-                <h3 className="text-lg font-black text-ink">Thank you</h3>
+                <h3 className="font-display text-2xl font-bold text-ink">Thank you</h3>
                 <p className="text-sm text-ink-2">Your feedback helps shape Recommendly.</p>
-                <button onClick={close} className="mt-2 text-sm font-bold text-brand hover:opacity-80 transition-opacity">Close</button>
+                <button onClick={close} className="mt-2 min-h-11 px-5 rounded-ui border border-ink text-sm font-semibold text-ink hover:bg-sunken transition-colors">Close</button>
               </div>
             ) : (
               <>
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h3 className="text-base font-black text-ink">Tell us what you think</h3>
-                    <p className="text-xs text-ink-2 mt-0.5">Found a bug or have an idea? We&rsquo;re in beta.</p>
+                    <h3 className="font-display text-xl font-bold text-ink">Tell us what you think</h3>
+                    <p className="text-sm text-ink-2 mt-0.5">Found a bug or have an idea? We&rsquo;re in beta.</p>
                   </div>
                   <button onClick={close} aria-label="Close" className="p-1.5 rounded-lg text-ink-3 hover:text-ink hover:bg-sunken transition-all">
                     <X className="w-4 h-4" />
@@ -135,18 +135,12 @@ export default function FeedbackWidget() {
                         <button
                           key={t.key} type="button" onClick={() => setType(t.key)}
                           className={cn(
-                            'flex items-center justify-center gap-1.5 h-9 rounded-ui border text-[13px] font-bold transition-colors',
+                            'flex items-center justify-center gap-1.5 h-10 rounded-ui border text-[13px] font-semibold transition-colors',
                             active
-                              ? 'text-ink border-line-firm bg-sunken'
-                              : 'bg-surface text-ink-2 border-line-firm hover:bg-sunken'
+                              ? 'text-ink border-ink bg-paper'
+                              : 'bg-surface text-ink-2 border-line hover:border-line-firm'
                           )}
-                          style={active && t.accent
-                            ? {
-                                background: `color-mix(in srgb, ${t.accent} 12%, transparent)`,
-                                borderColor: `color-mix(in srgb, ${t.accent} 32%, transparent)`,
-                                color: t.accent,
-                              }
-                            : undefined}
+                          aria-pressed={active}
                         >
                           <t.icon className="w-4 h-4" /> {t.label}
                         </button>
@@ -172,12 +166,12 @@ export default function FeedbackWidget() {
                     className="w-full h-11 px-4 rounded-ui bg-surface border border-line-firm text-ink placeholder-ink-3 text-sm outline-none transition-[border-color,box-shadow] focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
                   />
 
-                  {error && <p className="text-xs text-danger">{error}</p>}
+                  {error && <p className="text-sm text-danger">{error}</p>}
 
                   <button
                     type="submit"
                     disabled={loading || !message.trim()}
-                    className="w-full h-11 rounded-ui flex items-center justify-center gap-2 text-white text-sm font-bold bg-brand shadow-lift transition-transform hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0"
+                    className="w-full min-h-12 rounded-ui flex items-center justify-center gap-2 text-white text-[15px] font-semibold bg-brand transition-[filter] hover:brightness-110 disabled:opacity-50"
                   >
                     <Send className="w-4 h-4" />
                     {loading ? 'Sending…' : 'Send'}

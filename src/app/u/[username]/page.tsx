@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { CategoryTile, CategoryIconTile } from '@/components/ui/CategoryBadge'
+import Logo from '@/components/ui/Logo'
 import Image from 'next/image'
 import {
   ArrowRight, Inbox
@@ -54,13 +56,13 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
         type: 'profile',
         siteName: 'Recommendly',
         title: `${name} (@${profile.username}) · Recommendly`,
-        description: profile.bio ?? `Recommend something to ${name}. No account needed.`,
+        description: profile.bio ?? `Send ${name} a recommendation. No account needed.`,
         url: `/u/${profile.username}`,
       },
       twitter: {
         card: 'summary_large_image',
         title: `${name} (@${profile.username}) · Recommendly`,
-        description: profile.bio ?? `Recommend something to ${name}. No account needed.`,
+        description: profile.bio ?? `Send ${name} a recommendation. No account needed.`,
       },
     }
   } catch {
@@ -71,8 +73,8 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
 function SectionHead({ children, hint }: { children: React.ReactNode; hint?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 mb-4">
-      <h2 className="text-lg sm:text-xl font-black text-ink tracking-tight">{children}</h2>
-      {hint && <span className="hidden sm:block text-xs font-semibold text-ink-3 flex-shrink-0">{hint}</span>}
+      <h2 className="font-display text-2xl sm:text-[28px] font-bold text-ink leading-tight">{children}</h2>
+      {hint && <span className="hidden sm:block font-mono text-xs text-ink-3 flex-shrink-0">{hint}</span>}
     </div>
   )
 }
@@ -257,36 +259,29 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
             Recommend {displayName} something
           </SectionHead>
           {typedLists.length === 0 ? (
-            <div className="frost rounded-card py-14 flex flex-col items-center gap-3">
+            <div className="bg-surface border border-line rounded-card py-14 flex flex-col items-center gap-3">
               <Inbox className="w-8 h-8 text-ink-3" />
-              <p className="text-ink-3 text-sm">No lists yet, check back soon</p>
+              <p className="text-ink-2 text-[15px]">No lists yet. Check back soon.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="rounded-card border border-line bg-surface overflow-hidden">
               {typedLists.map(list => {
                 const m = CATEGORY_META[list.category]
                 const count = (list.recommendations ?? []).length
                 return (
                   <Link key={list.id} href={`/r/${list.token}`}
-                    className="group bg-surface rounded-ui p-4 flex items-center gap-3.5 border transition-transform hover:-translate-y-0.5"
-                    style={{ borderColor: `color-mix(in srgb, ${m.accent} 20%, transparent)` }}>
-                    <span className="w-11 h-11 rounded-ui flex items-center justify-center border flex-shrink-0"
-                      style={{
-                        background: `color-mix(in srgb, ${m.accent} 12%, transparent)`,
-                        borderColor: `color-mix(in srgb, ${m.accent} 32%, transparent)`,
-                      }}>
-                      <m.Icon className="w-5 h-5" style={{ color: m.accent }} />
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-black text-ink text-[15px] leading-snug truncate">{list.title}</p>
-                      <p className="text-[13px] text-ink-2 truncate mt-0.5">
+                    className="group flex items-center gap-3.5 px-4 py-3.5 border-b border-line last:border-b-0 hover:bg-paper transition-colors">
+                    <CategoryIconTile category={list.category} size={44} />
+                    <div className="flex-1 min-w-0 flex flex-col gap-[3px]">
+                      <p className="font-semibold text-ink text-base leading-snug truncate">{list.title}</p>
+                      <p className="text-sm text-ink-2 truncate">
                         {list.description || `Send ${displayName} a ${m.one} tip`}
                       </p>
-                      <span className="inline-block text-[11px] font-black mt-1" style={{ color: m.accent }}>
-                        {count > 0 ? `${count} rec${count !== 1 ? 's' : ''}` : 'Add yours'}
+                      <span className="font-mono text-xs text-ink-3">
+                        {m.label} · {count > 0 ? `${count} rec${count !== 1 ? 's' : ''}` : 'be the first'}
                       </span>
                     </div>
-                    <ArrowRight className="w-4 h-4 flex-shrink-0 transition-transform group-hover:translate-x-0.5" style={{ color: m.accent }} />
+                    <ArrowRight className="w-5 h-5 flex-shrink-0 text-ink transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 )
               })}
@@ -303,16 +298,12 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
             <SectionHead hint="what friends already sent">In {displayName}&rsquo;s inbox</SectionHead>
             <div className="flex flex-col gap-7">
               {showcaseLists.map(({ list, groups }) => {
-                const m = CATEGORY_META[list.category]
                 return (
                   <div key={list.id}>
                     <div className="flex items-center gap-2 mb-3">
-                      <span className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0"
-                        style={{ background: `color-mix(in srgb, ${m.accent} 9%, transparent)` }}>
-                        <m.Icon className="w-3.5 h-3.5" style={{ color: m.accent }} />
-                      </span>
-                      <p className="text-sm font-bold text-ink">{list.title}</p>
-                      <span className="text-xs text-ink-3">· {groups.length}</span>
+                      <CategoryTile category={list.category} size={16} />
+                      <p className="text-[15px] font-semibold text-ink">{list.title}</p>
+                      <span className="font-mono text-xs text-ink-3">{groups.length}</span>
                     </div>
                     <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-none">
                       {groups.map(g => {
@@ -320,24 +311,22 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
                         const hasPoster = !!meta?.poster_url && list.category !== 'places'
                         return (
                           <div key={g.primary.id} className="w-[104px] flex-shrink-0 group/pick">
-                            <div className="relative w-[104px] h-[150px] rounded-xl overflow-hidden border border-line bg-sunken transition-transform group-hover/pick:-translate-y-1">
+                            <div className="relative w-[104px] h-[150px] rounded-lg overflow-hidden border border-line bg-sunken">
                               {hasPoster ? (
                                 <Image src={meta!.poster_url!} alt={g.primary.item_title} fill className="object-cover" sizes="104px" />
                               ) : (
-                                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-2 text-center"
-                                  style={{ background: `linear-gradient(160deg, color-mix(in srgb, ${m.accent} 16%, transparent), color-mix(in srgb, ${m.accent} 3%, transparent))` }}>
-                                  <m.Icon className="w-5 h-5" style={{ color: m.accent }} />
-                                  <p className="text-[10px] font-bold text-ink leading-tight line-clamp-3">{g.primary.item_title}</p>
+                                <div className="absolute inset-0 flex flex-col items-start justify-between p-2.5 bg-surface">
+                                  <CategoryIconTile category={list.category} size={28} />
+                                  <p className="text-xs font-semibold text-ink leading-tight line-clamp-3">{g.primary.item_title}</p>
                                 </div>
                               )}
                               {g.all.length > 1 && (
-                                <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[9px] font-black text-white"
-                                  style={{ background: 'var(--brand)' }}>
+                                <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-surface border border-line font-mono text-[10px] text-ink">
                                   ×{g.all.length}
                                 </span>
                               )}
                             </div>
-                            <p className="text-[11px] text-ink-2 leading-tight mt-1.5 line-clamp-2">{g.primary.item_title}</p>
+                            <p className="text-xs text-ink-2 leading-tight mt-1.5 line-clamp-2">{g.primary.item_title}</p>
                           </div>
                         )
                       })}
@@ -358,19 +347,19 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         )}
 
         {/* ══ Upsell — an actual card, not grey fine print ══ */}
-        <section className="rounded-card px-6 py-7 text-center border border-line"
-          style={{ background: 'var(--brand-wash)' }}>
-          <p className="text-lg font-black text-ink tracking-tight">Want your own inbox?</p>
-          <p className="text-sm text-ink-2 mt-1.5 max-w-sm mx-auto leading-relaxed">
+        <section className="rounded-card px-6 py-8 text-center border border-line bg-surface">
+          <div className="flex justify-center mb-3"><Logo size={40} /></div>
+          <p className="font-display text-2xl font-bold text-ink">Want your own inbox?</p>
+          <p className="text-[15px] text-ink-2 mt-1.5 max-w-sm mx-auto leading-relaxed">
             Collect every tip your friends send you, behind one link that&rsquo;s yours.
           </p>
           <Link href="/auth/register"
-            className="inline-flex items-center gap-2 mt-5 h-11 px-5 rounded-ui text-white text-sm font-bold bg-brand shadow-lift transition-transform hover:-translate-y-0.5">
+            className="inline-flex items-center gap-2 mt-5 min-h-12 px-[22px] rounded-ui border border-ink text-ink text-[15px] font-semibold hover:bg-sunken transition-colors">
             Get your link <ArrowRight className="w-4 h-4" />
           </Link>
           <p className="mt-4">
             <a href={`mailto:support@rcmndly.com?subject=${encodeURIComponent(`Report profile: @${typedProfile.username}`)}`}
-              className="text-[11px] text-ink-3 hover:text-ink-2 transition-colors">
+              className="text-xs text-ink-3 underline underline-offset-2 hover:text-ink-2 transition-colors">
               Report this profile
             </a>
           </p>

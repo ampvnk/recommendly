@@ -170,7 +170,7 @@ export default function OnboardingTour({ steps, finishLabel, onClose, onFinish }
               )}
               <button
                 onClick={() => (isLast ? onFinish() : setIdx(i => i + 1))}
-                className="flex items-center gap-1.5 px-3.5 h-8 rounded-full text-xs font-bold text-white bg-brand shadow-lift transition-transform hover:-translate-y-px"
+                className="flex items-center gap-1.5 px-3.5 h-8 rounded-full text-xs font-bold text-white bg-brand transition-[filter] hover:brightness-110"
               >
                 {isLast ? finishLabel : 'Next'}
                 <ArrowRight className="w-3 h-3" />

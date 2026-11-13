@@ -1,4 +1,5 @@
 'use client'
+import { CategoryIconTile } from '@/components/ui/CategoryBadge'
 import { useState, useEffect, useRef } from 'react'
 import { X, Search, Loader2, PenLine, Check } from 'lucide-react'
 import type { Category, ItemMetadata } from '@/types'
@@ -70,18 +71,18 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
   return (
     <div className="fixed inset-0 z-70 flex items-center justify-center p-4 bg-ink/40 " onClick={onClose}>
       <div
-        className="frost-strong rounded-card w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden animate-pop-in"
+        className="bg-surface border border-line shadow-lift rounded-card w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden animate-pop-in"
         onClick={e => e.stopPropagation()}
       >
         {/* Fixed header — stays put while the content scrolls */}
         <div className="shrink-0 px-5 sm:px-6 pt-5 sm:pt-6 pb-4">
           <div className="flex items-center justify-between mb-1">
-            <h2 className="text-lg font-black text-ink">Add to your library</h2>
+            <h2 className="font-display text-2xl font-bold text-ink">Add to your library</h2>
             <button onClick={onClose} className="p-1.5 rounded-lg text-ink-3 hover:text-ink hover:bg-sunken transition-colors" aria-label="Close">
               <X className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-xs text-ink-3">Something you&rsquo;ve already {CATEGORY_DONE[category].done.toLowerCase()}, no recommendation needed.</p>
+          <p className="text-sm text-ink-2">Something you&rsquo;ve already {CATEGORY_DONE[category].done.toLowerCase()}, no recommendation needed.</p>
         </div>
 
         <div className="overflow-y-auto overflow-x-hidden modal-scroll px-5 sm:px-6 pb-5 sm:pb-6">
@@ -94,12 +95,12 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
                 return (
                   <button key={cat} type="button"
                     onClick={() => { setCategory(cat); setPicked(null); setResults([]) }}
-                    className={`group flex flex-col items-center gap-1.5 pt-3 pb-2.5 rounded-2xl border transition-all duration-200 hover:-translate-y-0.5 ${
-                      selectedCat ? '' : 'bg-sunken border-line hover:bg-sunken'
-                    }`}
-                    style={selectedCat ? { background: `color-mix(in srgb, ${m.accent} 8%, transparent)`, borderColor: `color-mix(in srgb, ${m.accent} 33%, transparent)` } : undefined}>
-                    <m.Icon className="w-4 h-4" style={{ color: selectedCat ? m.accent : 'var(--ink-3)' }} />
-                    <span className="text-[10px] font-bold" style={{ color: selectedCat ? m.accent : 'var(--ink-3)' }}>{m.label}</span>
+                    aria-pressed={selectedCat}
+                    className={`flex flex-col items-center gap-1.5 pt-3 pb-2.5 rounded-ui border transition-colors ${
+                      selectedCat ? 'border-ink bg-paper' : 'border-line hover:border-line-firm'
+                    }`}>
+                    <CategoryIconTile category={cat} size={28} />
+                    <span className={`text-xs font-medium ${selectedCat ? 'text-ink' : 'text-ink-2'}`}>{m.label}</span>
                   </button>
                 )
               })}
@@ -107,13 +108,10 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
 
             {/* Search or picked */}
             {picked ? (
-              <div className="flex items-center gap-3 p-3 rounded-xl border border-line bg-sunken">
-                <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
-                  style={{ background: `color-mix(in srgb, ${meta.accent} 10%, transparent)` }}>
-                  <meta.Icon className="w-4 h-4" style={{ color: meta.accent }} />
-                </div>
+              <div className="flex items-center gap-3 p-3 rounded-ui border border-line bg-paper">
+                <CategoryIconTile category={category} size={36} />
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-ink text-sm truncate">{picked.title}</p>
+                  <p className="font-semibold text-ink text-[15px] truncate">{picked.title}</p>
                   <p className="text-xs text-ink-3 truncate">
                     {picked.metadata.year ?? ''}{picked.metadata.author ? ` · ${picked.metadata.author}` : ''}{picked.metadata.artist ? ` · ${picked.metadata.artist}` : ''}{picked.metadata.description && category === 'places' ? picked.metadata.description : ''}
                   </p>
@@ -134,7 +132,6 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
                     className="w-full h-11 pl-10 pr-9 rounded-ui bg-surface border border-line-firm text-ink placeholder-ink-3
                       outline-none transition-[border-color,box-shadow]
                       focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]"
-                    style={{ caretColor: meta.accent }}
                   />
                   {searching && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-2 animate-spin" />}
                 </div>
@@ -160,7 +157,7 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
                     <button type="button"
                       onClick={() => { setPicked({ title: query.trim(), metadata: {} }); setResults([]) }}
                       className={`w-full flex items-center gap-3 px-4 py-2.5 hover:bg-sunken transition-colors text-left ${results.length > 0 ? 'border-t border-line' : ''}`}>
-                      <PenLine className="w-3.5 h-3.5 flex-shrink-0" style={{ color: meta.accent }} />
+                      <PenLine className="w-3.5 h-3.5 flex-shrink-0 text-ink-2" />
                       <p className="text-sm text-ink truncate">Add &ldquo;{query.trim()}&rdquo;</p>
                     </button>
                   </div>
@@ -181,8 +178,7 @@ export default function AddLibraryModal({ country, onAdd, onClose }: {
               type="button"
               onClick={handleSave}
               disabled={!picked || saving}
-              className="w-full py-3 rounded-2xl font-bold text-ink transition-all hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0 flex items-center justify-center gap-2"
-              style={{ background: `linear-gradient(135deg, ${meta.accent}, color-mix(in srgb, ${meta.accent} 60%, transparent))`, boxShadow: `0 12px 32px color-mix(in srgb, ${meta.accent} 19%, transparent)` }}
+              className="w-full min-h-12 rounded-ui font-semibold text-[15px] bg-brand transition-[filter,opacity] hover:brightness-110 disabled:opacity-40 flex items-center justify-center gap-2"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <><Check className="w-4 h-4" /> Add to library</>}
             </button>

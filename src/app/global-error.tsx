@@ -48,11 +48,11 @@ export default function GlobalError({
             <span
               className="w-14 h-14 rounded-ui flex items-center justify-center mx-auto mb-5 border"
               style={{
-                background: 'color-mix(in srgb, var(--cat-games) 12%, transparent)',
-                borderColor: 'color-mix(in srgb, var(--cat-games) 32%, transparent)',
+                background: 'color-mix(in srgb, var(--danger) 12%, transparent)',
+                borderColor: 'color-mix(in srgb, var(--danger) 32%, transparent)',
               }}
             >
-              <RefreshCw className="w-7 h-7" style={{ color: 'var(--cat-games)' }} />
+              <RefreshCw className="w-7 h-7" style={{ color: 'var(--danger)' }} />
             </span>
 
             <h1 className="text-2xl sm:text-3xl font-black text-ink tracking-tight text-balance">
@@ -67,7 +67,7 @@ export default function GlobalError({
               <button
                 type="button"
                 onClick={() => retry?.()}
-                className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-ui text-white text-sm font-bold bg-brand shadow-lift transition-transform hover:-translate-y-0.5"
+                className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-ui text-white text-[15px] font-semibold bg-brand transition-[filter] hover:brightness-110"
               >
                 Try again
               </button>

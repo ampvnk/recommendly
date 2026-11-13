@@ -2,15 +2,20 @@
 import Image from 'next/image'
 import { Check, Trash2, Archive, RotateCcw } from 'lucide-react'
 import type { Recommendation, Category } from '@/types'
-import { CATEGORY_CONFIG } from '@/types'
-import { CATEGORY_ICON, CATEGORY_DONE } from '@/lib/categories'
+import { CATEGORY_NOUN, CATEGORY_DONE } from '@/lib/categories'
 import ScoreRating from '@/components/ui/ScoreRating'
-import Avatar from '@/components/ui/Avatar'
+import { CategoryIconTile } from '@/components/ui/CategoryBadge'
 import type { RecommenderProfile } from '../DashboardView'
 import DoneMark from './DoneMark'
 import { cn } from '@/lib/utils'
 
-// ── Recommendation row (list view) ──────────────────────────────
+/**
+ * One recommendation as a row of the inbox, in the anatomy of Návrh B:
+ * a cobalt dot while it is new, the poster, the title, the note in the
+ * sender's own words, and one line of metadata in mono. Rows sit inside a
+ * single card and are separated by hairlines, not floated as cards of their
+ * own. Seen rows go quiet rather than disappearing.
+ */
 export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, selected, onSelect, selectMode, groupCount = 1, recommenders = {} }: {
   rec: Recommendation; listCategory: Category
   onUpdate: (id: string, patch: Partial<Recommendation>) => void
@@ -25,122 +30,104 @@ export default function RecRow({ rec, listCategory, onUpdate, onDelete, onDone, 
   const from = rec.recommender_id ? recommenders[rec.recommender_id] : undefined
   const meta = rec.item_metadata
   const isArchived = rec.status === 'archived'
-  const Icon = CATEGORY_ICON[listCategory]
-
-  const accent = CATEGORY_CONFIG[listCategory].color
   const isDone = rec.status === 'completed'
+  const isNew = rec.status === 'new'
   const doneCfg = CATEGORY_DONE[listCategory]
+  const noun = CATEGORY_NOUN[listCategory]
+
+  const sender = from ? (from.display_name || from.username) : rec.recommender_name
+  const byline = meta?.author || meta?.artist || (listCategory === 'places' ? meta?.description : null)
+  const metaLine = [
+    noun,
+    meta?.year,
+    byline,
+    sender ? `from ${sender}` : 'anonymous',
+  ].filter(Boolean)
 
   return (
     <div
       className={cn(
-        'relative flex items-center gap-3 px-3 py-3 rounded-xl  border-2 transition-all group overflow-hidden hover:-translate-y-0.5 hover:shadow-card hover:',
-        selected ? 'border-brand/60 bg-brand/8' : 'border-line bg-sunken hover:border-line-firm hover:bg-sunken',
+        'relative flex items-center gap-3.5 px-4 py-3.5 border-b border-line last:border-b-0 transition-colors group',
+        selected ? 'bg-brand-wash' : 'hover:bg-paper/60',
         selectMode && 'cursor-pointer',
-        isArchived && 'opacity-70'
       )}
       onClick={selectMode ? () => onSelect(rec.id) : undefined}
     >
-      {selectMode && (
+      {selectMode ? (
         <button onClick={e => { e.stopPropagation(); onSelect(rec.id) }}
-          className={cn('w-5 h-5 rounded-md flex items-center justify-center border-2 flex-shrink-0 transition-all',
-            selected ? 'bg-brand border-transparent' : 'bg-sunken border-line-firm hover:border-line'
+          aria-label={selected ? 'Deselect' : 'Select'}
+          className={cn('w-5 h-5 rounded-md flex items-center justify-center border flex-shrink-0 transition-colors',
+            selected ? 'bg-brand border-transparent' : 'bg-surface border-line-firm hover:border-ink-3'
           )}>
-          {selected && <Check className="w-3 h-3 text-ink" />}
+          {selected && <Check className="w-3 h-3" strokeWidth={3} />}
         </button>
+      ) : (
+        <span aria-label={isNew ? 'New' : undefined}
+          className={cn('w-2 h-2 rounded-full flex-shrink-0', isNew ? 'bg-brand' : 'bg-transparent')} />
       )}
 
-      {/* Thumb */}
-      {listCategory === 'places' ? (
-        <div className="w-11 h-11 rounded-xl border-2 flex-shrink-0 flex items-center justify-center"
-          style={{ background: `color-mix(in srgb, ${accent} 10%, transparent)`, borderColor: `color-mix(in srgb, ${accent} 25%, transparent)` }}>
-          <Icon className="w-5 h-5" style={{ color: accent }} />
+      {/* Poster, or the category's tile when there is nothing to show */}
+      {listCategory !== 'places' && meta?.poster_url ? (
+        <div className={cn('w-11 h-16 rounded-lg bg-sunken flex-shrink-0 overflow-hidden', !isNew && 'opacity-80')}>
+          <Image src={meta.poster_url} alt={rec.item_title} width={44} height={64} className="w-full h-full object-cover" />
         </div>
       ) : (
-        <div className="w-11 h-16 rounded-lg bg-sunken border border-line flex-shrink-0 overflow-hidden shadow-md">
-          {meta?.poster_url
-            ? <Image src={meta.poster_url} alt={rec.item_title} width={44} height={64} className="w-full h-full object-cover" />
-            : <div className="w-full h-full flex items-center justify-center" style={{ background: `color-mix(in srgb, ${accent} 9%, transparent)` }}>
-                <Icon className="w-[18px] h-[18px]" style={{ color: accent }} />
-              </div>
-          }
-        </div>
+        <CategoryIconTile category={listCategory} size={44} />
       )}
 
-      {/* Title + who sent it + why */}
-      <div className="flex-1 min-w-0">
-        <p className="text-[15px] font-black text-ink truncate leading-tight">
+      <div className="flex-1 min-w-0 flex flex-col gap-[3px]">
+        <p className={cn('text-base font-semibold truncate leading-snug', isNew ? 'text-ink' : 'text-ink-2')}>
           {rec.item_title}
           {groupCount > 1 && (
-            <span className="ml-2 text-[10px] font-black px-2 py-0.5 rounded-full bg-warning/20 border border-warning/40 text-warning align-middle">
-              {groupCount}×
-            </span>
+            <span className="ml-2 font-mono text-xs font-normal text-ink-3 align-middle">×{groupCount}</span>
           )}
         </p>
-
-        <div className="flex items-center gap-1.5 mt-1 text-[11px] text-ink-3 min-w-0">
-          {(meta?.author || meta?.artist || (listCategory === 'places' ? meta?.description : meta?.year)) && (
-            <>
-              <span className="truncate max-w-[40%]">{meta?.author || meta?.artist || (listCategory === 'places' ? meta?.description : meta?.year)}</span>
-              <span className="text-ink-3 flex-shrink-0">·</span>
-            </>
-          )}
-          {from ? (
-            <a href={`/u/${from.username}`} target="_blank" rel="noopener noreferrer"
-              onClick={e => e.stopPropagation()}
-              title={`@${from.username} · verified account`}
-              className="flex items-center gap-1.5 min-w-0 text-brand-ink hover:text-brand font-bold transition-colors">
-              <span className="w-[18px] h-[18px] rounded-full overflow-hidden flex-shrink-0 border border-line-firm">
-                <Avatar src={from.avatar_url} seed={from.username} size={18} className="w-full h-full object-cover" />
-              </span>
-              <span className="truncate">{from.display_name || from.username}</span>
-            </a>
-          ) : rec.recommender_name ? (
-            <span className="flex items-center gap-1.5 min-w-0 text-ink-2 font-semibold">
-              <span className="w-[18px] h-[18px] rounded-full overflow-hidden flex-shrink-0 border border-line opacity-80">
-                <Avatar seed={rec.recommender_name} size={18} className="w-full h-full object-cover" />
-              </span>
-              <span className="truncate">{rec.recommender_name}</span>
-            </span>
-          ) : (
-            <span className="text-ink-3">Anonymous</span>
-          )}
-        </div>
-
         {rec.recommender_note && (
-          <p className="hidden md:block text-xs text-ink-2 italic truncate mt-1">
-            &ldquo;{rec.recommender_note}&rdquo;
-          </p>
+          <p className="text-sm text-ink-2 truncate">{rec.recommender_note}</p>
         )}
+        <p className="font-mono text-xs text-ink-3 truncate">
+          {from ? (
+            <>
+              {metaLine.slice(0, -1).join(' · ')}{metaLine.length > 1 && ' · '}
+              <a href={`/u/${from.username}`} target="_blank" rel="noopener noreferrer"
+                onClick={e => e.stopPropagation()}
+                title={`@${from.username} · verified account`}
+                className="text-ink-2 underline decoration-line-firm underline-offset-2 hover:text-ink hover:decoration-current">
+                from {sender}
+              </a>
+            </>
+          ) : metaLine.join(' · ')}
+        </p>
       </div>
 
-      {/* Stars */}
       <div className="hidden sm:block flex-shrink-0" onClick={e => e.stopPropagation()}>
         <ScoreRating value={rec.rating} onChange={v => onUpdate(rec.id, { rating: v })} />
       </div>
 
-      {/* Actions — labeled on desktop, icons on mobile */}
-      <div className="flex items-center gap-1.5 flex-shrink-0" onClick={e => e.stopPropagation()}>
+      {/* Actions: labelled on wide screens, icons on a phone */}
+      <div className="flex items-center gap-1 flex-shrink-0" onClick={e => e.stopPropagation()}>
         <button
           onClick={() => onDone(rec.id)}
           title={isDone ? 'Undo, move back to inbox' : `${doneCfg.verb}, saves it to your library`}
-          className={cn('group/done flex items-center gap-1.5 h-8 px-3 rounded-lg border text-xs font-bold transition-all hover:-translate-y-0.5',
+          className={cn('group/done flex items-center gap-1.5 h-9 px-3 rounded-ui border text-[13px] font-semibold transition-colors',
             isDone
-              ? 'bg-success/25 border-success/50 text-success'
-              : 'bg-sunken border-line text-ink-2 hover:bg-sunken hover:border-line-firm hover:text-ink')}
+              ? 'border-success/40 text-success bg-success/10'
+              : 'border-line-firm text-ink hover:border-ink')}
         >
-          <DoneMark done={isDone} className="w-3.5 h-3.5" />
+          <DoneMark done={isDone} className="w-4 h-4" />
           <span className="hidden lg:inline">{isDone ? doneCfg.done : doneCfg.verb}</span>
         </button>
         <button
           onClick={() => onUpdate(rec.id, { status: isArchived ? 'new' : 'archived' })}
           title={isArchived ? 'Move back to inbox' : 'Archive'}
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:text-ink hover:bg-sunken border border-transparent hover:border-line transition-all"
+          aria-label={isArchived ? 'Move back to inbox' : 'Archive'}
+          className="w-9 h-9 rounded-ui flex items-center justify-center text-ink-3 hover:text-ink hover:bg-sunken transition-colors"
         >{isArchived ? <RotateCcw className="w-4 h-4" /> : <Archive className="w-4 h-4" />}</button>
         <button
           onClick={() => onDelete(rec.id)}
           title="Delete"
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-3 hover:text-danger hover:bg-danger/10 border border-transparent hover:border-danger/25 transition-all"
+          aria-label="Delete"
+          className="w-9 h-9 rounded-ui flex items-center justify-center text-ink-3 hover:text-danger hover:bg-danger/10 transition-colors"
         ><Trash2 className="w-4 h-4" /></button>
       </div>
     </div>

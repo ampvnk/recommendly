@@ -36,7 +36,7 @@ const TABS: { key: TabKey; label: string; icon: React.ElementType; desc: string 
   { key: 'danger',   label: 'Delete account',  icon: ShieldAlert, desc: 'Permanently remove everything' },
 ]
 
-const DANGER = 'var(--cat-games)'
+const DANGER = 'var(--danger)'
 
 const GENRE_GROUPS = [
   { key: 'movie_genres'  as const, label: 'Movie genres',  accent: CATEGORY_META.movies.accent, options: GENRES.movies },
@@ -64,9 +64,9 @@ function ToastMsg({ toast }: { toast: Toast }) {
     <div
       className="flex items-center gap-2 text-sm px-4 py-2.5 rounded-ui border"
       style={{
-        background: `color-mix(in srgb, ${toast.type === 'success' ? 'var(--cat-music)' : DANGER} 12%, transparent)`,
-        borderColor: `color-mix(in srgb, ${toast.type === 'success' ? 'var(--cat-music)' : DANGER} 32%, transparent)`,
-        color: toast.type === 'success' ? 'var(--cat-music)' : DANGER,
+        background: `color-mix(in srgb, ${toast.type === 'success' ? 'var(--success)' : DANGER} 12%, transparent)`,
+        borderColor: `color-mix(in srgb, ${toast.type === 'success' ? 'var(--success)' : DANGER} 32%, transparent)`,
+        color: toast.type === 'success' ? 'var(--success)' : DANGER,
       }}
     >
       {toast.type === 'success' ? <Check className="w-4 h-4 flex-shrink-0" /> : <AlertCircle className="w-4 h-4 flex-shrink-0" />}
@@ -493,10 +493,10 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
           {username !== profile.username && username.length >= 3 && (
             <div className="flex items-start gap-2 px-3 py-2.5 rounded-ui border"
               style={{
-                background: 'color-mix(in srgb, var(--cat-books) 12%, transparent)',
-                borderColor: 'color-mix(in srgb, var(--cat-books) 32%, transparent)',
+                background: 'color-mix(in srgb, var(--warning) 12%, transparent)',
+                borderColor: 'color-mix(in srgb, var(--warning) 32%, transparent)',
               }}>
-              <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: 'var(--cat-books)' }} />
+              <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: 'var(--warning)' }} />
               <p className="text-xs text-ink-2 leading-relaxed">
                 Changing your username breaks your old profile link
                 (<span className="text-ink-2">/u/{profile.username}</span>) and any story images
@@ -585,18 +585,13 @@ export default function SettingsForm({ profile, email }: { profile: Profile; ema
                       key={g}
                       type="button"
                       onClick={() => toggleGenre(group.key, g)}
-                      // Same chip as onboarding: a wash and the hue as text.
-                      // A solid fill put --ink on a mid-tone colour, which on
-                      // paper is dark-on-dark.
+                      // Same chip as onboarding: an ink outline when picked.
+                      // Category colour never becomes the text.
                       className={cn(
-                        'inline-flex items-center h-8 px-3 rounded-ui text-[13px] font-bold border transition-colors',
-                        active ? '' : 'bg-surface text-ink-2 border-line-firm hover:bg-sunken hover:text-ink'
+                        'inline-flex items-center h-9 px-3.5 rounded-full text-[13px] font-medium border transition-colors',
+                        active ? 'border-ink bg-paper text-ink' : 'bg-surface border-line text-ink-2 hover:text-ink hover:border-line-firm'
                       )}
-                      style={active ? {
-                        background: `color-mix(in srgb, ${group.accent} 12%, transparent)`,
-                        borderColor: `color-mix(in srgb, ${group.accent} 40%, transparent)`,
-                        color: group.accent,
-                      } : undefined}
+                      aria-pressed={active}
                     >
                       {active && <Check className="w-3.5 h-3.5 mr-1.5" />}
                       {g}

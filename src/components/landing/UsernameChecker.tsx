@@ -1,7 +1,8 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { Check, X, Loader2 } from 'lucide-react'
+import { Check, Loader2, AlertCircle } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 type Status = 'idle' | 'checking' | 'available' | 'taken' | 'invalid'
 
@@ -50,8 +51,6 @@ export default function UsernameChecker() {
 
   return (
     <div className="w-full">
-      {/* One row, no card and no label: the placeholder already says what the
-          field is for, and the manual keeps the ask to a single gesture. */}
       {/* autoComplete="off" on the form as well as the field: Safari decides
           whether to offer a password per form, not per input, and a lone
           text field next to a submit button is exactly what it reads as the
@@ -59,63 +58,74 @@ export default function UsernameChecker() {
       <form
         onSubmit={e => { e.preventDefault(); handleClaim() }}
         autoComplete="off"
-        className="flex gap-2"
+        className="flex flex-col gap-2"
       >
-        <div className="relative flex-1 min-w-0">
-          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-3 text-sm font-medium pointer-events-none select-none">
-            <span className="hidden sm:inline">rcmndly.com</span>/u/
-          </span>
-          <input
-            type="text"
-            value={username}
-            onChange={e => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
-            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleClaim() } }}
-            placeholder="yourname"
-            maxLength={30}
-            aria-label="Choose your username"
-            spellCheck={false}
-            autoCapitalize="none"
-            autoCorrect="off"
-            enterKeyHint="go"
-            // Nothing here is a credential. The name avoids the words Safari
-            // and the password managers pattern-match on, and each manager
-            // gets the opt-out flag it actually reads.
-            name="handle"
-            id="claim-handle"
-            autoComplete="off"
-            data-1p-ignore
-            data-lpignore="true"
-            data-bwignore
-            data-form-type="other"
-            className="w-full h-12 pl-[2.75rem] sm:pl-[7.5rem] pr-10 rounded-xl bg-surface border-2 border-line-firm text-ink placeholder-ink-3 font-medium focus:outline-none focus:border-brand transition-all"
-          />
-          <span className="absolute right-3 top-1/2 -translate-y-1/2">
-            {status === 'checking' && <Loader2 className="w-4 h-4 text-ink-3 animate-spin" />}
-            {status === 'available' && <Check className="w-4 h-4 text-success" />}
-            {status === 'taken' && <X className="w-4 h-4 text-danger" />}
-          </span>
-        </div>
+        <label htmlFor="claim-handle" className="text-sm font-semibold text-ink">Pick your link</label>
+        <div className="flex gap-2">
+          {/* The manual's field: the address and the name are one line of mono
+              in one box, so the prefix can never drift out of line with the
+              typed text the way an absolutely placed label did. */}
+          <div className={cn(
+            'flex items-center flex-1 min-w-0 min-h-12 px-3.5 rounded-ui bg-surface transition-[border-color,box-shadow]',
+            status === 'taken'
+              ? 'border-[1.5px] border-danger'
+              : 'border border-line-firm focus-within:border-brand focus-within:shadow-[0_0_0_3px_var(--brand-wash)]'
+          )}>
+            <span className="font-mono text-[15px] text-ink-3 select-none flex-shrink-0">
+              <span className="hidden sm:inline">rcmndly.com</span>/u/
+            </span>
+            <input
+              type="text"
+              value={username}
+              onChange={e => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
+              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleClaim() } }}
+              placeholder="yourname"
+              maxLength={30}
+              aria-invalid={status === 'taken' || undefined}
+              aria-describedby="claim-status"
+              spellCheck={false}
+              autoCapitalize="none"
+              autoCorrect="off"
+              enterKeyHint="go"
+              // Nothing here is a credential. The name avoids the words Safari
+              // and the password managers pattern-match on, and each manager
+              // gets the opt-out flag it actually reads.
+              name="handle"
+              id="claim-handle"
+              autoComplete="off"
+              data-1p-ignore
+              data-lpignore="true"
+              data-bwignore
+              data-form-type="other"
+              className="flex-1 min-w-0 h-11 bg-transparent border-0 outline-none font-mono text-[15px] text-ink placeholder-ink-3"
+            />
+            <span className="flex-shrink-0 w-4">
+              {status === 'checking' && <Loader2 className="w-4 h-4 text-ink-3 animate-spin" />}
+              {status === 'available' && <Check className="w-4 h-4 text-success" />}
+            </span>
+          </div>
 
-        <button
-          type="submit"
-          disabled={!ready}
-          className="h-12 px-5 rounded-xl text-white font-bold text-sm flex-shrink-0 bg-brand transition-all
-            enabled:hover:-translate-y-0.5 enabled:shadow-card disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          Claim it
-        </button>
+          <button
+            type="submit"
+            disabled={!ready}
+            className="min-h-12 px-[22px] rounded-ui font-semibold text-[15px] flex-shrink-0 bg-brand transition-[filter,opacity]
+              enabled:hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Claim it
+          </button>
+        </div>
       </form>
 
       {/* Fixed height so the layout does not jump as the status changes */}
-      <div className="min-h-[20px] mt-2 text-left">
+      <div id="claim-status" aria-live="polite" className="min-h-[22px] mt-2 text-left">
         {status === 'available' && (
-          <p className="text-xs font-semibold text-success">@{username} is free. Take it.</p>
+          <p className="text-sm text-success">@{username} is free. Take it.</p>
         )}
         {status === 'taken' && (
-          <p className="text-xs font-semibold text-danger">Already taken. Try another.</p>
+          <p className="flex items-center gap-1.5 text-sm text-danger"><AlertCircle className="w-4 h-4" /> Already taken. Try another.</p>
         )}
         {status === 'invalid' && username.length > 0 && (
-          <p className="text-xs text-ink-3">Min. 3 characters · letters, numbers and _ only</p>
+          <p className="text-sm text-ink-2">At least 3 characters: letters, numbers and _ only.</p>
         )}
       </div>
     </div>

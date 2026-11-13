@@ -16,9 +16,9 @@ import { cn } from '@/lib/utils'
  */
 
 export const deadEndAction =
-  'group inline-flex items-center justify-center gap-2 h-11 px-5 rounded-ui ' +
-  'text-white text-sm font-bold bg-brand shadow-lift ' +
-  'transition-transform hover:-translate-y-0.5 focus-visible:outline-none ' +
+  'group inline-flex items-center justify-center gap-2 min-h-12 px-[22px] rounded-ui ' +
+  'text-white text-[15px] font-semibold bg-brand hover:brightness-110 ' +
+  'transition-[filter] focus-visible:outline-none ' +
   'focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2 ' +
   'focus-visible:ring-offset-[var(--paper)]'
 
@@ -61,15 +61,15 @@ export default function DeadEnd({
       </span>
 
       {label && (
-        <p className="text-[11px] font-black uppercase tracking-[0.18em] text-ink-3 mb-2">
+        <p className="font-mono text-xs uppercase tracking-[0.06em] text-ink-3 mb-2">
           {label}
         </p>
       )}
 
-      <h1 className="text-2xl sm:text-3xl font-black text-ink tracking-tight text-balance">
+      <h1 className="font-display text-[32px] sm:text-[40px] leading-[1.1] font-bold text-ink text-balance">
         {title}
       </h1>
-      <p className="text-ink-2 mt-3 leading-relaxed text-pretty">{body}</p>
+      <p className="text-ink-2 text-base mt-3 leading-relaxed text-pretty">{body}</p>
 
       <div className="mt-7 flex flex-col items-center gap-3">{children}</div>
 

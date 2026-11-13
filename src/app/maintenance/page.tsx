@@ -40,13 +40,13 @@ export default async function MaintenancePage() {
 
       <DeadEnd
         icon={Wrench}
-        tone="var(--cat-books)"
+        tone="var(--warning)"
         title="Back within the hour"
         body={message || 'We’re tightening a few screws behind the scenes. Nothing is lost, and nothing needs doing on your side.'}
         footer={
           <p className="flex items-center justify-center gap-1.5 text-[11px] text-ink-3">
             Your recommendations are safe
-            <Heart className="w-3 h-3" style={{ color: 'var(--cat-places)', fill: 'var(--cat-places)' }} />
+            <Heart className="w-3 h-3" style={{ color: 'var(--ink-3)', fill: 'var(--ink-3)' }} />
           </p>
         }
       >
@@ -59,7 +59,7 @@ export default async function MaintenancePage() {
             proxy whether maintenance is still on. */}
         <a
           href="/"
-          className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-ui text-white text-sm font-bold bg-brand shadow-lift transition-transform hover:-translate-y-0.5"
+          className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-ui text-white text-[15px] font-semibold bg-brand transition-[filter] hover:brightness-110"
         >
           Try again
         </a>

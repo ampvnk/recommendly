@@ -6,6 +6,7 @@ import { generateToken } from '@/lib/utils'
 import type { Category } from '@/types'
 import { createClient } from '@/lib/supabase/client'
 import type { Favorites } from '@/types'
+import { CategoryIconTile } from '@/components/ui/CategoryBadge'
 import { cn, desktopAutoFocus } from '@/lib/utils'
 
 import { GENRES, CATEGORY_META } from '@/lib/categories'
@@ -24,7 +25,7 @@ const STEPS = [
   { key: 'series', icon: Tv,       label: 'Series',     title: 'What do you binge?',     sub: 'Pick your favorite series genres',            accent: 'var(--cat-series)' },
   { key: 'music',  icon: Music,    label: 'Music',      title: 'What do you listen to?', sub: 'Pick genres and name a favorite artist',      accent: 'var(--cat-music)' },
   { key: 'books',  icon: BookOpen, label: 'Books',      title: 'What do you read?',      sub: 'Pick the genres you enjoy',                   accent: 'var(--cat-books)' },
-  { key: 'bio',    icon: PenLine,  label: 'Bio',        title: 'Say hi to your friends', sub: 'A short bio for your public profile',         accent: 'var(--cat-series)' },
+  { key: 'bio',    icon: PenLine,  label: 'Bio',        title: 'Say hi to your friends', sub: 'A short bio for your public profile',         accent: 'var(--brand)' },
   { key: 'firstlist', icon: Inbox, label: 'First list', title: 'Create your first list', sub: 'Pick a category, share the link right after', accent: 'var(--brand)' },
 ] as const
 
@@ -53,8 +54,8 @@ const FIELD =
   'placeholder-ink-3 text-sm outline-none transition-[border-color,box-shadow] ' +
   'focus:border-[var(--brand)] focus:shadow-[0_0_0_3px_var(--brand-wash)]'
 
-function GenreChips({ options, selected, onToggle, accent }: {
-  options: string[]; selected: string[]; onToggle: (g: string) => void; accent: string
+function GenreChips({ options, selected, onToggle }: {
+  options: string[]; selected: string[]; onToggle: (g: string) => void
 }) {
   return (
     <div className="flex flex-wrap gap-2 justify-center">
@@ -66,14 +67,10 @@ function GenreChips({ options, selected, onToggle, accent }: {
             type="button"
             onClick={() => onToggle(g)}
             className={cn(
-              'inline-flex items-center h-8 px-3 rounded-ui text-[13px] font-bold border transition-colors',
-              active ? '' : 'bg-surface border-line-firm text-ink-2 hover:text-ink hover:bg-sunken'
+              'inline-flex items-center h-9 px-3.5 rounded-full text-[13px] font-medium border transition-colors',
+              active ? 'border-ink bg-paper text-ink' : 'bg-surface border-line text-ink-2 hover:text-ink hover:border-line-firm'
             )}
-            style={active ? {
-              background: `color-mix(in srgb, ${accent} 12%, transparent)`,
-              borderColor: `color-mix(in srgb, ${accent} 40%, transparent)`,
-              color: accent,
-            } : undefined}
+            aria-pressed={active}
           >
             {active && <Check className="w-3.5 h-3.5 mr-1.5" />}
             {g}
@@ -195,24 +192,23 @@ export default function OnboardingPage() {
           <div className="p-5 sm:p-7">
             {/* Step header */}
             <div className="text-center" key={current.key}>
+              {/* A solid tile, the way the manual shows a category: the colour
+                  is the marker, the words stay in ink. */}
               <span
-                className="w-11 h-11 rounded-ui flex items-center justify-center mx-auto mb-3 border animate-pop-in"
-                style={{
-                  background: `color-mix(in srgb, ${current.accent} 12%, transparent)`,
-                  borderColor: `color-mix(in srgb, ${current.accent} 32%, transparent)`,
-                }}
+                className="w-12 h-12 rounded-ui flex items-center justify-center mx-auto mb-4 animate-pop-in"
+                style={{ background: current.accent, color: current.accent === 'var(--brand)' ? 'var(--on-brand)' : '#FFFFFF' }}
               >
-                <Icon className="w-5 h-5" style={{ color: current.accent }} />
+                <Icon className="w-6 h-6" />
               </span>
-              <h1 className="text-xl sm:text-2xl font-black text-ink tracking-tight text-balance">{current.title}</h1>
-              <p className="text-ink-2 text-[13px] mt-1.5">{current.sub}</p>
+              <h1 className="font-display text-[28px] sm:text-[36px] leading-[1.05] font-bold text-ink text-balance">{current.title}</h1>
+              <p className="text-ink-2 text-[15px] mt-2">{current.sub}</p>
             </div>
 
             {/* Step content */}
             <div className="mt-6">
               {step === 0 && (
                 <div className="flex flex-col gap-4">
-                  <GenreChips options={MOVIE_GENRES} selected={movieGenres} onToggle={toggle(movieGenres, setMovieGenres)} accent={current.accent} />
+                  <GenreChips options={MOVIE_GENRES} selected={movieGenres} onToggle={toggle(movieGenres, setMovieGenres)} />
                   <input
                     type="text" value={favoriteMovie} onChange={e => setFavoriteMovie(e.target.value)}
                     placeholder="All-time favorite movie? (optional)"
@@ -222,7 +218,7 @@ export default function OnboardingPage() {
               )}
               {step === 1 && (
                 <div className="flex flex-col gap-4">
-                  <GenreChips options={SERIES_GENRES} selected={seriesGenres} onToggle={toggle(seriesGenres, setSeriesGenres)} accent={current.accent} />
+                  <GenreChips options={SERIES_GENRES} selected={seriesGenres} onToggle={toggle(seriesGenres, setSeriesGenres)} />
                   <input
                     type="text" value={favoriteShow} onChange={e => setFavoriteShow(e.target.value)}
                     placeholder="A show you&rsquo;d rewatch tomorrow? (optional)"
@@ -232,7 +228,7 @@ export default function OnboardingPage() {
               )}
               {step === 2 && (
                 <div className="flex flex-col gap-4">
-                  <GenreChips options={MUSIC_GENRES} selected={musicGenres} onToggle={toggle(musicGenres, setMusicGenres)} accent={current.accent} />
+                  <GenreChips options={MUSIC_GENRES} selected={musicGenres} onToggle={toggle(musicGenres, setMusicGenres)} />
                   <input
                     type="text" value={favoriteArtist} onChange={e => setFavoriteArtist(e.target.value)}
                     placeholder="An artist you never skip? (optional)"
@@ -242,7 +238,7 @@ export default function OnboardingPage() {
               )}
               {step === 3 && (
                 <div className="flex flex-col gap-4">
-                  <GenreChips options={BOOK_GENRES} selected={bookGenres} onToggle={toggle(bookGenres, setBookGenres)} accent={current.accent} />
+                  <GenreChips options={BOOK_GENRES} selected={bookGenres} onToggle={toggle(bookGenres, setBookGenres)} />
                   <input
                     type="text" value={favoriteBook} onChange={e => setFavoriteBook(e.target.value)}
                     placeholder="A book you always recommend? (optional)"
@@ -271,20 +267,16 @@ export default function OnboardingPage() {
                           key={c.key}
                           type="button"
                           onClick={() => { setListCategory(c.key); setListTitle('') }}
+                          aria-pressed={active}
                           className={cn(
-                            'flex items-center gap-2 h-11 px-3 rounded-ui border text-[13px] font-bold transition-colors',
-                            active ? '' : 'bg-surface border-line-firm text-ink-2 hover:text-ink hover:bg-sunken'
+                            'flex items-center gap-2 h-12 pl-2 pr-3 rounded-ui border text-sm font-medium transition-colors',
+                            active ? 'border-ink bg-paper text-ink' : 'bg-surface border-line text-ink-2 hover:text-ink hover:border-line-firm'
                           )}
-                          style={active ? {
-                            background: `color-mix(in srgb, ${c.accent} 12%, transparent)`,
-                            borderColor: `color-mix(in srgb, ${c.accent} 40%, transparent)`,
-                            color: c.accent,
-                          } : undefined}
                         >
-                          <c.Icon className="w-4 h-4 flex-shrink-0" />
+                          <CategoryIconTile category={c.key} size={30} />
                           {c.label}
                           {c.key === suggestedCategory && !listCategory && (
-                            <span className="ml-auto text-[9px] font-black uppercase tracking-wider text-ink-3">For you</span>
+                            <span className="ml-auto font-mono text-[11px] text-ink-3">for you</span>
                           )}
                         </button>
                       )
@@ -330,7 +322,7 @@ export default function OnboardingPage() {
               <button
                 onClick={() => (isLast ? finish(true) : setStep(s => s + 1))}
                 disabled={saving}
-                className="flex items-center gap-2 h-10 px-5 rounded-ui text-white text-sm font-bold bg-brand shadow-lift transition-transform hover:-translate-y-0.5 disabled:opacity-60 disabled:hover:translate-y-0"
+                className="flex items-center gap-2 h-10 px-5 rounded-ui text-white text-[15px] font-semibold bg-brand transition-[filter] hover:brightness-110 disabled:opacity-60"
               >
                 {saving ? 'Saving…' : isLast ? <>Create &amp; finish <Sparkles className="w-4 h-4" /></> : <>Continue <ArrowRight className="w-4 h-4" /></>}
               </button>
@@ -344,8 +336,7 @@ export default function OnboardingPage() {
               const StepIcon = s.icon
               const done = i <= step
               return (
-                <span key={s.key} className="flex items-center gap-1 text-[10px] font-bold whitespace-nowrap"
-                  style={{ color: done ? s.accent : 'var(--ink-3)' }}>
+                <span key={s.key} className={`flex items-center gap-1 font-mono text-[11px] whitespace-nowrap ${done ? 'text-ink' : 'text-ink-3'}`}>
                   <StepIcon className="w-3 h-3" /> {s.label}
                 </span>
               )

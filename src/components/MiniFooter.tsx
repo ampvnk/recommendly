@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import Logo from '@/components/ui/Logo'
+import { Wordmark } from '@/components/ui/Logo'
 import { InstagramIcon } from '@/components/ui/BrandIcons'
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '@/lib/social'
 
@@ -14,10 +14,7 @@ export default function MiniFooter() {
   return (
     <footer className="relative z-10 border-t border-line bg-surface mt-10">
       <div className="w-full px-5 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <Logo size={28} />
-          <span className="text-sm font-bold text-ink">Recommendly</span>
-        </div>
+        <Wordmark size={18} />
 
         <p className="text-[11px] text-ink-3 text-center order-last sm:order-none">
           © 2026 Recommendly · Uses the TMDB API, not endorsed or certified by TMDB.

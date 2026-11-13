@@ -22,7 +22,7 @@ export default function ProfileBadges({ earnedIds }: { earnedIds: string[] }) {
               onClick={() => setOpenId(active ? null : b.id)}
               aria-label={b.name}
               className={cn(
-                'w-10 h-10 rounded-ui flex items-center justify-center border transition-transform hover:-translate-y-0.5',
+                'w-10 h-10 rounded-ui flex items-center justify-center border transition-transform',
                 active && '-translate-y-0.5'
               )}
               style={{

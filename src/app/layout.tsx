@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from 'next'
-import { Outfit } from 'next/font/google'
+import { Bricolage_Grotesque, Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import FeedbackWidget from '@/components/FeedbackWidget'
 import Toaster from '@/components/ui/Toaster'
 
-const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit' })
+// latin-ext because people's names are not all ASCII: Tomáš, Žofia, Łukasz.
+const display = Bricolage_Grotesque({ subsets: ['latin', 'latin-ext'], variable: '--font-bricolage', axes: ['opsz'] })
+const sans = Inter({ subsets: ['latin', 'latin-ext'], variable: '--font-inter' })
+const mono = JetBrains_Mono({ subsets: ['latin', 'latin-ext'], variable: '--font-jetbrains', weight: ['400', '500'] })
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL?.startsWith('https')
   ? process.env.NEXT_PUBLIC_APP_URL
@@ -62,8 +65,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // hydrates, so the server HTML and the live DOM differ by design.
     // suppressHydrationWarning applies to this element's own attributes only —
     // real mismatches inside the tree are still reported.
-    <html lang="en" className={`${outfit.variable} h-full antialiased`} suppressHydrationWarning>
-      <body className={`min-h-full ${outfit.className}`}>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable} h-full antialiased`} suppressHydrationWarning>
+      <body className="min-h-full font-sans">
         {/* Progressive enhancement flag: scroll-reveal CSS only hides content
             when JS actually runs — if a bundle ever fails, everything stays visible. */}
         {/* Theme must land before first paint or the page flashes the wrong

@@ -103,7 +103,7 @@ export default function UsersPanel({ initialUsers, available }: {
           onClick={scanWithAi}
           disabled={scanning || users.length === 0}
           title="Ask AI to review the listed names for disguised or foreign-language offensive content"
-          className="flex items-center gap-1.5 h-10 px-3.5 rounded-xl text-xs font-bold text-white transition-all hover:-translate-y-0.5 disabled:opacity-50 disabled:hover:translate-y-0 bg-brand shadow-card"
+          className="flex items-center gap-1.5 h-10 px-3.5 rounded-xl text-xs font-bold text-white transition-all disabled:opacity-50 bg-brand shadow-card"
         >
           {scanning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Bot className="w-3.5 h-3.5" />}
           AI scan

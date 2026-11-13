@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og'
-import { OG, OG_CATEGORY, OgMark, ogFonts, ogTint } from '@/lib/og'
+import { OG, OG_CATEGORY, OgWordmark, ogFonts } from '@/lib/og'
 
 export const alt = 'Recommend something on Recommendly'
 export const size = { width: 1200, height: 630 }
@@ -30,55 +30,34 @@ async function fetchList(token: string) {
   }
 }
 
+/** The manual's link preview at 1200×630: paper, the wordmark, one big
+ *  line in Bricolage, one quiet line in Inter, the address in mono. */
 export default async function OgImage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
   const list = await fetchList(token)
   const cat = OG_CATEGORY[list?.category as string] ?? OG_CATEGORY.movies
-  const name = list?.owner?.display_name || list?.owner?.username || 'A friend'
+  const name = list?.owner?.display_name || list?.owner?.username || 'a friend'
   const title = list?.title ?? 'their list'
 
   return new ImageResponse(
     (
       <div style={{
-        width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center',
-        background: OG.paper, position: 'relative', padding: 64,
+        width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+        background: OG.paper, padding: 72, fontFamily: 'Inter',
       }}>
-        {/* Logo */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <OgMark size={48} />
-          <div style={{ color: OG.ink, fontFamily: 'Outfit', fontSize: 30, fontWeight: 900 }}>Recommendly</div>
-        </div>
-
-        {/* Ask */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 64 }}>
-          <div style={{
-            display: 'flex', padding: '8px 24px', borderRadius: 999, fontSize: 24, fontWeight: 700,
-            background: OG.surface, border: `2px solid ${ogTint(cat.color, 0.35)}`, color: cat.color,
-          }}>{cat.label}</div>
-
-          <div style={{ color: OG.ink2, fontSize: 34, marginTop: 34, display: 'flex' }}>
-            <span style={{ color: OG.ink, fontFamily: 'Outfit', fontWeight: 900 }}>{name}</span>
-            <span style={{ marginLeft: 12 }}>is asking for recommendations:</span>
+        <OgWordmark size={44} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+          {/* The list, as the manual's category chip: a tile, then ink */}
+          <div style={{ display: 'flex', alignSelf: 'flex-start', alignItems: 'center', gap: 14, padding: '10px 26px 10px 12px', borderRadius: 999, background: OG.surface, border: `2px solid ${OG.line}` }}>
+            <div style={{ width: 34, height: 34, borderRadius: 10, background: cat.color }} />
+            <div style={{ display: 'flex', fontSize: 30, fontWeight: 600, color: OG.ink }}>{title.slice(0, 40)}</div>
           </div>
-
-          <div style={{
-            color: OG.ink, fontFamily: 'Outfit', fontSize: 72, fontWeight: 900, letterSpacing: -2, lineHeight: 1.08,
-            marginTop: 18, maxWidth: 1000, textAlign: 'center', display: 'flex',
-          }}>
-            “{title.slice(0, 60)}”
+          <div style={{ display: 'flex', fontFamily: 'Bricolage', fontWeight: 700, fontSize: 96, lineHeight: 1, letterSpacing: -2.9, color: OG.ink, maxWidth: 1050 }}>
+            {`Send ${name.slice(0, 28)} a recommendation`}
           </div>
+          <div style={{ display: 'flex', fontSize: 34, color: OG.ink2 }}>Takes 20 seconds. No account needed.</div>
         </div>
-
-        {/* CTA */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginTop: 'auto' }}>
-          <div style={{
-            display: 'flex', padding: '16px 34px', borderRadius: 20, fontSize: 28, fontFamily: 'Outfit', fontWeight: 900, color: '#fff',
-            background: OG.brand,
-          }}>
-            Add your pick →
-          </div>
-          <div style={{ color: OG.ink3, fontSize: 24, display: 'flex' }}>no account needed · takes 20 seconds</div>
-        </div>
+        <div style={{ display: 'flex', fontFamily: 'Mono', fontSize: 28, color: OG.ink3 }}>{`rcmndly.com/r/${token}`}</div>
       </div>
     ),
     { ...size, fonts: await ogFonts() }

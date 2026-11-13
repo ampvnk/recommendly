@@ -14,9 +14,9 @@ export function toast(message: string, type: ToastType = 'info') {
 }
 
 const STYLE: Record<ToastType, { icon: React.ElementType; accent: string }> = {
-  error:   { icon: AlertCircle,  accent: 'var(--cat-games)' },
-  success: { icon: CheckCircle2, accent: 'var(--cat-music)' },
-  info:    { icon: Info,         accent: 'var(--cat-movies)' },
+  error:   { icon: AlertCircle,  accent: 'var(--danger)' },
+  success: { icon: CheckCircle2, accent: 'var(--success)' },
+  info:    { icon: Info,         accent: 'var(--brand-ink)' },
 }
 
 export default function Toaster() {

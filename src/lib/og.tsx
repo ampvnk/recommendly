@@ -1,66 +1,119 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { MARK_PATHS } from '@/components/ui/Logo'
 
 /**
- * Shared values for the link-preview images (opengraph-image.tsx).
+ * Shared values for everything rendered as an image: link previews, the
+ * brand kit, the app icon.
  *
- * Satori cannot read CSS custom properties, so the light theme is spelled out
- * here once instead of at every call site. These are the :root values from
- * globals.css: the previews were still drawn in the old navy world after the
- * site moved to paper, which made the first thing a stranger saw of
- * Recommendly look like a different product.
+ * Satori cannot read CSS custom properties, so the Návrh B palette is spelled
+ * out here once instead of at every call site.
  */
 export const OG = {
-  paper:  '#FBFAF8',
-  surface:'#FFFFFF',
-  line:   '#E6E4DF',
-  ink:    '#1A1916',
-  ink2:   '#57544D',
-  ink3:   '#8E8A80',
-  brandInk: '#4338CA',
-  brand:  'linear-gradient(120deg, #4F46E5, #7C3AED)',
+  paper:    '#F1F0EB',
+  surface:  '#FAFAF7',
+  line:     '#DCDBD4',
+  ink:      '#15171A',
+  ink2:     '#4F545C',
+  ink3:     '#666B73',
+  brand:    '#2944D6',
+  brandWash:'#E4E8FF',
+  night:    '#121315',
+  nightSurface: '#1B1D21',
+  nightLine:'#2C2F35',
+  inkLight: '#F1F0EB',
+  inkLight2:'#C3C6CC',
+  inkLight3:'#8E939B',
+  brandNight: '#8EA2FF',
 } as const
 
 export const OG_CATEGORY: Record<string, { color: string; label: string }> = {
-  movies:   { color: '#2B5CE0', label: 'Movies' },
-  series:   { color: '#7250D8', label: 'Series' },
-  books:    { color: '#B4700F', label: 'Books' },
-  music:    { color: '#1E8E52', label: 'Music' },
-  games:    { color: '#C93F36', label: 'Games' },
-  podcasts: { color: '#0E8598', label: 'Podcasts' },
-  places:   { color: '#BE3F82', label: 'Places' },
+  movies:   { color: '#E0533D', label: 'Movies' },
+  series:   { color: '#E89A1E', label: 'Series' },
+  books:    { color: '#2E9D6A', label: 'Books' },
+  music:    { color: '#9B51E0', label: 'Music' },
+  games:    { color: '#1E88C8', label: 'Games' },
+  podcasts: { color: '#D64A93', label: 'Podcasts' },
+  places:   { color: '#0E9C9C', label: 'Places' },
 }
 
-/** Outfit Black for the mark and headlines; Geist, next/og's own default,
- *  for everything else. Registering Outfit alone made it the fallback face,
- *  so every subline came out in Black. Geist is first so it is the default. */
-export async function ogFonts() {
-  const dir = join(process.cwd(), 'src/app/fonts')
-  const [geist, outfit] = await Promise.all([
-    readFile(join(dir, 'geist-400.ttf')),
-    readFile(join(dir, 'outfit-900.ttf')),
+type FontSpec = { name: string; data: ArrayBuffer | Buffer; style: 'normal'; weight: 400 | 500 | 600 | 700 }
+
+/**
+ * The three faces of the manual, as TrueType.
+ *
+ * Satori reads TTF/OTF/WOFF but not WOFF2, which is all next/font keeps, so
+ * the files are fetched from Google Fonts the way the next/og docs show.
+ * Asking without a modern user agent is what makes the CSS point at .ttf.
+ * Cached per instance; if the network is unavailable the image still renders
+ * in the bundled fallback rather than failing.
+ */
+const cache = new Map<string, Promise<ArrayBuffer | null>>()
+function googleFont(family: string, weight: number): Promise<ArrayBuffer | null> {
+  const key = `${family}:${weight}`
+  if (!cache.has(key)) {
+    cache.set(key, (async () => {
+      try {
+        const css = await (await fetch(
+          `https://fonts.googleapis.com/css2?family=${family.replace(/ /g, '+')}:wght@${weight}&subset=latin,latin-ext`,
+          { headers: { 'User-Agent': 'Mozilla/5.0' } }
+        )).text()
+        const url = css.match(/src: url\((.+?)\) format\('(?:opentype|truetype)'\)/)?.[1]
+        if (!url) return null
+        return await (await fetch(url)).arrayBuffer()
+      } catch {
+        return null
+      }
+    })())
+  }
+  return cache.get(key)!
+}
+
+export async function ogFonts(): Promise<FontSpec[]> {
+  const [inter, interSemi, display, mono] = await Promise.all([
+    googleFont('Inter', 400),
+    googleFont('Inter', 600),
+    googleFont('Bricolage Grotesque', 700),
+    googleFont('JetBrains Mono', 500),
   ])
-  return [
-    { name: 'Geist',  data: geist,  style: 'normal' as const, weight: 400 as const },
-    { name: 'Outfit', data: outfit, style: 'normal' as const, weight: 900 as const },
-  ]
+  const fonts: FontSpec[] = []
+  if (inter) fonts.push({ name: 'Inter', data: inter, style: 'normal', weight: 400 })
+  if (interSemi) fonts.push({ name: 'Inter', data: interSemi, style: 'normal', weight: 600 })
+  if (display) fonts.push({ name: 'Bricolage', data: display, style: 'normal', weight: 700 })
+  if (mono) fonts.push({ name: 'Mono', data: mono, style: 'normal', weight: 500 })
+  if (fonts.length === 0) {
+    const geist = await readFile(join(process.cwd(), 'src/app/fonts/geist-400.ttf'))
+    fonts.push({ name: 'Inter', data: geist, style: 'normal', weight: 400 })
+  }
+  return fonts
 }
 
 /** A hex colour at an alpha. Satori cannot parse 8-digit hex inside a
- *  gradient, which drew the wash as a hard-edged box. */
+ *  gradient. */
 export function ogTint(hex: string, alpha: number) {
   const n = parseInt(hex.slice(1), 16)
   return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
 }
 
-/** The mark, at the favicon's proportions: 21.875% corner, glyph at 0.625. */
-export function OgMark({ size }: { size: number }) {
+/** The mark: the inbox tray with an arrow, cobalt with white strokes. */
+export function OgMark({ size, fill = OG.brand, stroke = '#FFFFFF' }: { size: number; fill?: string; stroke?: string }) {
   return (
-    <div style={{
-      width: size, height: size, borderRadius: size * 0.21875,
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: OG.brand, color: '#fff',
-      fontFamily: 'Outfit', fontSize: size * 0.625, fontWeight: 900,
-    }}>R</div>
+    <svg width={size} height={size} viewBox="0 0 64 64">
+      <rect x="2" y="2" width="60" height="60" rx="16" fill={fill} />
+      <path d={MARK_PATHS.tray} fill="none" stroke={stroke} strokeWidth="3.2" strokeLinejoin="round" />
+      <path d={MARK_PATHS.arrow} fill="none" stroke={stroke} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** Mark and lowercase name, in the manual's proportions. */
+export function OgWordmark({ size, color = OG.ink, fill, stroke }: { size: number; color?: string; fill?: string; stroke?: string }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: Math.round(size * 0.34) }}>
+      <OgMark size={Math.round(size * 1.25)} fill={fill} stroke={stroke} />
+      <div style={{ display: 'flex', fontFamily: 'Bricolage', fontWeight: 700, fontSize: size, letterSpacing: -size * 0.04, color, lineHeight: 1 }}>
+        recommendly
+      </div>
+    </div>
   )
 }

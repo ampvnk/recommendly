@@ -17,7 +17,7 @@ export default function AuthErrorPage() {
     <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center px-4 py-12">
       <DeadEnd
         icon={MailWarning}
-        tone="var(--cat-books)"
+        tone="var(--warning)"
         title="This link has expired"
         body="Confirmation links work once and time out. Ask for a fresh one and it will be in your inbox in a minute."
         footer={

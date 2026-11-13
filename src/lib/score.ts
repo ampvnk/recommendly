@@ -9,8 +9,9 @@
  */
 
 /**
- * Red → amber → green, mixed from the category tokens rather than fixed hexes
- * so the ramp follows the theme. Two stages with the turn at 5: mixing red
+ * Red → amber → green, mixed from the state tokens rather than fixed hexes
+ * so the ramp follows the theme. (It used to borrow category hues; under the
+ * Návrh B palette Games is blue and Music purple, so it has its own now.) Two stages with the turn at 5: mixing red
  * straight into green passes through mud around the middle, where most scores
  * land.
  */
@@ -20,8 +21,8 @@ export function scoreColor(v: number): string {
   // and that lands in the server-rendered HTML as written.
   const pct = (n: number) => Math.round(n * 10) / 10
   return t <= 5
-    ? `color-mix(in oklab, var(--cat-books) ${pct((t / 5) * 100)}%, var(--cat-games))`
-    : `color-mix(in oklab, var(--cat-music) ${pct(((t - 5) / 5) * 100)}%, var(--cat-books))`
+    ? `color-mix(in oklab, var(--warning) ${pct((t / 5) * 100)}%, var(--danger))`
+    : `color-mix(in oklab, var(--success) ${pct(((t - 5) / 5) * 100)}%, var(--warning))`
 }
 
 /** Always one decimal: 7 is 7.0, so the numbers stay the same width. */
